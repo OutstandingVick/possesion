@@ -8,13 +8,22 @@
     "lint": "turbo run lint",
     "format": "prettier --write .",
     "oracle": "pnpm --filter @possession/oracle start",
-    "housebot": "pnpm --filter @possession/house-bot start"
+    "housebot": "pnpm --filter @possession/house-bot start",
+    "setup:devnet": "tsx scripts/setup-devnet.ts",
+    "setup:usdc": "tsx scripts/create-test-usdc.ts",
+    "setup:house": "tsx scripts/init-house.ts",
+    "setup": "pnpm setup:devnet && pnpm setup:usdc && pnpm setup:house",
+    "check:env": "tsx scripts/check-env.ts",
+    "sync:idl": "cp target/idl/possession.json target/types/possession.ts scripts/idl/",
+    "program:build": "cargo build-sbf --manifest-path programs/possession/Cargo.toml --tools-version v1.56 --arch v3 && anchor idl build -p possession -o target/idl/possession.json -t target/types/possession.ts && pnpm sync:idl",
+    "program:deploy": "${SOLANA_BIN:-solana} program deploy target/deploy/possession.so --program-id target/deploy/possession-keypair.json --url devnet --keypair ~/.config/solana/id.json"
   },
   "devDependencies": {
     "@possession/config": "workspace:*",
     "eslint": "^9.17.0",
     "prettier": "^3.4.2",
     "turbo": "^2.3.3",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "tsx": "^4.19.2"
   }
 }
