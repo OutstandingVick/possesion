@@ -1,0 +1,14 @@
+{
+  "matchId": "LIV-MUN-2026-11-22",
+  "home": "Liverpool",
+  "away": "Manchester United",
+  "venue": "Anfield",
+  "events": [
+    { "seq": 1, "minute": 8,  "type": "card", "team": "away", "detail": "red", "player": "Leny Yoro" },
+    { "seq": 2, "minute": 10, "type": "goal", "team": "home", "player": "Dominik Szoboszlai" },
+    { "seq": 3, "minute": 13, "type": "goal", "team": "home", "player": "Florian Wirtz" },
+    { "seq": 4, "minute": 62, "type": "card", "team": "home", "detail": "yellow", "player": "Bradley Barcola" },
+    { "seq": 5, "minute": 66, "type": "goal", "team": "home", "player": "Rio Ngumoha" },
+    { "seq": 6, "minute": 82, "type": "goal", "team": "home", "player": "Victor Muñoz" }
+  ]
+}
