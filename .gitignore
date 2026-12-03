@@ -22,3 +22,7 @@ id.json
 
 .DS_Store
 *.log
+
+# Devnet keypairs
+.keys/
+.tools/
