@@ -1,0 +1,24 @@
+{
+  "name": "@possession/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@possession/shared": "workspace:*",
+    "@solana/spl-token": "~0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@possession/config": "workspace:*",
+    "@types/node": "^22.10.2",
+    "eslint": "^9.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
