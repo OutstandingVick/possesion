@@ -1,0 +1,10 @@
+{
+  "matchId": "example-001",
+  "home": "Home FC",
+  "away": "Away United",
+  "events": [
+    { "matchId": "example-001", "seq": 1, "minute": 7, "type": "corner", "team": "home" },
+    { "matchId": "example-001", "seq": 2, "minute": 23, "type": "card", "team": "away" },
+    { "matchId": "example-001", "seq": 3, "minute": 41, "type": "goal", "team": "home" }
+  ]
+}

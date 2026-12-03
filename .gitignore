@@ -1,0 +1,24 @@
+node_modules/
+.pnpm-store/
+dist/
+.next/
+.turbo/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Anchor / Rust
+target/
+test-ledger/
+.anchor/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*-keypair.json
+keypairs/
+id.json
+
+.DS_Store
+*.log
