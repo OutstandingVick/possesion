@@ -39,7 +39,7 @@ export async function expectReject(fn: () => Promise<unknown>, pattern: RegExp):
 }
 
 /** Test keypair persisted next to the upgrade authority, so every test file shares one house/oracle. */
-export function testKey(name: 'house' | 'oracle'): Keypair {
+export function testKey(name: 'house' | 'oracle' | 'quoter'): Keypair {
   const dir = dirname(process.env.UPGRADE_AUTHORITY_KEYPAIR ?? '.tools/test/x');
   const path = resolve(dir, `${name}.json`);
   if (existsSync(path)) {

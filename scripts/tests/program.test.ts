@@ -27,6 +27,7 @@ const conn = localConnection();
 const authority = upgradeAuthority();
 const house = testKey('house');
 const oracle = testKey('oracle');
+const quoter = testKey('quoter');
 const relayer = Keypair.generate();
 const intruder = Keypair.generate();
 
@@ -84,7 +85,7 @@ describe('possession program (localnet)', () => {
     await expectReject(
       () =>
         asIntruder.methods
-          .initializeHouse(house.publicKey, oracle.publicKey)
+          .initializeHouse(house.publicKey, oracle.publicKey, quoter.publicKey)
           .accountsPartial({
             upgradeAuthority: intruder.publicKey,
             programData,
@@ -98,7 +99,7 @@ describe('possession program (localnet)', () => {
 
   test('initialize_house succeeds for the upgrade authority', async () => {
     await asAuthority.methods
-      .initializeHouse(house.publicKey, oracle.publicKey)
+      .initializeHouse(house.publicKey, oracle.publicKey, quoter.publicKey)
       .accountsPartial({
         upgradeAuthority: authority.publicKey,
         programData,
@@ -109,6 +110,7 @@ describe('possession program (localnet)', () => {
     const cfg = await program.account.houseConfig.fetch(housePdas(program.programId).houseConfig);
     assert.equal(cfg.authority.toBase58(), house.publicKey.toBase58());
     assert.equal(cfg.oraclePubkey.toBase58(), oracle.publicKey.toBase58());
+    assert.equal(cfg.quoteSigner.toBase58(), quoter.publicKey.toBase58());
   });
 
   test('init_match is house-authority only', async () => {
@@ -212,7 +214,9 @@ describe('possession program (localnet)', () => {
       .setStatus(statusArg('fullTime'))
       .accountsPartial({ oracle: oracle.publicKey, matchState })
       .rpc();
-    assert.equal(statusName((await state()).status), 'fullTime');
+    const ft = await state();
+    assert.equal(statusName(ft.status), 'fullTime');
+    assert.equal(ft.minute, 90, 'full time sets minute to 90');
     await expectReject(() => ingest(goalHome(3, 91)), /MatchNotLive/);
   });
 
