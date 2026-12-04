@@ -69,6 +69,11 @@ async function main() {
   }
 }
 
+// A stray RPC rejection (e.g. a 429 inside web3.js confirmation polling) must not kill a live match.
+process.on('unhandledRejection', (err) => {
+  console.error(`warn: unhandled rejection: ${String(err).split('\n')[0]}`);
+});
+
 main().catch((err) => {
   console.error(String(err));
   process.exit(1);

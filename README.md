@@ -114,7 +114,7 @@ Each oracle event in the app's ticker links to its transaction on Explorer.
 | ------------------------------------------------------------ | ----- | -------------------------------- |
 | Shared encoders (byte-for-byte vs Rust), RPC retry           | 11    | `pnpm test`                      |
 | Oracle                                                       | 11    | `pnpm test`                      |
-| House bot (LMSR, valuation, store, director, treasury, CORS) | 31    | `pnpm test`                      |
+| House bot (LMSR, valuation, store, director, treasury, CORS) | 32    | `pnpm test`                      |
 | Web (commentary)                                             | 3     | `pnpm test`                      |
 | Program on localnet (rules, oracle run, markets, squads)     | 48    | `pnpm test:program`              |
 | Rust encoder fixtures                                        | 3     | `cargo test -p possession --lib` |

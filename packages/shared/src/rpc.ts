@@ -24,7 +24,7 @@ export function resilientFetch(opts: ResilientOptions): typeof fetch {
   const endpoints = [opts.primary, opts.fallback].filter(
     (u, i, a): u is string => !!u && a.indexOf(u) === i,
   );
-  const attempts = opts.attempts ?? 3;
+  const attempts = opts.attempts ?? 4;
   const timeoutMs = opts.timeoutMs ?? 12_000;
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -39,6 +39,13 @@ export function resilientFetch(opts: ResilientOptions): typeof fetch {
           const res = await fetch(target, { ...init, signal: ctl.signal });
           if (!retryable(res.status)) return res;
           lastErr = new Error(`RPC ${res.status}`);
+          // Rate limited: honour Retry-After, else back off harder than for a 5xx.
+          if (res.status === 429) {
+            const after = Number(res.headers.get('retry-after'));
+            await sleep(
+              Number.isFinite(after) && after > 0 ? Math.min(after, 10) * 1000 : 750 * 2 ** i,
+            );
+          }
         } catch (err) {
           lastErr = err;
         } finally {

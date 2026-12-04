@@ -59,7 +59,12 @@ export function buildApi(deps: ApiDeps) {
       return await fn();
     } catch (err) {
       if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message });
-      const msg = String(err instanceof Error ? err.message : err).split('\n')[0];
+      const raw = String(err instanceof Error ? err.message || err.name : err);
+      const msg = raw.split('\n').find((l) => l.trim()) ?? 'internal error';
+      console.error(`api error: ${raw.slice(0, 400)}`);
+      // RPC trouble reads better as "slow network" than a stack line.
+      if (/429|timed? ?out|aborted|fetch failed|ECONN|blockhash/i.test(raw))
+        return reply.code(503).send({ error: 'Solana devnet is busy — try again in a moment' });
       return reply.code(500).send({ error: msg });
     }
   };

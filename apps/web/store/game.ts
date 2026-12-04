@@ -214,7 +214,21 @@ export const useGame = create<State & Actions>()(
             feed: [],
             pending: [],
             deltas: {},
+            // Old run's clock and markets must not leak into the new match.
+            markets: [],
+            marketsRun: null,
+            minute: 0,
+            status: 'scheduled',
+            home: { goals: 0, cards: 0, corners: 0, shotsOnTarget: 0 },
+            away: { goals: 0, cards: 0, corners: 0, shotsOnTarget: 0 },
           });
+          // Pull the new run's markets now rather than waiting for the next price push.
+          void api
+            .markets()
+            .then((m) =>
+              get().onPrices({ ...m, status: m.status as 'live', counts: null, run: m.run }),
+            )
+            .catch(() => {});
         }
         const feed = get().feed;
         const known = new Set(feed.map((f) => f.seq));
@@ -250,7 +264,13 @@ export const useGame = create<State & Actions>()(
       onPrices: (snap) => {
         const s = get();
         if (snap.run !== undefined && s.run && snap.run !== s.run) return; // stale run
+        // New run's markets: picks/skips from the old list point at markets that no longer exist.
+        const ids = new Set(snap.markets.map((m) => m.market));
+        const picks = s.picks.filter((p) => ids.has(p.market));
+        const skipped = s.skipped.filter((m) => ids.has(m));
         set({
+          picks: picks.length === s.picks.length ? s.picks : picks,
+          skipped: skipped.length === s.skipped.length ? s.skipped : skipped,
           markets: snap.markets,
           marketsRun: snap.run ?? null,
           minute:

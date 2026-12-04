@@ -31,7 +31,11 @@ export default function Build() {
     [open, picks, skipped],
   );
   const total = picks.reduce((a, p) => a + p.stake, 0);
-  const live = status === 'live';
+  // The director's phase (polled) backs up the socket so a slow WS never hides kick-off.
+  const live = status === 'live' || demo?.phase === 'live';
+  const cutoff = demo?.joinCutoff ?? 15;
+  const minuteNow = Math.max(useGame.getState().minute, demo?.minute ?? 0);
+  const locked = live && minuteNow >= cutoff;
   const toKickoff = demo?.kickoffAt ? demo.kickoffAt - now : 0;
   const full = picks.length >= MAX_LEGS;
   const editPick = picks.find((p) => p.market === editing);
@@ -93,7 +97,7 @@ export default function Build() {
       <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-ink via-ink to-transparent pb-1 pt-3">
         <Button
           className="w-full"
-          disabled={!picks.length || !live || buying || total > usdc + 0.001}
+          disabled={!picks.length || !live || locked || buying || total > usdc + 0.001}
           onClick={lock}
         >
           {buying
@@ -102,9 +106,11 @@ export default function Build() {
               ? toKickoff > 0
                 ? `Locks at kick-off · ${clock(toKickoff)}`
                 : 'Waiting for kick-off'
-              : total > usdc + 0.001
-                ? 'Not enough balance'
-                : `Lock squad · ${usd(total)}`}
+              : locked
+                ? `Squads locked at ${cutoff}'`
+                : total > usdc + 0.001
+                  ? 'Not enough balance'
+                  : `Lock squad · ${usd(total)} · before ${cutoff}'`}
         </Button>
         <p className="mt-1.5 text-center text-[11px] text-white/45">
           All legs in one Solana transaction

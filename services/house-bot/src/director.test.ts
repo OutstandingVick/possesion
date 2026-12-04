@@ -113,3 +113,23 @@ test('jump to 55, pre-warm at kickoff, auto-queue at full time', async () => {
   assert.equal(steps.filter((x) => x.startsWith('scripts/create-markets')).length, 2);
   d.close();
 });
+
+test('adopting a run that was mid-match marks it interrupted', () => {
+  const d = new Director({
+    matchName: 'liv-mun-2026-11-22',
+    speed: 25,
+    preKickoffSec: 30,
+    onRun: async () => {},
+    exec: async () => {},
+    spawnOracle: () => fakeChild(),
+    log: () => {},
+    statePath,
+  });
+  d.adopt('demo-old', 'live', 10);
+  assert.equal(d.state().phase, 'error');
+  assert.equal(d.canJoin(), false);
+  assert.equal(d.start().phase, 'preparing');
+  d.close();
+  d.adopt('demo-done', 'fullTime', 90);
+  assert.equal(d.state().phase, 'fullTime');
+});

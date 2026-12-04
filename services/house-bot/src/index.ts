@@ -130,3 +130,8 @@ main().catch((err) => {
   console.error(String(err));
   process.exit(1);
 });
+
+// Keep serving through transient RPC failures (rate limits, timeouts) instead of crashing.
+process.on('unhandledRejection', (err) => {
+  console.error(`warn: unhandled rejection: ${String(err).split('\n')[0]}`);
+});
