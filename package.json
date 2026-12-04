@@ -18,7 +18,8 @@
     "program:build": "cargo build-sbf --manifest-path programs/possession/Cargo.toml --tools-version v1.56 --arch v3 && anchor idl build -p possession -o target/idl/possession.json -t target/types/possession.ts && pnpm sync:idl",
     "program:deploy": "${SOLANA_BIN:-solana} program deploy target/deploy/possession.so --program-id target/deploy/possession-keypair.json --url devnet --keypair ~/.config/solana/id.json",
     "test": "turbo run test",
-    "test:program": "bash scripts/test-localnet.sh"
+    "test:program": "bash scripts/test-localnet.sh",
+    "check:match": "tsx scripts/check-match.ts"
   },
   "devDependencies": {
     "@possession/config": "workspace:*",
