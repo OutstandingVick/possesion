@@ -1,56 +1,130 @@
-import Fastify from 'fastify';
-import { HttpError, type HouseBot, type QuoteRequest, type SquadQuoteRequest } from './bot.js';
-import type { SquadTracker } from './squads.js';
+import Fastify, { type FastifyReply } from 'fastify';
+import { HttpError, type QuoteRequest, type SquadQuoteRequest } from './bot.js';
+import type { Director } from './director.js';
+import type { Funder } from './funder.js';
+import type { MatchRuntime } from './runtime.js';
+import { parseOwner, type TxBuilder } from './txs.js';
 
-export function buildApi(bot: HouseBot, squads?: SquadTracker) {
-  const app = Fastify({ logger: false });
-  const guard = async <T>(
-    reply: { code(n: number): { send(b: unknown): unknown } },
-    fn: () => Promise<T>,
-  ) => {
+export interface ApiDeps {
+  /** The match run currently served (swapped by the director). */
+  rt: () => MatchRuntime;
+  txs?: TxBuilder;
+  director?: Director;
+  funder?: Funder;
+  /** Public config for the app. */
+  info?: () => Record<string, unknown>;
+}
+
+export function buildApi(deps: ApiDeps) {
+  const app = Fastify({ logger: false, trustProxy: true });
+  const { rt } = deps;
+
+  // The app runs on another origin (Next dev server / Vercel): allow it.
+  app.addHook('onRequest', async (req, reply) => {
+    reply.header('access-control-allow-origin', '*');
+    reply.header('access-control-allow-headers', 'content-type');
+    reply.header('access-control-allow-methods', 'GET,POST,OPTIONS');
+    if (req.method === 'OPTIONS') return reply.code(204).send();
+  });
+
+  const guard = async <T>(reply: FastifyReply, fn: () => Promise<T>) => {
     try {
       return await fn();
     } catch (err) {
       if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message });
-      throw err;
+      const msg = String(err instanceof Error ? err.message : err).split('\n')[0];
+      return reply.code(500).send({ error: msg });
     }
   };
   const servesMatch = (match?: string) =>
-    !match || match === bot.cfg.matchName || match === bot.cfg.matchId;
+    !match || match === rt().cfg.matchName || match === rt().cfg.matchId;
 
-  app.get('/health', async () => ({ ok: true, seq: bot.book.seq }));
+  app.get('/health', async () => ({ ok: true, seq: rt().bot.book.seq, run: rt().cfg.runId ?? null }));
+
+  app.get('/config', async () => ({
+    match: rt().cfg.matchId,
+    run: rt().cfg.runId ?? null,
+    home: rt().cfg.home,
+    away: rt().cfg.away,
+    matchState: rt().chain.matchState.toBase58(),
+    programId: rt().chain.program.programId.toBase58(),
+    ...deps.info?.(),
+  }));
 
   app.get<{ Querystring: { match?: string; run?: string } }>('/markets', async (req, reply) => {
     if (!servesMatch(req.query.match)) {
-      return reply.code(404).send({ error: `this bot serves ${bot.cfg.matchName}` });
+      return reply.code(404).send({ error: `this bot serves ${rt().cfg.matchName}` });
     }
-    return { match: bot.cfg.matchId, run: bot.cfg.runId ?? null, ...bot.book.snapshot() };
+    return { match: rt().cfg.matchId, run: rt().cfg.runId ?? null, ...rt().bot.book.snapshot() };
   });
 
   app.post<{ Body: QuoteRequest }>('/quote', async (req, reply) =>
-    guard(reply, () => bot.quote(req.body ?? ({} as QuoteRequest))),
+    guard(reply, () => rt().bot.quote(req.body ?? ({} as QuoteRequest))),
   );
 
   app.post<{ Body: SquadQuoteRequest }>('/squad-quote', async (req, reply) =>
-    guard(reply, () => bot.squadQuote(req.body ?? ({} as SquadQuoteRequest))),
+    guard(reply, () => rt().bot.squadQuote(req.body ?? ({} as SquadQuoteRequest))),
   );
 
   app.get<{ Params: { pubkey: string } }>('/squads/:pubkey', async (req, reply) => {
-    const v = squads?.get(req.params.pubkey);
+    const v = rt().squads.get(req.params.pubkey);
     if (!v) return reply.code(404).send({ error: 'unknown squad' });
     return v;
   });
 
+  /** Squads of an owner in the current run (the app restores state after a reload). */
+  app.get<{ Querystring: { owner?: string } }>('/squads', async (req, reply) =>
+    guard(reply, async () => {
+      const owner = parseOwner(req.query.owner).toBase58();
+      return { squads: rt().squads.byOwner(owner) };
+    }),
+  );
+
   app.get<{ Querystring: { match?: string } }>('/leaderboard', async (req, reply) => {
     if (!servesMatch(req.query.match)) {
-      return reply.code(404).send({ error: `this bot serves ${bot.cfg.matchName}` });
+      return reply.code(404).send({ error: `this bot serves ${rt().cfg.matchName}` });
     }
-    return {
-      match: bot.cfg.matchId,
-      run: bot.cfg.runId ?? null,
-      squads: squads?.leaderboard() ?? [],
-    };
+    return { match: rt().cfg.matchId, run: rt().cfg.runId ?? null, squads: rt().squads.leaderboard() };
   });
+
+  // ---- unsigned transactions for the app (wallet signs + sends)
+  if (deps.txs) {
+    const txs = deps.txs;
+    app.post<{ Body: Parameters<TxBuilder['buySquad']>[0] }>('/tx/buy-squad', async (req, reply) =>
+      guard(reply, () => txs.buySquad(req.body ?? {})),
+    );
+    app.post<{ Body: Parameters<TxBuilder['sellLeg']>[0] }>('/tx/sell-leg', async (req, reply) =>
+      guard(reply, () => txs.sellLeg(req.body ?? {})),
+    );
+    app.post<{ Body: Parameters<TxBuilder['claimSquad']>[0] }>(
+      '/tx/claim-squad',
+      async (req, reply) => guard(reply, () => txs.claimSquad(req.body ?? {})),
+    );
+  }
+
+  // ---- demo mode
+  if (deps.funder) {
+    const funder = deps.funder;
+    app.post<{ Body: { owner?: string } }>('/demo/fund', async (req, reply) =>
+      guard(reply, () => funder.fund(parseOwner(req.body?.owner), req.ip)),
+    );
+  }
+  if (deps.director) {
+    const director = deps.director;
+    const view = () => ({
+      ...director.state(),
+      now: Date.now(),
+      run: rt().cfg.runId ?? null,
+      matchState: rt().chain.matchState.toBase58(),
+    });
+    app.get('/demo/match', async () => view());
+    app.post<{ Body: { force?: boolean } }>('/demo/match', async (req, reply) =>
+      guard(reply, async () => {
+        director.start(Boolean(req.body?.force));
+        return view();
+      }),
+    );
+  }
 
   return app;
 }
