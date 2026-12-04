@@ -30,7 +30,40 @@ const SLOTS: Record<number, [number, number][]> = {
 };
 
 /** Share card: "Possession · LIV 4–0 MUN · My squad +X%" with the pitch. 1200x630. */
-export function GET(req: Request) {
+/** TTF from Google Fonts (satori can't read woff2); a non-browser UA gets one truetype file. */
+async function googleFont(family: string, weight: number): Promise<ArrayBuffer | null> {
+  try {
+    const css = await (
+      await fetch(`https://fonts.googleapis.com/css2?family=${family}:wght@${weight}`, {
+        cache: 'force-cache',
+      })
+    ).text();
+    const url = css.match(/src: url\((.+?)\) format\('(?:truetype|opentype)'\)/)?.[1];
+    if (!url) return null;
+    return await (await fetch(url, { cache: 'force-cache' })).arrayBuffer();
+  } catch {
+    return null;
+  }
+}
+
+let fonts:
+  Promise<{ name: string; data: ArrayBuffer; weight: 400 | 700 | 800 | 900 }[]> | undefined;
+function loadFonts() {
+  fonts ??= Promise.all([
+    googleFont('Barlow+Condensed', 800).then(
+      (d) => d && { name: 'Barlow Condensed', data: d, weight: 800 as const },
+    ),
+    googleFont('Barlow+Condensed', 900).then(
+      (d) => d && { name: 'Barlow Condensed', data: d, weight: 900 as const },
+    ),
+    googleFont('Inter', 400).then((d) => d && { name: 'Inter', data: d, weight: 400 as const }),
+    googleFont('Inter', 700).then((d) => d && { name: 'Inter', data: d, weight: 700 as const }),
+  ]).then((all) => all.filter((f): f is NonNullable<typeof f> => !!f));
+  return fonts;
+}
+
+export async function GET(req: Request) {
+  const loaded = await loadFonts();
   const q = new URL(req.url).searchParams;
   const pnl = Number(q.get('pnl') ?? 0);
   const score = (q.get('score') ?? '0-0').replace('-', '–');
@@ -61,7 +94,7 @@ export function GET(req: Request) {
         display: 'flex',
         background: '#070d0a',
         color: 'white',
-        fontFamily: 'sans-serif',
+        fontFamily: loaded.length ? 'Inter, "Barlow Condensed"' : 'sans-serif',
       }}
     >
       <div
@@ -73,7 +106,15 @@ export function GET(req: Request) {
           width: 640,
         }}
       >
-        <div style={{ display: 'flex', fontSize: 34, fontWeight: 800, letterSpacing: 4 }}>
+        <div
+          style={{
+            display: 'flex',
+            fontSize: 34,
+            fontWeight: 800,
+            letterSpacing: 4,
+            fontFamily: 'Barlow Condensed',
+          }}
+        >
           POSSESSION<span style={{ color: '#c6ff3d' }}>.</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -97,6 +138,7 @@ export function GET(req: Request) {
               display: 'flex',
               fontSize: 150,
               fontWeight: 900,
+              fontFamily: 'Barlow Condensed',
               lineHeight: 1,
               color: up ? '#3dffa0' : '#ff5470',
             }}
@@ -191,6 +233,7 @@ export function GET(req: Request) {
                   borderRadius: 20,
                   fontSize: 40,
                   fontWeight: 900,
+                  fontFamily: 'Barlow Condensed',
                   color: '#070d0a',
                   background: l.side === 'yes' ? '#c6ff3d' : '#ffffff',
                   opacity: l.status === 'lost' ? 0.45 : 1,
@@ -204,6 +247,7 @@ export function GET(req: Request) {
                   marginTop: 8,
                   fontSize: 22,
                   fontWeight: 800,
+                  fontFamily: 'Barlow Condensed',
                   padding: '2px 10px',
                   borderRadius: 8,
                   background: 'rgba(7,13,10,0.8)',
@@ -218,6 +262,7 @@ export function GET(req: Request) {
                     marginTop: 4,
                     fontSize: 18,
                     fontWeight: 900,
+                    fontFamily: 'Barlow Condensed',
                     padding: '1px 8px',
                     borderRadius: 6,
                     color:
@@ -233,6 +278,6 @@ export function GET(req: Request) {
         })}
       </div>
     </div>,
-    { width: 1200, height: 630 },
+    { width: 1200, height: 630, fonts: loaded.length ? loaded : undefined },
   );
 }
