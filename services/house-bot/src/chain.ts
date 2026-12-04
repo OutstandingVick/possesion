@@ -8,10 +8,12 @@ import {
   matchStatePda,
   onchainMatchId,
   positionPda,
+  squadStatusName,
   statusName,
   type Possession,
 } from '@possession/shared/client';
 import type { MatchSnapshot } from './book.js';
+import type { SquadState } from './valuation.js';
 
 export interface OnchainMarket {
   address: PublicKey;
@@ -115,4 +117,60 @@ export class HouseChain {
       'confirmed',
     );
   }
+
+  /** Every squad of this match, as stored on-chain (payout filled in later from market outcomes). */
+  async fetchSquads(): Promise<SquadState[]> {
+    const rows = await this.program.account.squad.all([
+      { memcmp: { offset: 8 + 32, bytes: this.matchState.toBase58() } },
+    ]);
+    return rows.map(({ publicKey, account }) => squadFromAccount(publicKey, account));
+  }
+
+  async fetchSquad(pubkey: PublicKey): Promise<SquadState | null> {
+    const a = await this.program.account.squad.fetchNullable(pubkey);
+    return a ? squadFromAccount(pubkey, a) : null;
+  }
+
+  /** Stream SquadCreated / LegSold / SquadSettled events from program logs. */
+  onSquadEvents(cb: (ev: { name: string; squad: string; signature: string; data: Record<string, unknown> }) => void): number {
+    const parser = new EventParser(this.program.programId, this.program.coder);
+    const names = new Set(['squadCreated', 'legSold', 'squadSettled']);
+    return this.connection.onLogs(
+      this.program.programId,
+      (logs) => {
+        if (logs.err) return;
+        for (const ev of parser.parseLogs(logs.logs)) {
+          const name = ev.name.charAt(0).toLowerCase() + ev.name.slice(1);
+          if (!names.has(name)) continue;
+          const data = ev.data as Record<string, unknown>;
+          cb({ name, squad: String(data.squad), signature: logs.signature, data });
+        }
+      },
+      'confirmed',
+    );
+  }
+}
+
+type SquadAccount = Awaited<ReturnType<Program<Possession>['account']['squad']['fetch']>>;
+
+const units = (v: { toString(): string }) => Number(v.toString()) / 1e6;
+
+export function squadFromAccount(pubkey: PublicKey, a: SquadAccount): SquadState {
+  return {
+    pubkey: pubkey.toBase58(),
+    owner: a.owner.toBase58(),
+    matchState: a.matchState.toBase58(),
+    squadId: a.squadId,
+    totalStake: units(a.totalStake),
+    status: squadStatusName(a.status),
+    createdAt: Number(a.createdAt.toString()),
+    legs: a.legs.map((l) => ({
+      market: l.market.toBase58(),
+      side: l.side === 0 ? 'yes' : 'no',
+      shares: units(l.shares),
+      costUsdc: units(l.costUsdc),
+      sold: l.sold,
+      soldUsdc: units(l.soldUsdc),
+    })),
+  };
 }
