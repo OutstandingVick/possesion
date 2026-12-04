@@ -15,6 +15,9 @@ export type Possession = {
   "instructions": [
     {
       "name": "buy",
+      "docs": [
+        "Buy shares at a quote signed by the house quote signer."
+      ],
       "discriminator": [
         102,
         6,
@@ -27,14 +30,165 @@ export type Possession = {
       ],
       "accounts": [
         {
-          "name": "signer",
+          "name": "owner",
+          "writable": true,
           "signer": true
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "matchState",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          },
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "account",
+                "path": "market.market_id",
+                "account": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "ownerTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "quote",
+          "type": {
+            "defined": {
+              "name": "quote"
+            }
+          }
+        }
+      ]
     },
     {
       "name": "claim",
+      "docs": [
+        "Pay out winning shares after resolution."
+      ],
       "discriminator": [
         62,
         198,
@@ -47,14 +201,103 @@ export type Possession = {
       ],
       "accounts": [
         {
-          "name": "signer",
-          "signer": true
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "relations": [
+            "position"
+          ]
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "ownerTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
         }
       ],
       "args": []
     },
     {
       "name": "createMarket",
+      "docs": [
+        "Create a \"<scope> <stat> >= threshold\" market. House authority only; match Scheduled or Live."
+      ],
       "discriminator": [
         103,
         226,
@@ -67,11 +310,114 @@ export type Possession = {
       ],
       "accounts": [
         {
-          "name": "signer",
-          "signer": true
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "matchState",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "arg",
+                "path": "marketId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "marketId",
+          "type": "u16"
+        },
+        {
+          "name": "stat",
+          "type": {
+            "defined": {
+              "name": "stat"
+            }
+          }
+        },
+        {
+          "name": "scope",
+          "type": {
+            "defined": {
+              "name": "scope"
+            }
+          }
+        },
+        {
+          "name": "threshold",
+          "type": "u16"
+        },
+        {
+          "name": "maxLiability",
+          "type": "u64"
+        }
+      ]
     },
     {
       "name": "createSquad",
@@ -400,31 +746,144 @@ export type Possession = {
         {
           "name": "oraclePubkey",
           "type": "pubkey"
+        },
+        {
+          "name": "quoteSigner",
+          "type": "pubkey"
         }
       ]
     },
     {
-      "name": "resolve",
+      "name": "migrateHouseConfig",
+      "docs": [
+        "v1 -> v2: realloc HouseConfig in place and set `quote_signer`. House authority only."
+      ],
       "discriminator": [
-        246,
-        150,
-        236,
-        206,
-        108,
-        63,
-        58,
-        10
+        98,
+        212,
+        4,
+        204,
+        116,
+        128,
+        57,
+        253
       ],
       "accounts": [
         {
-          "name": "signer",
+          "name": "authority",
+          "docs": [
+            "Must equal the authority stored in the v1 HouseConfig."
+          ],
+          "writable": true,
           "signer": true
+        },
+        {
+          "name": "houseConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "quoteSigner",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "resolveMarket",
+      "docs": [
+        "Permissionless resolution from on-chain match counts."
+      ],
+      "discriminator": [
+        155,
+        23,
+        80,
+        173,
+        46,
+        74,
+        23,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "matchState",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          },
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "account",
+                "path": "market.market_id",
+                "account": "market"
+              }
+            ]
+          }
         }
       ],
       "args": []
     },
     {
       "name": "sell",
+      "docs": [
+        "Sell shares at a quote signed by the house quote signer."
+      ],
       "discriminator": [
         51,
         230,
@@ -437,11 +896,208 @@ export type Possession = {
       ],
       "accounts": [
         {
-          "name": "signer",
+          "name": "owner",
+          "writable": true,
           "signer": true
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "matchState",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          },
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "account",
+                "path": "market.market_id",
+                "account": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "position",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "ownerTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "quote",
+          "type": {
+            "defined": {
+              "name": "quote"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "setQuoteSigner",
+      "docs": [
+        "Rotate the key that signs LMSR quotes. House authority only."
+      ],
+      "discriminator": [
+        46,
+        83,
+        192,
+        40,
+        181,
+        242,
+        52,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "houseConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "quoteSigner",
+          "type": "pubkey"
+        }
+      ]
     },
     {
       "name": "setStatus",
@@ -520,6 +1176,19 @@ export type Possession = {
       ]
     },
     {
+      "name": "market",
+      "discriminator": [
+        219,
+        190,
+        213,
+        55,
+        0,
+        227,
+        198,
+        154
+      ]
+    },
+    {
       "name": "matchState",
       "discriminator": [
         250,
@@ -531,9 +1200,35 @@ export type Possession = {
         121,
         216
       ]
+    },
+    {
+      "name": "position",
+      "discriminator": [
+        170,
+        188,
+        143,
+        228,
+        122,
+        64,
+        247,
+        208
+      ]
     }
   ],
   "events": [
+    {
+      "name": "claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
     {
       "name": "eventIngested",
       "discriminator": [
@@ -545,6 +1240,45 @@ export type Possession = {
         198,
         14,
         194
+      ]
+    },
+    {
+      "name": "filled",
+      "discriminator": [
+        134,
+        4,
+        17,
+        63,
+        221,
+        45,
+        177,
+        173
+      ]
+    },
+    {
+      "name": "marketCreated",
+      "discriminator": [
+        88,
+        184,
+        130,
+        231,
+        226,
+        84,
+        6,
+        58
+      ]
+    },
+    {
+      "name": "marketResolved",
+      "discriminator": [
+        89,
+        67,
+        230,
+        95,
+        143,
+        106,
+        199,
+        202
       ]
     },
     {
@@ -636,9 +1370,133 @@ export type Possession = {
       "code": 6014,
       "name": "overflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6015,
+      "name": "alreadyMigrated",
+      "msg": "HouseConfig is already migrated"
+    },
+    {
+      "code": 6016,
+      "name": "invalidHouseConfig",
+      "msg": "Account is not a v1 HouseConfig"
+    },
+    {
+      "code": 6017,
+      "name": "matchClosedForMarkets",
+      "msg": "Matches must be Scheduled or Live to add markets"
+    },
+    {
+      "code": 6018,
+      "name": "invalidThreshold",
+      "msg": "Threshold must be at least 1"
+    },
+    {
+      "code": 6019,
+      "name": "wrongQuoteSigner",
+      "msg": "Quote was not signed by the house quote signer"
+    },
+    {
+      "code": 6020,
+      "name": "quoteMarketMismatch",
+      "msg": "Quote is for a different market"
+    },
+    {
+      "code": 6021,
+      "name": "quoteOwnerMismatch",
+      "msg": "Quote owner does not match the transaction signer"
+    },
+    {
+      "code": 6022,
+      "name": "quoteActionMismatch",
+      "msg": "Quote action does not match the instruction"
+    },
+    {
+      "code": 6023,
+      "name": "invalidSide",
+      "msg": "Unknown side"
+    },
+    {
+      "code": 6024,
+      "name": "quoteExpired",
+      "msg": "Quote has expired"
+    },
+    {
+      "code": 6025,
+      "name": "staleQuote",
+      "msg": "Quote was priced before the latest match event"
+    },
+    {
+      "code": 6026,
+      "name": "invalidNonce",
+      "msg": "Quote nonce must be the position's last nonce + 1"
+    },
+    {
+      "code": 6027,
+      "name": "zeroShares",
+      "msg": "Shares must be greater than zero"
+    },
+    {
+      "code": 6028,
+      "name": "marketNotOpen",
+      "msg": "Market is not open"
+    },
+    {
+      "code": 6029,
+      "name": "insufficientShares",
+      "msg": "Not enough shares to sell"
+    },
+    {
+      "code": 6030,
+      "name": "liabilityExceeded",
+      "msg": "Trade would exceed the market's max liability"
+    },
+    {
+      "code": 6031,
+      "name": "notResolvable",
+      "msg": "Market cannot be resolved yet"
+    },
+    {
+      "code": 6032,
+      "name": "marketNotResolved",
+      "msg": "Market is not resolved"
+    },
+    {
+      "code": 6033,
+      "name": "unauthorized",
+      "msg": "Signer is not the house authority"
+    },
+    {
+      "code": 6034,
+      "name": "nothingToClaim",
+      "msg": "Nothing to claim"
     }
   ],
   "types": [
+    {
+      "name": "claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "usdc",
+            "type": "u64"
+          }
+        ]
+      }
+    },
     {
       "name": "eventIngested",
       "type": {
@@ -689,6 +1547,50 @@ export type Possession = {
       }
     },
     {
+      "name": "filled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": "u8"
+          },
+          {
+            "name": "action",
+            "type": "u8"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "usdc",
+            "type": "u64"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "yesSharesOutstanding",
+            "type": "u64"
+          },
+          {
+            "name": "noSharesOutstanding",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "houseConfig",
       "docs": [
         "Global house settings. PDA seeds: [\"house\"]."
@@ -730,6 +1632,186 @@ export type Possession = {
               "Bump of this PDA."
             ],
             "type": "u8"
+          },
+          {
+            "name": "quoteSigner",
+            "docs": [
+              "Signs off-chain LMSR quotes (house bot, .keys/quoter.json). Added in v2: appended so",
+              "v1 accounts migrate in place with `migrate_house_config` (realloc + write)."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "market",
+      "docs": [
+        "\"<scope> <stat> >= threshold\" for one match. PDA seeds: [\"market\", match_state, market_id (u16 LE)]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "matchState",
+            "type": "pubkey"
+          },
+          {
+            "name": "marketId",
+            "type": "u16"
+          },
+          {
+            "name": "stat",
+            "type": {
+              "defined": {
+                "name": "stat"
+              }
+            }
+          },
+          {
+            "name": "scope",
+            "type": {
+              "defined": {
+                "name": "scope"
+              }
+            }
+          },
+          {
+            "name": "threshold",
+            "type": "u16"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "marketStatus"
+              }
+            }
+          },
+          {
+            "name": "yesSharesOutstanding",
+            "docs": [
+              "Outstanding shares, 6 decimals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "noSharesOutstanding",
+            "type": "u64"
+          },
+          {
+            "name": "netCollected",
+            "docs": [
+              "Net pUSDC taken in by this market (buys minus sells). Can go negative."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "maxLiability",
+            "docs": [
+              "Cap on worst-case house loss: max(yes, no) outstanding - net_collected."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "resolvedMinute",
+            "docs": [
+              "Match minute when the market resolved (0 while open)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "marketCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "matchState",
+            "type": "pubkey"
+          },
+          {
+            "name": "marketId",
+            "type": "u16"
+          },
+          {
+            "name": "stat",
+            "type": {
+              "defined": {
+                "name": "stat"
+              }
+            }
+          },
+          {
+            "name": "scope",
+            "type": {
+              "defined": {
+                "name": "scope"
+              }
+            }
+          },
+          {
+            "name": "threshold",
+            "type": "u16"
+          },
+          {
+            "name": "maxLiability",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "marketResolved",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "marketStatus"
+              }
+            }
+          },
+          {
+            "name": "count",
+            "type": "u32"
+          },
+          {
+            "name": "minute",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "marketStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "open"
+          },
+          {
+            "name": "resolvedYes"
+          },
+          {
+            "name": "resolvedNo"
           }
         ]
       }
@@ -869,6 +1951,148 @@ export type Possession = {
           {
             "name": "minute",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "position",
+      "docs": [
+        "A user's shares in one market. PDA seeds: [\"position\", market, owner]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "yesShares",
+            "type": "u64"
+          },
+          {
+            "name": "noShares",
+            "type": "u64"
+          },
+          {
+            "name": "costBasis",
+            "docs": [
+              "Net pUSDC spent (buys minus sells), saturating at 0."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "Last quote nonce used; the next quote must carry nonce + 1 (replay protection)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quote",
+      "docs": [
+        "Quote signed off-chain by HouseConfig.quote_signer. The signed bytes are its Borsh",
+        "encoding (102 bytes); must match `encodeQuote` in packages/shared."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": "u8"
+          },
+          {
+            "name": "action",
+            "type": "u8"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "Shares, 6 decimals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "usdcAmount",
+            "docs": [
+              "pUSDC paid (buy) or received (sell), 6 decimals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "matchLastSeq",
+            "docs": [
+              "MatchState.last_seq the price was computed at; any new event invalidates the quote."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "expiresAt",
+            "docs": [
+              "Unix seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "scope",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "total"
+          },
+          {
+            "name": "home"
+          },
+          {
+            "name": "away"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stat",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "goals"
+          },
+          {
+            "name": "cards"
+          },
+          {
+            "name": "corners"
+          },
+          {
+            "name": "shotsOnTarget"
           }
         ]
       }
