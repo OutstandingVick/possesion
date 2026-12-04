@@ -7,14 +7,20 @@
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "tsx --test src/*.test.ts src/**/*.test.ts"
   },
   "dependencies": {
-    "@possession/shared": "workspace:*"
+    "@coral-xyz/anchor": "0.32.1",
+    "@possession/shared": "workspace:*",
+    "@solana/web3.js": "^1.99.0",
+    "dotenv": "^18.0.10",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@possession/config": "workspace:*",
     "@types/node": "^22.10.2",
+    "@types/ws": "^8.18.2",
     "eslint": "^9.17.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
