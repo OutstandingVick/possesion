@@ -19,13 +19,14 @@ import {
   expectReject,
   fund,
   localConnection,
+  testKey,
   upgradeAuthority,
 } from './helpers.js';
 
 const conn = localConnection();
 const authority = upgradeAuthority();
-const house = Keypair.generate();
-const oracle = Keypair.generate();
+const house = testKey('house');
+const oracle = testKey('oracle');
 const relayer = Keypair.generate();
 const intruder = Keypair.generate();
 

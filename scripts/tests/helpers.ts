@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { Connection, Keypair, LAMPORTS_PER_SOL, PublicKey } from '@solana/web3.js';
 
 export const BPF_LOADER_UPGRADEABLE = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
@@ -35,4 +36,19 @@ export async function expectReject(fn: () => Promise<unknown>, pattern: RegExp):
     return text;
   }
   throw new Error(`Expected rejection matching ${pattern}, but the transaction succeeded`);
+}
+
+/** Test keypair persisted next to the upgrade authority, so every test file shares one house/oracle. */
+export function testKey(name: 'house' | 'oracle'): Keypair {
+  const dir = dirname(process.env.UPGRADE_AUTHORITY_KEYPAIR ?? '.tools/test/x');
+  const path = resolve(dir, `${name}.json`);
+  if (existsSync(path)) {
+    return Keypair.fromSecretKey(
+      Uint8Array.from(JSON.parse(readFileSync(path, 'utf8')) as number[]),
+    );
+  }
+  mkdirSync(dir, { recursive: true });
+  const kp = Keypair.generate();
+  writeFileSync(path, JSON.stringify(Array.from(kp.secretKey)), { mode: 0o600 });
+  return kp;
 }
