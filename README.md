@@ -72,3 +72,14 @@ pnpm check:match --match liv-mun-2026-11-22         # status, minute, last_seq, 
 - Flags: `--from-minute N` (catch up instantly to N'), `--run <id>` (fresh MatchState to replay the same match),
   `--no-init` (don't create the MatchState with the house key).
 - `EventSource` is the plug-in point: `ReplaySource` today, `LiveApiSource` for real feeds later.
+
+## Tests
+
+```bash
+pnpm test           # unit tests: shared encoder (byte-for-byte vs Rust), oracle timeline + CLI
+cargo test -p possession --lib   # Rust encoder fixture
+pnpm test:program   # localnet (Agave 4.x validator): program rules + end-to-end LIV-MUN oracle run
+```
+
+`test:program` starts `.tools/solana-release/bin/solana-test-validator` with the program as upgradeable
+(test upgrade authority in `.tools/test/`), runs `scripts/tests/*.test.ts`, then stops it.
