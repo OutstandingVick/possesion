@@ -25,7 +25,10 @@
     "trade": "tsx scripts/trade.ts",
     "resolve:all": "tsx scripts/resolve-all.ts",
     "claim:all": "tsx scripts/claim-all.ts",
-    "e2e:devnet": "tsx scripts/e2e-devnet.ts"
+    "e2e:devnet": "tsx scripts/e2e-devnet.ts",
+    "alt:create": "tsx scripts/create-alt.ts",
+    "squad": "tsx scripts/squad.ts",
+    "e2e:squads": "tsx scripts/e2e-squads.ts"
   },
   "devDependencies": {
     "@possession/config": "workspace:*",
