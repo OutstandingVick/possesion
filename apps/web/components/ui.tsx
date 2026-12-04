@@ -31,8 +31,12 @@ export function Shell({
               ←
             </Link>
           )}
-          {title && <h1 className="font-display text-2xl font-extrabold">{title}</h1>}
-          <div className="ml-auto">
+          {title && (
+            <h1 className="font-display truncate whitespace-nowrap text-2xl font-extrabold">
+              {title}
+            </h1>
+          )}
+          <div className="ml-auto shrink-0">
             <WalletChip />
           </div>
         </header>
@@ -51,8 +55,9 @@ export function WalletChip() {
     <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs">
       <span className="h-2 w-2 rounded-full bg-lime" />
       <span className="font-semibold tabular-nums">{usd(usdc)}</span>
-      <span className="text-white/50">
-        {kind === 'burner' ? 'demo' : ''} {shortKey(pubkey)}
+      <span className="hidden text-white/50 min-[400px]:inline">
+        {kind === 'burner' ? 'demo · ' : ''}
+        {shortKey(pubkey)}
       </span>
     </div>
   );
@@ -65,7 +70,8 @@ export function Button({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' }) {
   const styles = {
-    primary: 'bg-lime text-ink glow-lime disabled:bg-white/15 disabled:text-white/50 disabled:shadow-none',
+    primary:
+      'bg-lime text-ink glow-lime disabled:bg-white/15 disabled:text-white/50 disabled:shadow-none',
     ghost: 'bg-white/8 text-white border border-white/12 disabled:opacity-50',
     danger: 'bg-down/90 text-white disabled:opacity-50',
   }[variant];

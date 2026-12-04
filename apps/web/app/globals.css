@@ -36,11 +36,7 @@ body {
 /* Pitch stripes + markings */
 .pitch-bg {
   background:
-    repeating-linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.035) 0 28px,
-      transparent 28px 56px
-    ),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.035) 0 28px, transparent 28px 56px),
     radial-gradient(120% 80% at 50% 0%, var(--color-pitch-600), var(--color-pitch-800) 70%);
 }
 

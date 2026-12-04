@@ -92,7 +92,14 @@ export interface BuyResponse extends TxResponse {
   squad: string;
   squadId: number;
   totalUsdc: number;
-  legs: { market: string; marketId: number; side: Side; shares: number; usdc: number; avg: number }[];
+  legs: {
+    market: string;
+    marketId: number;
+    side: Side;
+    shares: number;
+    usdc: number;
+    avg: number;
+  }[];
 }
 
 export interface LeaderRow {

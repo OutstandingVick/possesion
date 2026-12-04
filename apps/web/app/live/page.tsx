@@ -21,7 +21,12 @@ export default function Live() {
   const legs = useSquadLegs();
   const [confirm, setConfirm] = useState<number | null>(null);
 
-  if (!hydrated) return <Shell><Spinner /></Shell>;
+  if (!hydrated)
+    return (
+      <Shell>
+        <Spinner />
+      </Shell>
+    );
   if (!squad)
     return (
       <Shell back="/lobby" title="Live">
@@ -80,8 +85,13 @@ export default function Live() {
 
       <ul className="flex flex-col gap-2">
         {legs.map((l) => (
-          <li key={l.index} className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2.5">
-            <span className={`grid h-8 w-8 place-items-center rounded-lg text-sm font-black text-ink ${l.side === 'yes' ? 'bg-lime' : 'bg-white'}`}>
+          <li
+            key={l.index}
+            className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2.5"
+          >
+            <span
+              className={`grid h-8 w-8 place-items-center rounded-lg text-sm font-black text-ink ${l.side === 'yes' ? 'bg-lime' : 'bg-white'}`}
+            >
               {l.index + 1}
             </span>
             <div className="min-w-0 flex-1">
@@ -97,14 +107,22 @@ export default function Live() {
                 disabled={selling[l.index] || status !== 'live' || l.cashOut <= 0}
                 className="font-display flex flex-col items-end rounded-xl bg-lime px-3 py-1.5 text-ink active:scale-95 disabled:bg-white/15 disabled:text-white/50"
               >
-                <span className="text-sm font-extrabold leading-none">{selling[l.index] ? 'Selling…' : 'Sell'}</span>
-                <span className="text-xs font-semibold tabular-nums leading-tight">{usd(l.cashOut)}</span>
+                <span className="text-sm font-extrabold leading-none">
+                  {selling[l.index] ? 'Selling…' : 'Sell'}
+                </span>
+                <span className="text-xs font-semibold tabular-nums leading-tight">
+                  {usd(l.cashOut)}
+                </span>
               </button>
             ) : (
               <span
                 className={`font-display text-sm font-extrabold ${l.status === 'won' ? 'text-up' : l.status === 'lost' ? 'text-down' : 'text-white/70'}`}
               >
-                {l.status === 'won' ? `✅ ${usd(l.value)}` : l.status === 'lost' ? '❌ $0' : `SOLD ${usd(l.soldUsdc ?? l.value)}`}
+                {l.status === 'won'
+                  ? `✅ ${usd(l.value)}`
+                  : l.status === 'lost'
+                    ? '❌ $0'
+                    : `SOLD ${usd(l.soldUsdc ?? l.value)}`}
               </span>
             )}
           </li>
@@ -118,12 +136,17 @@ export default function Live() {
       )}
 
       {confirmLeg && (
-        <div className="fixed inset-0 z-40 flex items-end bg-black/60" onClick={() => setConfirm(null)}>
+        <div
+          className="fixed inset-0 z-40 flex items-end bg-black/60"
+          onClick={() => setConfirm(null)}
+        >
           <div
             className="mx-auto w-full max-w-[440px] rounded-t-3xl border-t border-white/10 bg-pitch-900 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-xs uppercase tracking-widest text-white/50">Sell player #{confirmLeg.index + 1}</p>
+            <p className="text-xs uppercase tracking-widest text-white/50">
+              Sell player #{confirmLeg.index + 1}
+            </p>
             <h3 className="font-display text-3xl font-extrabold">{confirmLeg.title}</h3>
             <div className="mt-3 flex justify-between text-sm">
               <span className="text-white/60">You paid</span>
@@ -131,7 +154,9 @@ export default function Live() {
             </div>
             <div className="mt-1 flex justify-between text-lg font-bold">
               <span>Cash out now</span>
-              <span className={`tabular-nums ${confirmLeg.cashOut >= confirmLeg.costUsdc ? 'text-up' : 'text-down'}`}>
+              <span
+                className={`tabular-nums ${confirmLeg.cashOut >= confirmLeg.costUsdc ? 'text-up' : 'text-down'}`}
+              >
                 {usd(confirmLeg.cashOut)}
               </span>
             </div>

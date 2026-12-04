@@ -30,14 +30,22 @@ function ShareInner() {
 
   return (
     <Shell back="/result" title="Share">
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-pitch-900" style={{ aspectRatio: '1200 / 630' }}>
+      <div
+        className="relative overflow-hidden rounded-2xl border border-white/10 bg-pitch-900"
+        style={{ aspectRatio: '1200 / 630' }}
+      >
         {!loaded && (
           <div className="absolute inset-0 grid place-items-center">
             <Spinner label="Drawing your card…" />
           </div>
         )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt={text} className="h-full w-full object-cover" onLoad={() => setLoaded(true)} />
+        <img
+          src={img}
+          alt={text}
+          className="h-full w-full object-cover"
+          onLoad={() => setLoaded(true)}
+        />
       </div>
       <div className="mt-5 flex flex-col gap-3">
         <a

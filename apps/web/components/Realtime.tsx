@@ -1,5 +1,8 @@
 'use client';
-/** Keeps the store live: oracle socket (events, ticks), house bot socket (prices, squad), demo state polling. */
+/**
+ * Keeps the store live from one socket, the house bot on :8789: prices, squad channel, and the oracle's
+ * events/ticks (the bot relays ws :8787, so the app never dials an oracle that isn't running). Plus demo polling.
+ */
 import { useEffect, useRef } from 'react';
 import { api } from '@/lib/api';
 import { config } from '@/lib/config';
@@ -58,23 +61,20 @@ export function Realtime() {
   const pubkey = useGame((s) => s.pubkey);
   const phase = useGame((s) => s.demo?.phase);
 
-  useSocket(
-    config.oracleWsUrl,
-    (msg) => useGame.getState().onOracle(msg as Parameters<ReturnType<typeof useGame.getState>['onOracle']>[0]),
-    (open) => useGame.getState().setConn('oracle', open),
-  );
-
   const subscribed = useRef<string | null>(null);
   const bot = useSocket(
     config.houseWsUrl,
     (raw) => {
-      const msg = raw as { type?: string; channel?: string };
+      const msg = raw as { type?: string; channel?: string; source?: string };
       const g = useGame.getState();
-      if (msg.type === 'prices') g.onPrices(raw as Parameters<typeof g.onPrices>[0]);
+      // Oracle events / ticks, relayed by the house bot from ws :8787.
+      if (msg.source === 'oracle') g.onOracle(raw as Parameters<typeof g.onOracle>[0]);
+      else if (msg.type === 'prices') g.onPrices(raw as Parameters<typeof g.onPrices>[0]);
       else if (msg.type === 'squad') g.onSquad(raw as Parameters<typeof g.onSquad>[0]);
     },
     (open) => {
       useGame.getState().setConn('bot', open);
+      useGame.getState().setConn('oracle', open);
       if (!open) subscribed.current = null;
     },
     (ws) => {

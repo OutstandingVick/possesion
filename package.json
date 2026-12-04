@@ -28,14 +28,15 @@
     "e2e:devnet": "tsx scripts/e2e-devnet.ts",
     "alt:create": "tsx scripts/create-alt.ts",
     "squad": "tsx scripts/squad.ts",
-    "e2e:squads": "tsx scripts/e2e-squads.ts"
+    "e2e:squads": "tsx scripts/e2e-squads.ts",
+    "demo": "tsx scripts/demo.ts"
   },
   "devDependencies": {
     "@possession/config": "workspace:*",
     "eslint": "^9.17.0",
     "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
     "turbo": "^2.3.3",
-    "typescript": "^5.7.2",
-    "tsx": "^4.19.2"
+    "typescript": "^5.7.2"
   }
 }

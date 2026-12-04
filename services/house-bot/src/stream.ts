@@ -39,6 +39,12 @@ export class PriceStream {
     if (last && ws.readyState === WebSocket.OPEN) ws.send(last);
   }
 
+  /** Send to every client without caching (relayed oracle events / ticks). */
+  broadcast(payload: unknown): void {
+    const text = JSON.stringify(payload);
+    for (const c of this.wss.clients) if (c.readyState === WebSocket.OPEN) c.send(text);
+  }
+
   publish(payload: unknown): void {
     this.publishTo('prices', payload);
   }

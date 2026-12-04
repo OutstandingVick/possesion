@@ -39,7 +39,11 @@ export function buildApi(deps: ApiDeps) {
   const servesMatch = (match?: string) =>
     !match || match === rt().cfg.matchName || match === rt().cfg.matchId;
 
-  app.get('/health', async () => ({ ok: true, seq: rt().bot.book.seq, run: rt().cfg.runId ?? null }));
+  app.get('/health', async () => ({
+    ok: true,
+    seq: rt().bot.book.seq,
+    run: rt().cfg.runId ?? null,
+  }));
 
   app.get('/config', async () => ({
     match: rt().cfg.matchId,
@@ -84,7 +88,11 @@ export function buildApi(deps: ApiDeps) {
     if (!servesMatch(req.query.match)) {
       return reply.code(404).send({ error: `this bot serves ${rt().cfg.matchName}` });
     }
-    return { match: rt().cfg.matchId, run: rt().cfg.runId ?? null, squads: rt().squads.leaderboard() };
+    return {
+      match: rt().cfg.matchId,
+      run: rt().cfg.runId ?? null,
+      squads: rt().squads.leaderboard(),
+    };
   });
 
   // ---- unsigned transactions for the app (wallet signs + sends)

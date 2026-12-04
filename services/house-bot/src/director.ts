@@ -128,7 +128,9 @@ export class Director {
       child.stderr.on('data', (d: Buffer) => (out += d.toString()));
       child.on('exit', (code) => {
         if (code === 0) return resolvePromise();
-        reject(new Error(`${label} failed (${code}): ${out.trim().split('\n').slice(-3).join(' ')}`));
+        reject(
+          new Error(`${label} failed (${code}): ${out.trim().split('\n').slice(-3).join(' ')}`),
+        );
       });
     });
   }
@@ -191,7 +193,8 @@ export class Director {
     if (msg.type === 'status') {
       if (msg.status === 'live' && this.s.phase !== 'fullTime') {
         this.s.phase = 'live';
-        this.s.kickoffAt = this.s.kickoffAt && this.s.kickoffAt < Date.now() ? this.s.kickoffAt : Date.now();
+        this.s.kickoffAt =
+          this.s.kickoffAt && this.s.kickoffAt < Date.now() ? this.s.kickoffAt : Date.now();
       }
       if (msg.status === 'fullTime') {
         this.s.phase = 'fullTime';

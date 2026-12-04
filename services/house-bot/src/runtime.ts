@@ -56,9 +56,7 @@ export class MatchRuntime {
     const loaded = await this.squads.load();
     this.subs.push(
       this.chain.onSquadEvents((ev) => {
-        this.squads
-          .onEvent(ev)
-          .catch((err) => this.log(`squad event failed: ${String(err)}`));
+        this.squads.onEvent(ev).catch((err) => this.log(`squad event failed: ${String(err)}`));
       }),
       this.chain.onFills((fill) => {
         this.log(

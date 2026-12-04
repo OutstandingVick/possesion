@@ -26,7 +26,8 @@ export default function Build() {
 
   const open = useMemo(() => markets.filter((m) => m.status === 'open'), [markets]);
   const deck = useMemo(
-    () => open.filter((m) => !picks.some((p) => p.market === m.market) && !skipped.includes(m.market)),
+    () =>
+      open.filter((m) => !picks.some((p) => p.market === m.market) && !skipped.includes(m.market)),
     [open, picks, skipped],
   );
   const total = picks.reduce((a, p) => a + p.stake, 0);
@@ -72,7 +73,7 @@ export default function Build() {
 
       <div className="mt-4">
         <Pitch
-          height={230}
+          height={280}
           placeholder="Your picks drop here as players"
           players={picks.map((p, i) => {
             const m = markets.find((x) => x.market === p.market);
@@ -90,7 +91,11 @@ export default function Build() {
       </div>
 
       <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-ink via-ink to-transparent pb-1 pt-3">
-        <Button className="w-full" disabled={!picks.length || !live || buying || total > usdc + 0.001} onClick={lock}>
+        <Button
+          className="w-full"
+          disabled={!picks.length || !live || buying || total > usdc + 0.001}
+          onClick={lock}
+        >
           {buying
             ? 'Locking…'
             : !live
@@ -101,11 +106,16 @@ export default function Build() {
                 ? 'Not enough balance'
                 : `Lock squad · ${usd(total)}`}
         </Button>
-        <p className="mt-1.5 text-center text-[11px] text-white/45">All legs in one Solana transaction</p>
+        <p className="mt-1.5 text-center text-[11px] text-white/45">
+          All legs in one Solana transaction
+        </p>
       </div>
 
       {editPick && (
-        <div className="fixed inset-0 z-40 flex items-end bg-black/60" onClick={() => setEditing(null)}>
+        <div
+          className="fixed inset-0 z-40 flex items-end bg-black/60"
+          onClick={() => setEditing(null)}
+        >
           <div
             className="mx-auto w-full max-w-[440px] rounded-t-3xl border-t border-white/10 bg-pitch-900 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
             onClick={(e) => e.stopPropagation()}
@@ -115,7 +125,8 @@ export default function Build() {
               return (
                 <>
                   <p className="text-xs uppercase tracking-widest text-white/50">
-                    {editPick.side === 'yes' ? 'Backing' : 'Fading'} · {implied(sidePrice(m, editPick.side))} chance
+                    {editPick.side === 'yes' ? 'Backing' : 'Fading'} ·{' '}
+                    {implied(sidePrice(m, editPick.side))} chance
                   </p>
                   <h3 className="font-display text-3xl font-extrabold">{marketCopy(m).title}</h3>
                   <div className="mt-4 flex items-center justify-between">
@@ -127,7 +138,9 @@ export default function Build() {
                       −
                     </button>
                     <div className="text-center">
-                      <p className="font-display text-4xl font-extrabold tabular-nums">{ngn(editPick.stake)}</p>
+                      <p className="font-display text-4xl font-extrabold tabular-nums">
+                        {ngn(editPick.stake)}
+                      </p>
                       <p className="text-sm text-white/55">{usd(editPick.stake)}</p>
                     </div>
                     <button

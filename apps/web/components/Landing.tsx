@@ -2,9 +2,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { createBurner } from '@/lib/burner';
 import { explorerTx } from '@/lib/config';
-import { errorText } from '@/lib/tx';
+import { errorText } from '@/lib/errors';
 import { useGame } from '@/store/game';
 import { requestWallet } from './Providers';
 import { Button } from './ui';
@@ -25,6 +24,7 @@ export function LandingCtas() {
     const g = useGame.getState();
     setBusy('demo');
     try {
+      const { createBurner } = await import('@/lib/burner');
       const kp = createBurner();
       g.setWallet('burner', kp.publicKey.toBase58());
       const t = g.toast({ kind: 'pending', text: 'Funding your demo wallet…' }, 0);
@@ -35,7 +35,11 @@ export function LandingCtas() {
           t,
           res.alreadyFunded
             ? { kind: 'info', text: 'Demo wallet ready' }
-            : { kind: 'success', text: '+100 pUSDC & 0.02 SOL (devnet)', href: res.signature ? explorerTx(res.signature) : undefined },
+            : {
+                kind: 'success',
+                text: '+100 pUSDC & 0.02 SOL (devnet)',
+                href: res.signature ? explorerTx(res.signature) : undefined,
+              },
           5000,
         );
       } catch (err) {

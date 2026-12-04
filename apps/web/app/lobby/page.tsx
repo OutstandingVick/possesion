@@ -36,14 +36,21 @@ export default function Lobby() {
     }
   };
 
-  if (!hydrated) return <Shell back="/" title="Match lobby"><Spinner /></Shell>;
+  if (!hydrated)
+    return (
+      <Shell back="/" title="Match lobby">
+        <Spinner />
+      </Shell>
+    );
 
   return (
     <Shell back="/" title="Match lobby">
       <ConnBanner />
       {/* Fixture card */}
       <section className="pitch-bg overflow-hidden rounded-[28px] border border-white/10 p-5">
-        <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-white/60">Premier League · Anfield</p>
+        <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-white/60">
+          Premier League · Anfield
+        </p>
         <div className="mt-4 flex items-center justify-between">
           <Crest short={TEAMS.home.short} name={TEAMS.home.name} tone="bg-red-600" />
           <span className="font-display text-3xl font-extrabold text-white/50">VS</span>
@@ -52,7 +59,9 @@ export default function Lobby() {
         <div className="mt-5 rounded-2xl bg-ink/60 p-4 text-center">
           {phase === 'preparing' && (
             <>
-              <p className="text-xs uppercase tracking-widest text-white/60">Setting up a fresh match</p>
+              <p className="text-xs uppercase tracking-widest text-white/60">
+                Setting up a fresh match
+              </p>
               <p className="font-display mt-1 text-2xl font-extrabold">
                 <span className="animate-spin-slow mr-2">⚽</span>
                 {demo?.step || 'Preparing…'}
@@ -62,8 +71,12 @@ export default function Lobby() {
           {phase === 'lobby' && toKickoff !== null && (
             <>
               <p className="text-xs uppercase tracking-widest text-white/60">Kick-off in</p>
-              <p className="font-display text-6xl font-extrabold tabular-nums text-lime">{clock(toKickoff)}</p>
-              <p className="text-xs text-white/50">Replay at {demo?.speed}× speed · 90 min ≈ {Math.round(90 / (demo?.speed ?? 10))} min</p>
+              <p className="font-display text-6xl font-extrabold tabular-nums text-lime">
+                {clock(toKickoff)}
+              </p>
+              <p className="text-xs text-white/50">
+                Replay at {demo?.speed}× speed · 90 min ≈ {Math.round(90 / (demo?.speed ?? 10))} min
+              </p>
             </>
           )}
           {phase === 'live' && (
@@ -77,9 +90,17 @@ export default function Lobby() {
           {(phase === 'idle' || phase === 'fullTime' || phase === 'error') && (
             <>
               <p className="text-sm text-white/70">
-                {phase === 'fullTime' ? 'That match is over.' : phase === 'error' ? `Setup failed: ${demo?.error}` : 'No match running.'}
+                {phase === 'fullTime'
+                  ? 'That match is over.'
+                  : phase === 'error'
+                    ? `Setup failed: ${demo?.error}`
+                    : 'No match running.'}
               </p>
-              <Button className="mt-3 w-full" onClick={() => fresh(phase === 'error')} disabled={starting}>
+              <Button
+                className="mt-3 w-full"
+                onClick={() => fresh(phase === 'error')}
+                disabled={starting}
+              >
                 {starting ? 'Starting…' : 'Start a fresh match'}
               </Button>
             </>
@@ -108,7 +129,9 @@ export default function Lobby() {
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-white/45">Demo rate {ngn(1)} = $1. Split evenly across your picks; tweak each later.</p>
+        <p className="mt-2 text-xs text-white/45">
+          Demo rate {ngn(1)} = $1. Split evenly across your picks; tweak each later.
+        </p>
       </section>
 
       <div className="mt-auto flex flex-col gap-3 pt-6">
@@ -140,7 +163,9 @@ export default function Lobby() {
 function Crest({ short, name, tone }: { short: string; name: string; tone: string }) {
   return (
     <div className="flex w-28 flex-col items-center gap-2 text-center">
-      <span className={`grid h-16 w-16 place-items-center rounded-full ${tone} font-display text-xl font-extrabold ring-4 ring-white/15`}>
+      <span
+        className={`grid h-16 w-16 place-items-center rounded-full ${tone} font-display text-xl font-extrabold ring-4 ring-white/15`}
+      >
         {short}
       </span>
       <span className="font-display text-lg font-extrabold leading-tight">{name}</span>

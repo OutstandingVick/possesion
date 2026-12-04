@@ -6,7 +6,10 @@ import { api, type DemoMatch, type FeedEvent, type SquadView } from '@/lib/api';
 import { eventLine, impactLine } from '@/lib/commentary';
 import { explorerTx } from '@/lib/config';
 import { marketCopy, type Market, type Side } from '@/lib/markets';
-import { balances, errorText, signAndSend, withRetry } from '@/lib/tx';
+import { errorText } from '@/lib/errors';
+
+/** web3.js stays out of the first-load bundle: loaded on the first balance read or signature. */
+const tx = () => import('@/lib/tx');
 
 export type WalletKind = 'burner' | 'wallet';
 
@@ -44,6 +47,7 @@ export interface Toast {
 
 export interface TimelineRow {
   key: string;
+  seq: number;
   minute: number;
   label: string;
   value: number;
@@ -185,7 +189,7 @@ export const useGame = create<State & Actions>()(
         const { pubkey, usdcMint } = get();
         if (!pubkey) return;
         try {
-          const b = await balances(pubkey, usdcMint ?? undefined);
+          const b = await (await tx()).balances(pubkey, usdcMint ?? undefined);
           set({ sol: b.sol, usdc: b.usdc, funded: get().funded || b.usdc > 0 });
         } catch {
           /* RPC hiccup: keep last values */
@@ -216,8 +220,25 @@ export const useGame = create<State & Actions>()(
         const known = new Set(feed.map((f) => f.seq));
         const missing = d.events
           .filter((e) => !known.has(e.seq))
-          .map((e) => ({ id: `e${e.seq}`, seq: e.seq, minute: e.minute, txSig: e.txSig, ...eventLine(e) }));
+          .map((e) => ({
+            id: `e${e.seq}`,
+            seq: e.seq,
+            minute: e.minute,
+            txSig: e.txSig,
+            ...eventLine(e),
+          }));
+        const view = get().view;
+        const before: Record<number, number> = {};
+        view?.legs.forEach((l, i) => (before[i] = l.value));
+        const pending =
+          view && missing.length
+            ? [
+                ...get().pending,
+                ...missing.filter((m) => m.seq > view.seq).map((m) => ({ seq: m.seq, before })),
+              ]
+            : get().pending;
         set({
+          pending,
           demo: d,
           run: run ?? s.run,
           clockSkew: d.now - Date.now(),
@@ -232,7 +253,10 @@ export const useGame = create<State & Actions>()(
         set({
           markets: snap.markets,
           marketsRun: snap.run ?? null,
-          minute: snap.status === 'fullTime' ? 90 : Math.max(snap.status === 'live' ? s.minute : 0, snap.minute),
+          minute:
+            snap.status === 'fullTime'
+              ? 90
+              : Math.max(snap.status === 'live' ? s.minute : 0, snap.minute),
           status: snap.status,
           home: snap.counts?.home ?? s.home,
           away: snap.counts?.away ?? s.away,
@@ -256,7 +280,10 @@ export const useGame = create<State & Actions>()(
           const before: Record<number, number> = {};
           s.view?.legs.forEach((l, i) => (before[i] = l.value));
           set({
-            feed: [{ id: `e${e.seq}`, seq: e.seq, minute: e.minute, txSig: msg.txSig, ...eventLine(e) }, ...s.feed],
+            feed: [
+              { id: `e${e.seq}`, seq: e.seq, minute: e.minute, txSig: msg.txSig, ...eventLine(e) },
+              ...s.feed,
+            ],
             minute: Math.max(s.minute, e.minute),
             home: msg.counts?.home ?? s.home,
             away: msg.counts?.away ?? s.away,
@@ -272,17 +299,27 @@ export const useGame = create<State & Actions>()(
         const deltas = { ...s.deltas };
         view.legs.forEach((l, i) => {
           const prev = s.view?.legs[i];
-          if (prev && Math.abs(l.value - prev.value) >= 0.005) deltas[i] = { d: l.value - prev.value, at: now };
+          if (prev && Math.abs(l.value - prev.value) >= 0.005)
+            deltas[i] = { d: l.value - prev.value, at: now };
         });
         // Frozen timeline: one row per event seq, first value wins.
         const timeline = [...s.timeline];
-        const key = view.status === 'settled' ? 'settled' : view.minute >= 90 ? 'ft' : `seq:${view.seq}`;
+        const key =
+          view.status === 'settled' ? 'settled' : view.minute >= 90 ? 'ft' : `seq:${view.seq}`;
         if (!timeline.some((r) => r.key === key)) {
           const ev = s.feed.find((f) => f.seq === view.seq);
           timeline.push({
             key,
+            seq: view.seq,
             minute: view.minute,
-            label: key === 'settled' ? 'Claimed' : key === 'ft' ? 'Full time' : ev ? ev.text.replace(/^\d+' /, '') : 'Kick-off',
+            label:
+              key === 'settled'
+                ? 'Claimed'
+                : key === 'ft'
+                  ? 'Full time'
+                  : ev
+                    ? ev.text.replace(/^\d+' /, '')
+                    : 'Kick-off',
             value: view.markValue,
             pnl: view.pnlPct,
           });
@@ -316,14 +353,24 @@ export const useGame = create<State & Actions>()(
       addPick: (m, side) => {
         const s = get();
         if (s.picks.length >= MAX_LEGS || s.picks.some((p) => p.market === m.market)) return;
-        const picks = splitEven([...s.picks, { market: m.market, marketId: m.marketId, side, stake: 0 }], s.stakeUsd);
+        const picks = splitEven(
+          [...s.picks, { market: m.market, marketId: m.marketId, side, stake: 0 }],
+          s.stakeUsd,
+        );
         set({ picks });
       },
       skip: (market) => set({ skipped: [...get().skipped, market] }),
       removePick: (market) =>
-        set({ picks: splitEven(get().picks.filter((p) => p.market !== market), get().stakeUsd) }),
+        set({
+          picks: splitEven(
+            get().picks.filter((p) => p.market !== market),
+            get().stakeUsd,
+          ),
+        }),
       setPickStake: (market, usd) => {
-        const picks = get().picks.map((p) => (p.market === market ? { ...p, stake: Math.max(1, usd) } : p));
+        const picks = get().picks.map((p) =>
+          p.market === market ? { ...p, stake: Math.max(1, usd) } : p,
+        );
         set({ picks, stakeUsd: Math.round(picks.reduce((a, p) => a + p.stake, 0) * 100) / 100 });
       },
       resetDeck: () => set({ skipped: [] }),
@@ -332,6 +379,7 @@ export const useGame = create<State & Actions>()(
         const s = get();
         if (!s.pubkey || !s.walletKind || !s.picks.length || s.buying) return false;
         set({ buying: true });
+        const { signAndSend, withRetry } = await tx();
         const t = get().toast({ kind: 'pending', text: `Locking ${s.picks.length}-leg squad…` }, 0);
         try {
           const { sig, res } = await withRetry(async () => {
@@ -369,7 +417,11 @@ export const useGame = create<State & Actions>()(
           set({ squad: res.squad, view: optimistic, timeline: [], sold: {}, claim: null });
           get().updateToast(
             t,
-            { kind: 'success', text: `Squad locked in ONE tx (${res.txBytes} bytes)`, href: explorerTx(sig) },
+            {
+              kind: 'success',
+              text: `Squad locked in ONE tx (${res.txBytes} bytes)`,
+              href: explorerTx(sig),
+            },
             6000,
           );
           void get().refreshBalances();
@@ -386,6 +438,7 @@ export const useGame = create<State & Actions>()(
         const s = get();
         if (!s.pubkey || !s.walletKind || !s.squad || s.selling[leg]) return;
         set({ selling: { ...s.selling, [leg]: true } });
+        const { signAndSend, withRetry } = await tx();
         const t = get().toast({ kind: 'pending', text: `Selling leg ${leg + 1}…` }, 0);
         try {
           const { sig, res } = await withRetry(async () => {
@@ -400,7 +453,11 @@ export const useGame = create<State & Actions>()(
             set({ view: { ...view, legs } });
           }
           set({ sold: { ...get().sold, [leg]: { usdc: res.usdc, sig } } });
-          get().updateToast(t, { kind: 'success', text: `Sold for $${res.usdc.toFixed(2)}`, href: explorerTx(sig) }, 6000);
+          get().updateToast(
+            t,
+            { kind: 'success', text: `Sold for $${res.usdc.toFixed(2)}`, href: explorerTx(sig) },
+            6000,
+          );
           void get().refreshBalances();
         } catch (err) {
           get().updateToast(t, { kind: 'error', text: errorText(err) }, 6000);
@@ -413,15 +470,24 @@ export const useGame = create<State & Actions>()(
         const s = get();
         if (!s.pubkey || !s.walletKind || !s.squad || s.claiming || s.claim) return;
         set({ claiming: true });
+        const { signAndSend, withRetry } = await tx();
         const t = get().toast({ kind: 'pending', text: 'Claiming…' }, 0);
         try {
           const before = get().usdc;
-          const sig = await withRetry(async () => signAndSend(s.walletKind!, await api.claimSquad(s.pubkey!, s.squad!)));
+          const sig = await withRetry(async () =>
+            signAndSend(s.walletKind!, await api.claimSquad(s.pubkey!, s.squad!)),
+          );
           await get().refreshBalances();
-          const unsold = (get().view?.legs ?? []).filter((l) => l.status === 'won').reduce((a, l) => a + l.shares, 0);
+          const unsold = (get().view?.legs ?? [])
+            .filter((l) => l.status === 'won')
+            .reduce((a, l) => a + l.shares, 0);
           const payout = get().usdc > before ? get().usdc - before : unsold;
           set({ claim: { sig, payout } });
-          get().updateToast(t, { kind: 'success', text: `Claimed $${payout.toFixed(2)}`, href: explorerTx(sig) }, 6000);
+          get().updateToast(
+            t,
+            { kind: 'success', text: `Claimed $${payout.toFixed(2)}`, href: explorerTx(sig) },
+            6000,
+          );
         } catch (err) {
           get().updateToast(t, { kind: 'error', text: errorText(err) }, 6000);
         } finally {

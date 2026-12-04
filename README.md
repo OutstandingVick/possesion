@@ -154,7 +154,7 @@ transaction, valued live, can be sold one at a time mid-match, and are claimed t
 instructions would not fit, so:
 
 - The house bot signs **one `SquadQuote`**: `{owner, match_state, squad_id, legs[1..5]{market, side,
-  shares, usdc_amount}, total_usdc, match_last_seq, expires_at, nonce}`, Borsh-encoded as
+shares, usdc_amount}, total_usdc, match_last_seq, expires_at, nonce}`, Borsh-encoded as
   100 + 49 × legs bytes. `encodeSquadQuote` in `packages/shared` is tested byte for byte against the Rust fixture.
 - The transaction is **v0 with an Address Lookup Table** holding the static accounts: the program, house
   config, vault, mint, token program, system program, instructions sysvar, the Ed25519 program, the match
@@ -176,6 +176,7 @@ live in the squad, not in `Position` PDAs.
   `max_liability`. Markets are passed as `remaining_accounts` in leg order. Each leg also emits `Filled`,
   so the bot's LMSR follows squad fills like any other fill. A replayed quote fails because the squad
   PDA already exists.
+
 - `sell_leg(quote, leg_index)` reuses the single-market sell `Quote`. Its side and shares must equal the
   whole leg. It pays from the vault and marks the leg sold, so a leg can't be sold twice.
 - `claim_squad()` needs every leg's market (`remaining_accounts`). It fails until every unsold leg's
@@ -207,3 +208,54 @@ pnpm e2e:squads   # fresh run: markets -> ALT -> bot -> oracle 20x -> 2 squads -
 
 `e2e:squads` uses a second wallet, `.keys/test-user-2.json`, for the leaderboard. Because the devnet
 faucet is closed, the wallet gets 0.03 SOL from the house key and 200 pUSDC minted by the house.
+
+## Mobile app (phase 4)
+
+"Don't bet on the match. Own it." `apps/web` is a mobile-first Next.js app (390px base, dark pitch
+theme, installable PWA) that runs the full squad flow on devnet, with no wallet setup needed.
+
+```bash
+pnpm demo          # house bot in demo mode (faucet + director) + the web app on http://localhost:3000
+pnpm demo --prod   # same, serving a `pnpm --filter @possession/web build`
+```
+
+**Flow.** Landing → _Try the demo_ → lobby (fixture, kick-off countdown, ₦ stake picker) → swipe to
+build a squad → _Lock squad_ (one v0 tx) → live pitch → sell a leg → full time → claim → share card.
+Screens: `/`, `/lobby`, `/build`, `/live`, `/result`, `/share`, `/leaderboard`.
+
+**Demo mode** (house bot `--demo`, enabled by `pnpm demo`):
+
+- `POST /demo/fund {owner}`: the app creates a burner `Keypair` in localStorage, and the house sends it
+  0.02 devnet SOL and mints 100 pUSDC in one tx. Limits are 3 wallets per IP per 24h and 15 per day, and
+  the house keeps a 0.1 SOL reserve (`DEMO_FUND_*`). A wallet that's already funded is not paid again.
+- `POST /demo/match` (director): if no match is being set up or played, it starts a fresh run of the
+  LIV-MUN replay. It runs `init_match` + markets, then the ALT, switches the bot to the new run, then
+  starts the oracle at `DEMO_SPEED` (10×) with a `DEMO_PREKICKOFF_SEC` (60s) window. `GET /demo/match`
+  returns the phase (`preparing → lobby → live → fullTime`), `kickoffAt` for the countdown, and the events so far.
+- Real wallets: Phantom, Solflare and Backpack via Wallet Standard, plus the Mobile Wallet Adapter for
+  Seeker. The wallet-adapter bundle only loads when you tap _Connect wallet_.
+
+**Transactions.** The app never builds program instructions itself. The house bot returns unsigned v0
+transactions with the owner as fee payer, the Ed25519 quote check included, and the match ALT applied:
+
+- `POST /tx/buy-squad {owner, legs}`, `POST /tx/sell-leg {owner, squad, leg}`, `POST /tx/claim-squad {owner, squad}`
+
+The wallet (or burner) signs and sends to devnet. Toasts show the tx status with Solana Explorer links,
+and stale quotes are re-quoted automatically.
+
+**Realtime.** One zustand store (`apps/web/store/game.ts`) is fed by one socket, the house bot on
+`ws :8789`. That socket carries prices, the `squad:<pubkey>` channel, and the oracle's events and ticks,
+which the bot relays from `ws :8787`. It reconnects with backoff.
+
+- The oracle broadcasts `{type:"tick", minute}` every match minute (no tx). The bot re-anchors fair
+  prices on every tick (time decay), so squad values drift between events and jump on them.
+- Squad timeline rows are frozen at the value seen when each event landed.
+- Badges are computed in the app: Hat-trick (3+ winning legs), Clean Sheet (no losing legs), Super Sub
+  (profitable mid-match sell), Giant Killer (won a leg priced under 25%).
+- The share card is `/api/og` (`next/og`, 1200×630) with a _Share to X_ intent.
+
+**Config.** House bot / oracle: `.env` (`DEMO_*`, `BIND_HOST=0.0.0.0` to reach it from a phone on
+your LAN). Web: `NEXT_PUBLIC_HOUSE_BOT_URL`, `NEXT_PUBLIC_HOUSE_WS_URL`, `NEXT_PUBLIC_RPC_URL`,
+`NEXT_PUBLIC_NGN_PER_USD` (demo rate ₦1,600 = $1), `NEXT_PUBLIC_SITE_URL`.
+
+Screenshots of a full devnet run are in [`docs/phase4/`](docs/phase4/).

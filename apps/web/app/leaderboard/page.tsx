@@ -34,7 +34,8 @@ export default function Leaderboard() {
   return (
     <Shell back="/lobby" title="Leaderboard">
       <p className="mb-3 text-sm text-white/55">
-        Liverpool vs Manchester United · {status === 'live' ? `${minute}'` : status === 'fullTime' ? 'Full time' : 'Pre-match'}
+        Liverpool vs Manchester United ·{' '}
+        {status === 'live' ? `${minute}'` : status === 'fullTime' ? 'Full time' : 'Pre-match'}
       </p>
       {error && !rows && <Empty title="Can’t reach the match server">{error}</Empty>}
       {!rows && !error && <Spinner label="Loading rankings…" />}
@@ -48,7 +49,9 @@ export default function Leaderboard() {
                 key={r.squad}
                 className={`flex items-center gap-3 rounded-2xl px-4 py-3 ${mine ? 'bg-lime/15 ring-1 ring-lime/50' : 'bg-white/[0.05]'}`}
               >
-                <span className={`font-display w-8 text-2xl font-extrabold ${r.rank <= 3 ? 'text-lime' : 'text-white/50'}`}>
+                <span
+                  className={`font-display w-8 text-2xl font-extrabold ${r.rank <= 3 ? 'text-lime' : 'text-white/50'}`}
+                >
                   {r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}
                 </span>
                 <div className="flex-1">
@@ -58,7 +61,11 @@ export default function Leaderboard() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className={`font-display text-xl font-extrabold tabular-nums ${r.pnlPct >= 0 ? 'text-up' : 'text-down'}`}>{pct(r.pnlPct)}</p>
+                  <p
+                    className={`font-display text-xl font-extrabold tabular-nums ${r.pnlPct >= 0 ? 'text-up' : 'text-down'}`}
+                  >
+                    {pct(r.pnlPct)}
+                  </p>
                   <p className="text-xs tabular-nums text-white/55">{usd(r.value)}</p>
                 </div>
               </li>

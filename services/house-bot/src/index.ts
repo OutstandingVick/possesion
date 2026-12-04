@@ -53,6 +53,8 @@ async function main() {
 
   const feed = new OracleFeed(base.oracleWs, (msg) => {
     director?.onOracle(msg);
+    // Relay oracle events / ticks to app clients so they need only this one socket.
+    stream.broadcast({ ...msg, source: 'oracle' });
     if (msg.type === 'tick') {
       if (typeof msg.minute === 'number') rt.bot.tick(msg.minute);
       return;

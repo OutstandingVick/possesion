@@ -8,7 +8,11 @@ import { Director } from './director.js';
 
 const statePath = join(tmpdir(), `demo-run-${process.pid}.json`);
 
-const fakeChild = () => Object.assign(new EventEmitter(), { exitCode: null, kill: () => true }) as unknown as ChildProcess;
+const fakeChild = () =>
+  Object.assign(new EventEmitter(), {
+    exitCode: null,
+    kill: () => true,
+  }) as unknown as ChildProcess;
 
 test('fresh run: prepare -> lobby -> live -> full time, events deduped', async () => {
   const steps: string[] = [];

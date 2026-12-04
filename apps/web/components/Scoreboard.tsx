@@ -30,18 +30,39 @@ export function Scoreboard() {
           )}
         </div>
       </div>
-      <Team short={TEAMS.away.short} name={TEAMS.away.name} color="bg-red-800" reds={away.cards > 0 ? 1 : 0} right />
+      <Team
+        short={TEAMS.away.short}
+        name={TEAMS.away.name}
+        color="bg-red-800"
+        reds={away.cards > 0 ? 1 : 0}
+        right
+      />
     </div>
   );
 }
 
-function Team({ short, name, color, right }: { short: string; name: string; color: string; reds: number; right?: boolean }) {
+function Team({
+  short,
+  name,
+  color,
+  right,
+}: {
+  short: string;
+  name: string;
+  color: string;
+  reds: number;
+  right?: boolean;
+}) {
   return (
     <div className={`flex w-24 items-center gap-2 ${right ? 'flex-row-reverse text-right' : ''}`}>
-      <span className={`grid h-9 w-9 place-items-center rounded-full ${color} text-[11px] font-black ring-2 ring-white/20`}>
+      <span
+        className={`grid h-9 w-9 place-items-center rounded-full ${color} text-[11px] font-black ring-2 ring-white/20`}
+      >
         {short}
       </span>
-      <span className="font-display text-lg font-extrabold leading-tight">{name.split(' ').slice(-1)[0]}</span>
+      <span className="font-display text-lg font-extrabold leading-tight">
+        {name.split(' ').slice(-1)[0]}
+      </span>
     </div>
   );
 }
@@ -64,7 +85,13 @@ export function Ticker({ max = 4 }: { max?: number }) {
             {f.impact && <span className="text-white/80"> — {f.impact}</span>}
           </span>
           {f.txSig && (
-            <a href={explorerTx(f.txSig)} target="_blank" rel="noreferrer" className="text-xs text-lime/80" aria-label="Oracle transaction">
+            <a
+              href={explorerTx(f.txSig)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-lime/80"
+              aria-label="Oracle transaction"
+            >
               ↗
             </a>
           )}

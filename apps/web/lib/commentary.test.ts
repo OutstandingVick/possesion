@@ -4,7 +4,14 @@ import { eventLine, impactLine } from './commentary';
 
 test('event lines', () => {
   assert.deepEqual(
-    eventLine({ seq: 1, minute: 8, type: 'card', team: 'away', detail: 'red', player: 'Leny Yoro' }),
+    eventLine({
+      seq: 1,
+      minute: 8,
+      type: 'card',
+      team: 'away',
+      detail: 'red',
+      player: 'Leny Yoro',
+    }),
     { emoji: '🟥', text: "8' Yoro sent off" },
   );
   assert.equal(

@@ -37,7 +37,11 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
       {hint && (
         <div
           className={`font-display pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -rotate-12 rounded-xl border-4 px-4 py-1 text-5xl font-black ${
-            hint === 'back' ? 'border-lime text-lime' : hint === 'fade' ? 'border-down text-down' : 'border-white text-white'
+            hint === 'back'
+              ? 'border-lime text-lime'
+              : hint === 'fade'
+                ? 'border-down text-down'
+                : 'border-white text-white'
           }`}
         >
           {hint === 'back' ? 'BACK' : hint === 'fade' ? 'FADE' : 'SKIP'}
@@ -65,7 +69,12 @@ export function SwipeDeck({
 
   const commit = (dir: 'back' | 'fade' | 'skip') => {
     if (!top || fly) return;
-    const to = dir === 'back' ? { dx: 600, dy: 40 } : dir === 'fade' ? { dx: -600, dy: 40 } : { dx: 0, dy: -900 };
+    const to =
+      dir === 'back'
+        ? { dx: 600, dy: 40 }
+        : dir === 'fade'
+          ? { dx: -600, dy: 40 }
+          : { dx: 0, dy: -900 };
     setFly(to);
     navigator.vibrate?.(12);
     setTimeout(() => {
