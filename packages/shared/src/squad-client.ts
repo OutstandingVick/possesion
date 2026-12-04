@@ -100,7 +100,11 @@ export async function buySquadIx(
       tokenProgram: accounts.tokenProgram,
     })
     .remainingAccounts(
-      fields.legs.map((l) => ({ pubkey: new PublicKey(l.market), isSigner: false, isWritable: true })),
+      fields.legs.map((l) => ({
+        pubkey: new PublicKey(l.market),
+        isSigner: false,
+        isWritable: true,
+      })),
     )
     .instruction();
 }
@@ -152,7 +156,12 @@ export const txSize = (tx: VersionedTransaction): number => tx.serialize().lengt
 export async function sellLegIx(
   program: Program<Possession>,
   quoteArg: unknown,
-  opts: SquadAccounts & { squad: PublicKey; matchState: PublicKey; market: PublicKey; legIndex: number },
+  opts: SquadAccounts & {
+    squad: PublicKey;
+    matchState: PublicKey;
+    market: PublicKey;
+    legIndex: number;
+  },
 ): Promise<TransactionInstruction> {
   return program.methods
     .sellLeg(quoteArg as never, opts.legIndex)
@@ -181,7 +190,9 @@ export async function claimSquadIx(
       ownerTokenAccount: opts.ownerTokenAccount,
       tokenProgram: opts.tokenProgram,
     })
-    .remainingAccounts(opts.markets.map((pubkey) => ({ pubkey, isSigner: false, isWritable: false })))
+    .remainingAccounts(
+      opts.markets.map((pubkey) => ({ pubkey, isSigner: false, isWritable: false })),
+    )
     .instruction();
 }
 

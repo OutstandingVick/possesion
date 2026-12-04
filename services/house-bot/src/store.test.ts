@@ -12,7 +12,9 @@ test('squads round-trip through SQLite and update in place', () => {
     totalStake: 100,
     status: 'active' as const,
     createdAt: 1,
-    legs: [{ market: 'a', side: 'yes' as const, shares: 10, costUsdc: 5, sold: false, soldUsdc: 0 }],
+    legs: [
+      { market: 'a', side: 'yes' as const, shares: 10, costUsdc: 5, sold: false, soldUsdc: 0 },
+    ],
   };
   store.upsert(s);
   store.upsert({ ...s, status: 'settled', payout: 10 });

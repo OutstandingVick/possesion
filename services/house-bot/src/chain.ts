@@ -132,7 +132,14 @@ export class HouseChain {
   }
 
   /** Stream SquadCreated / LegSold / SquadSettled events from program logs. */
-  onSquadEvents(cb: (ev: { name: string; squad: string; signature: string; data: Record<string, unknown> }) => void): number {
+  onSquadEvents(
+    cb: (ev: {
+      name: string;
+      squad: string;
+      signature: string;
+      data: Record<string, unknown>;
+    }) => void,
+  ): number {
     const parser = new EventParser(this.program.programId, this.program.coder);
     const names = new Set(['squadCreated', 'legSold', 'squadSettled']);
     return this.connection.onLogs(

@@ -45,7 +45,9 @@ export class SquadStore {
   }
 
   byMatch(matchState: string): SquadState[] {
-    return (this.db.prepare('SELECT * FROM squads WHERE match_state = ?').all(matchState) as Row[]).map(fromRow);
+    return (
+      this.db.prepare('SELECT * FROM squads WHERE match_state = ?').all(matchState) as Row[]
+    ).map(fromRow);
   }
 
   close(): void {

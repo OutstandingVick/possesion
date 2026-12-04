@@ -64,7 +64,14 @@ export function valueSquad(squad: SquadState, prices: PriceSource): SquadValuati
     if (leg.sold) {
       mark += leg.soldUsdc;
       cash += leg.soldUsdc;
-      return { market: leg.market, side: leg.side, shares: leg.shares, price: 0, value: round(leg.soldUsdc), status: 'sold' };
+      return {
+        market: leg.market,
+        side: leg.side,
+        shares: leg.shares,
+        price: 0,
+        value: round(leg.soldUsdc),
+        status: 'sold',
+      };
     }
     const status = prices.status(leg.market) ?? 'open';
     if (status !== 'open') {
@@ -72,13 +79,27 @@ export function valueSquad(squad: SquadState, prices: PriceSource): SquadValuati
       const value = won ? leg.shares : 0;
       mark += value;
       cash += value;
-      return { market: leg.market, side: leg.side, shares: leg.shares, price: won ? 1 : 0, value: round(value), status: won ? 'won' : 'lost' };
+      return {
+        market: leg.market,
+        side: leg.side,
+        shares: leg.shares,
+        price: won ? 1 : 0,
+        value: round(value),
+        status: won ? 'won' : 'lost',
+      };
     }
     const price = prices.mid(leg.market, leg.side);
     const value = leg.shares * price;
     mark += value;
     cash += prices.sellValue(leg.market, leg.side, leg.shares);
-    return { market: leg.market, side: leg.side, shares: leg.shares, price: round(price), value: round(value), status: 'open' };
+    return {
+      market: leg.market,
+      side: leg.side,
+      shares: leg.shares,
+      price: round(price),
+      value: round(value),
+      status: 'open',
+    };
   });
   if (squad.status === 'settled' && squad.payout !== undefined) {
     const sold = squad.legs.reduce((s, l) => s + (l.sold ? l.soldUsdc : 0), 0);

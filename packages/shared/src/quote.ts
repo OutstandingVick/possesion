@@ -30,7 +30,8 @@ const I64_MAX = (1n << 63n) - 1n;
  * Byte-for-byte identical to `Quote::to_bytes` in the program.
  */
 export function encodeQuote(q: QuoteFields): Uint8Array {
-  if (q.market.length !== 32 || q.owner.length !== 32) throw new Error('market/owner must be 32 bytes');
+  if (q.market.length !== 32 || q.owner.length !== 32)
+    throw new Error('market/owner must be 32 bytes');
   for (const [name, v] of [
     ['shares', q.shares],
     ['usdcAmount', q.usdcAmount],

@@ -16,7 +16,6 @@ import type { EventType, Team } from './types.js';
 import { ACTION_CODE, SIDE_CODE, encodeQuote, type QuoteFields } from './quote.js';
 import type { MarketStatusName, Scope, Stat } from './markets.js';
 
-
 export type { Possession };
 export const POSSESSION_IDL = idl as Possession;
 
@@ -120,11 +119,17 @@ export { BN };
 
 // ---------------------------------------------------------------- markets (phase 2)
 
-
-export function marketPda(programId: PublicKey, matchState: PublicKey, marketId: number): PublicKey {
+export function marketPda(
+  programId: PublicKey,
+  matchState: PublicKey,
+  marketId: number,
+): PublicKey {
   const id = Buffer.alloc(2);
   id.writeUInt16LE(marketId);
-  return PublicKey.findProgramAddressSync([Buffer.from('market'), matchState.toBuffer(), id], programId)[0];
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from('market'), matchState.toBuffer(), id],
+    programId,
+  )[0];
 }
 
 export function positionPda(programId: PublicKey, market: PublicKey, owner: PublicKey): PublicKey {
@@ -157,7 +162,9 @@ export function signQuote(quoteSigner: Keypair, fields: QuoteFields): SignedQuot
   };
 }
 
-export function quoteVerifyIx(q: Pick<SignedQuote, 'message' | 'signature' | 'signer'>): TransactionInstruction {
+export function quoteVerifyIx(
+  q: Pick<SignedQuote, 'message' | 'signature' | 'signer'>,
+): TransactionInstruction {
   return Ed25519Program.createInstructionWithPublicKey({
     publicKey: q.signer.toBytes(),
     message: q.message,
@@ -213,7 +220,10 @@ export async function buildTradeTx(
   quote: Pick<SignedQuote, 'fields' | 'message' | 'signature' | 'signer'>,
   accounts: TradeAccounts,
 ): Promise<Transaction> {
-  return new Transaction().add(quoteVerifyIx(quote), await tradeIx(program, quote.fields, accounts));
+  return new Transaction().add(
+    quoteVerifyIx(quote),
+    await tradeIx(program, quote.fields, accounts),
+  );
 }
 
 // ---------------------------------------------------------------- squads (phase 3)

@@ -7,7 +7,13 @@ import {
   type SquadQuoteFields,
   type TradeAction,
 } from '@possession/shared';
-import { quoteVerifyIx, signQuote, signSquadQuote, squadPda, squadVerifyIx } from '@possession/shared/client';
+import {
+  quoteVerifyIx,
+  signQuote,
+  signSquadQuote,
+  squadPda,
+  squadVerifyIx,
+} from '@possession/shared/client';
 import type { Lmsr } from './lmsr.js';
 import { Book } from './book.js';
 import type { HouseChain } from './chain.js';
@@ -193,7 +199,10 @@ export class HouseBot {
     const m = this.book.markets.get(address);
     if (!m || m.status !== 'open' || shares <= 0) return 0;
     try {
-      return Number(priceTrade(m.lmsr, { side, action: 'sell', shares }, this.cfg.spread).usdcAmount) / 1e6;
+      return (
+        Number(priceTrade(m.lmsr, { side, action: 'sell', shares }, this.cfg.spread).usdcAmount) /
+        1e6
+      );
     } catch {
       return 0;
     }
@@ -215,7 +224,8 @@ export class HouseBot {
       throw new HttpError(400, 'squad_id must be a u32');
     }
     const legsIn = Array.isArray(req.legs) ? req.legs : [];
-    if (legsIn.length < 1 || legsIn.length > MAX_SQUAD_LEGS) throw new HttpError(400, 'a squad needs 1-5 legs');
+    if (legsIn.length < 1 || legsIn.length > MAX_SQUAD_LEGS)
+      throw new HttpError(400, 'a squad needs 1-5 legs');
 
     await this.refresh();
     const match = this.book.match;
@@ -224,7 +234,14 @@ export class HouseBot {
     const books = new Map<string, Lmsr>();
     const seen = new Set<string>();
     const legs: SquadQuoteFields['legs'] = [];
-    const priced: { market: string; marketId: number; side: Side; shares: string; usdcAmount: string; avg: number }[] = [];
+    const priced: {
+      market: string;
+      marketId: number;
+      side: Side;
+      shares: string;
+      usdcAmount: string;
+      avg: number;
+    }[] = [];
     for (const leg of legsIn) {
       if (leg.side !== 'yes' && leg.side !== 'no') throw new HttpError(400, 'side must be yes|no');
       if (!(Number(leg.usdc) > 0)) throw new HttpError(400, 'leg usdc must be > 0');
@@ -237,12 +254,21 @@ export class HouseBot {
       books.set(m.address, lmsr);
       let p;
       try {
-        p = priceTrade(lmsr, { side: leg.side, action: 'buy', usdc: Number(leg.usdc) }, this.cfg.spread);
+        p = priceTrade(
+          lmsr,
+          { side: leg.side, action: 'buy', usdc: Number(leg.usdc) },
+          this.cfg.spread,
+        );
       } catch (err) {
         throw new HttpError(400, `market ${m.def.marketId}: ${(err as Error).message}`);
       }
       lmsr.apply(leg.side, Number(p.shares) / 1e6);
-      legs.push({ market: new PublicKey(m.address).toBytes(), side: leg.side, shares: p.shares, usdcAmount: p.usdcAmount });
+      legs.push({
+        market: new PublicKey(m.address).toBytes(),
+        side: leg.side,
+        shares: p.shares,
+        usdcAmount: p.usdcAmount,
+      });
       priced.push({
         market: m.address,
         marketId: m.def.marketId,
@@ -266,7 +292,12 @@ export class HouseBot {
     const signed = signSquadQuote(this.quoter, fields);
     const ix = squadVerifyIx(signed);
     return {
-      squad: squadPda(this.chain.program.programId, this.chain.matchState, owner, squadId).toBase58(),
+      squad: squadPda(
+        this.chain.program.programId,
+        this.chain.matchState,
+        owner,
+        squadId,
+      ).toBase58(),
       quote: {
         owner: owner.toBase58(),
         matchState: this.chain.matchState.toBase58(),
@@ -287,7 +318,10 @@ export class HouseBot {
       signer: this.quoter.publicKey.toBase58(),
       message: Buffer.from(signed.message).toString('base64'),
       signature: Buffer.from(signed.signature).toString('base64'),
-      ed25519Ix: { programId: ix.programId.toBase58(), data: Buffer.from(ix.data).toString('base64') },
+      ed25519Ix: {
+        programId: ix.programId.toBase58(),
+        data: Buffer.from(ix.data).toString('base64'),
+      },
     };
   }
 }

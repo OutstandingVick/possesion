@@ -4,7 +4,10 @@ import type { SquadTracker } from './squads.js';
 
 export function buildApi(bot: HouseBot, squads?: SquadTracker) {
   const app = Fastify({ logger: false });
-  const guard = async <T>(reply: { code(n: number): { send(b: unknown): unknown } }, fn: () => Promise<T>) => {
+  const guard = async <T>(
+    reply: { code(n: number): { send(b: unknown): unknown } },
+    fn: () => Promise<T>,
+  ) => {
     try {
       return await fn();
     } catch (err) {
@@ -42,7 +45,11 @@ export function buildApi(bot: HouseBot, squads?: SquadTracker) {
     if (!servesMatch(req.query.match)) {
       return reply.code(404).send({ error: `this bot serves ${bot.cfg.matchName}` });
     }
-    return { match: bot.cfg.matchId, run: bot.cfg.runId ?? null, squads: squads?.leaderboard() ?? [] };
+    return {
+      match: bot.cfg.matchId,
+      run: bot.cfg.runId ?? null,
+      squads: squads?.leaderboard() ?? [],
+    };
   });
 
   return app;

@@ -33,10 +33,13 @@ export const squadQuoteLen = (legs: number) => SQUAD_QUOTE_HEADER_LEN + SQUAD_QU
  * Byte-for-byte identical to `SquadQuote::to_bytes` in the program.
  */
 export function encodeSquadQuote(q: SquadQuoteFields): Uint8Array {
-  if (q.owner.length !== 32 || q.matchState.length !== 32) throw new Error('owner/matchState must be 32 bytes');
-  if (q.legs.length < 1 || q.legs.length > MAX_SQUAD_LEGS) throw new Error('a squad needs 1-5 legs');
+  if (q.owner.length !== 32 || q.matchState.length !== 32)
+    throw new Error('owner/matchState must be 32 bytes');
+  if (q.legs.length < 1 || q.legs.length > MAX_SQUAD_LEGS)
+    throw new Error('a squad needs 1-5 legs');
   const u32 = (name: string, v: number) => {
-    if (!Number.isInteger(v) || v < 0 || v > 0xffffffff) throw new Error(`${name} out of u32 range`);
+    if (!Number.isInteger(v) || v < 0 || v > 0xffffffff)
+      throw new Error(`${name} out of u32 range`);
   };
   const u64 = (name: string, v: bigint) => {
     if (v < 0n || v > U64_MAX) throw new Error(`${name} out of u64 range`);

@@ -35,8 +35,17 @@ export function countFor(home: CountsByTeam, away: CountsByTeam, stat: Stat, sco
   return home[stat] + away[stat];
 }
 
-export function describeMarket(def: Pick<MarketDef, 'stat' | 'scope' | 'threshold'>, home = 'Home', away = 'Away'): string {
+export function describeMarket(
+  def: Pick<MarketDef, 'stat' | 'scope' | 'threshold'>,
+  home = 'Home',
+  away = 'Away',
+): string {
   const who = def.scope === 'total' ? 'Total' : def.scope === 'home' ? home : away;
-  const stat = { goals: 'goals', cards: 'cards', corners: 'corners', shotsOnTarget: 'shots on target' }[def.stat];
+  const stat = {
+    goals: 'goals',
+    cards: 'cards',
+    corners: 'corners',
+    shotsOnTarget: 'shots on target',
+  }[def.stat];
   return `${who} ${stat} >= ${def.threshold}`;
 }

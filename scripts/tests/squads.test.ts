@@ -125,7 +125,11 @@ async function buySquad(
   const ix = await buySquadIx(asUser, fields, accounts());
   if (opts.marketsOverride) {
     const n = fields.legs.length;
-    ix.keys.splice(ix.keys.length - n, n, ...opts.marketsOverride.map((pubkey) => ({ pubkey, isSigner: false, isWritable: true })));
+    ix.keys.splice(
+      ix.keys.length - n,
+      n,
+      ...opts.marketsOverride.map((pubkey) => ({ pubkey, isSigner: false, isWritable: true })),
+    );
   }
   return send([squadVerifyIx(signed), ix]);
 }
@@ -133,7 +137,12 @@ async function buySquad(
 const squadOf = (squadId: number) => squadPda(programId, matchState, user.publicKey, squadId);
 const fetchSquad = (squadId: number) => asUser.account.squad.fetch(squadOf(squadId));
 
-async function sellLeg(squadId: number, legIndex: number, usdc: number, over: Partial<QuoteFields> = {}) {
+async function sellLeg(
+  squadId: number,
+  legIndex: number,
+  usdc: number,
+  over: Partial<QuoteFields> = {},
+) {
   const s = await fetchSquad(squadId);
   const leg = s.legs[legIndex]!;
   const fields: QuoteFields = {
@@ -170,12 +179,24 @@ async function claimSquad(squadId: number) {
 
 async function ingest(ev: Omit<SignableEvent, 'seq'>) {
   const event = { ...ev, seq: seq + 1 };
-  const tx = await buildIngestTx(asOracle, oracle.publicKey, matchId, event, signEvent(oracle, matchId, event));
+  const tx = await buildIngestTx(
+    asOracle,
+    oracle.publicKey,
+    matchId,
+    event,
+    signEvent(oracle, matchId, event),
+  );
   await asOracle.provider.sendAndConfirm!(tx, []);
   seq = event.seq;
 }
 
-const createMarket = (state: PublicKey, id: number, stat: 'goals' | 'cards' | 'corners' | 'shotsOnTarget', threshold: number, cap: number) =>
+const createMarket = (
+  state: PublicKey,
+  id: number,
+  stat: 'goals' | 'cards' | 'corners' | 'shotsOnTarget',
+  threshold: number,
+  cap: number,
+) =>
   asHouse.methods
     .createMarket(id, enumArg(stat), enumArg('total'), threshold, new BN(toUnits(cap).toString()))
     .accountsPartial({ authority: house.publicKey, matchState: state })
@@ -185,19 +206,35 @@ describe('squads: single-tx multi-leg buy, leg sells, claim (localnet)', () => {
   before(async () => {
     await fund(conn, user.publicKey, intruder.publicKey);
     // Earlier test files may have rotated the quote signer; pin it to the shared test quoter.
-    await asHouse.methods.setQuoteSigner(quoter.publicKey).accountsPartial({ authority: house.publicKey }).rpc();
+    await asHouse.methods
+      .setQuoteSigner(quoter.publicKey)
+      .accountsPartial({ authority: house.publicKey })
+      .rpc();
     const cfg = await asHouse.account.houseConfig.fetch(houseConfig);
     usdcMint = cfg.usdcMint;
-    userAta = (await getOrCreateAssociatedTokenAccount(conn, house, usdcMint, user.publicKey)).address;
+    userAta = (await getOrCreateAssociatedTokenAccount(conn, house, usdcMint, user.publicKey))
+      .address;
     await mintTo(conn, house, usdcMint, userAta, house, toUnits(1_000));
-    const houseAta = await getOrCreateAssociatedTokenAccount(conn, house, usdcMint, house.publicKey);
+    const houseAta = await getOrCreateAssociatedTokenAccount(
+      conn,
+      house,
+      usdcMint,
+      house.publicKey,
+    );
     await mintTo(conn, house, usdcMint, houseAta.address, house, toUnits(5_000));
     await asHouse.methods
       .fundVault(new BN(toUnits(5_000).toString()))
-      .accountsPartial({ funder: house.publicKey, funderTokenAccount: houseAta.address, tokenProgram: TOKEN_PROGRAM_ID })
+      .accountsPartial({
+        funder: house.publicKey,
+        funderTokenAccount: houseAta.address,
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
       .rpc();
     for (const id of [matchId, otherMatchId]) {
-      await asHouse.methods.initMatch([...id]).accountsPartial({ authority: house.publicKey }).rpc();
+      await asHouse.methods
+        .initMatch([...id])
+        .accountsPartial({ authority: house.publicKey })
+        .rpc();
     }
     await createMarket(matchState, 1, 'goals', 1, 1_000);
     await createMarket(matchState, 2, 'goals', 3, 1_000);
@@ -207,23 +244,22 @@ describe('squads: single-tx multi-leg buy, leg sells, claim (localnet)', () => {
     await createMarket(matchState, 6, 'goals', 2, 1);
     await createMarket(otherMatch, 1, 'goals', 1, 1_000);
     for (const state of [matchState, otherMatch]) {
-      await asOracle.methods.setStatus(statusArg('live')).accountsPartial({ oracle: oracle.publicKey, matchState: state }).rpc();
+      await asOracle.methods
+        .setStatus(statusArg('live'))
+        .accountsPartial({ oracle: oracle.publicKey, matchState: state })
+        .rpc();
     }
-    ({ table: alt } = await ensureAlt(
-      conn,
-      house,
-      [
-        ...squadLookupAddresses(programId, {
-          houseConfig,
-          vault,
-          usdcMint,
-          tokenProgram: TOKEN_PROGRAM_ID,
-          matchState,
-          markets: M.slice(1),
-        }),
-        foreign,
-      ],
-    ));
+    ({ table: alt } = await ensureAlt(conn, house, [
+      ...squadLookupAddresses(programId, {
+        houseConfig,
+        vault,
+        usdcMint,
+        tokenProgram: TOKEN_PROGRAM_ID,
+        matchState,
+        markets: M.slice(1),
+      }),
+      foreign,
+    ]));
   });
 
   test('1-leg squad buys in one v0 transaction', async () => {
@@ -254,26 +290,47 @@ describe('squads: single-tx multi-leg buy, leg sells, claim (localnet)', () => {
     assert.equal(await balance(), before - toUnits(100));
     const s = await fetchSquad(five.squadId);
     assert.equal(s.legs.length, 5);
-    assert.deepEqual(s.legs.map((l) => l.shares.toString()), ['30000000', '60000000', '25000000', '40000000', '35000000']);
+    assert.deepEqual(
+      s.legs.map((l) => l.shares.toString()),
+      ['30000000', '60000000', '25000000', '40000000', '35000000'],
+    );
     const m2 = await asUser.account.market.fetch(M[2]!);
     assert.equal(m2.yesSharesOutstanding.toString(), toUnits(60).toString());
   });
 
   test('forged SquadQuote is rejected', async () => {
-    await expectReject(() => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]]), { tamper: true }), /0x2|custom program error/);
-    await expectReject(() => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]]), { signer: intruder }), /WrongQuoteSigner|0x17a3|6019/);
+    await expectReject(
+      () => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]]), { tamper: true }),
+      /0x2|custom program error/,
+    );
+    await expectReject(
+      () => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]]), { signer: intruder }),
+      /WrongQuoteSigner|0x17a3|6019/,
+    );
   });
 
   test('expired, stale-seq and replayed SquadQuotes are rejected', async () => {
-    await expectReject(() => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]], { expiresAt: now() - 5n })), /QuoteExpired|6024/);
-    await expectReject(() => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]], { matchLastSeq: seq + 1 })), /StaleQuote|6025/);
+    await expectReject(
+      () => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]], { expiresAt: now() - 5n })),
+      /QuoteExpired|6024/,
+    );
+    await expectReject(
+      () => buySquad(squadQuote([[M[1]!, 'yes', 1, 1]], { matchLastSeq: seq + 1 })),
+      /StaleQuote|6025/,
+    );
     // Replay: the exact same signed quote again — the squad PDA already exists.
     await expectReject(() => buySquad(five), /already in use|0x0/);
   });
 
   test('duplicate market+side is rejected', async () => {
     await expectReject(
-      () => buySquad(squadQuote([[M[1]!, 'yes', 1, 1], [M[1]!, 'yes', 2, 1]])),
+      () =>
+        buySquad(
+          squadQuote([
+            [M[1]!, 'yes', 1, 1],
+            [M[1]!, 'yes', 2, 1],
+          ]),
+        ),
       /DuplicateLeg/,
     );
   });
@@ -291,7 +348,13 @@ describe('squads: single-tx multi-leg buy, leg sells, claim (localnet)', () => {
 
   test('leg liability breach is rejected', async () => {
     await expectReject(
-      () => buySquad(squadQuote([[M[1]!, 'yes', 1, 1], [M[6]!, 'yes', 10, 5]])),
+      () =>
+        buySquad(
+          squadQuote([
+            [M[1]!, 'yes', 1, 1],
+            [M[6]!, 'yes', 10, 5],
+          ]),
+        ),
       /LiabilityExceeded/,
     );
   });
@@ -308,7 +371,10 @@ describe('squads: single-tx multi-leg buy, leg sells, claim (localnet)', () => {
   });
 
   test('sell_leg needs the full leg on its side', async () => {
-    await expectReject(() => sellLeg(five.squadId, 0, 1, { shares: toUnits(1) }), /LegQuoteMismatch/);
+    await expectReject(
+      () => sellLeg(five.squadId, 0, 1, { shares: toUnits(1) }),
+      /LegQuoteMismatch/,
+    );
     await expectReject(() => sellLeg(five.squadId, 0, 1, { side: 'no' }), /LegQuoteMismatch/);
   });
 
@@ -323,7 +389,10 @@ describe('squads: single-tx multi-leg buy, leg sells, claim (localnet)', () => {
   });
 
   test('payout: won + lost + sold legs, then double claim rejected', async () => {
-    await asOracle.methods.setStatus(statusArg('fullTime')).accountsPartial({ oracle: oracle.publicKey, matchState }).rpc();
+    await asOracle.methods
+      .setStatus(statusArg('fullTime'))
+      .accountsPartial({ oracle: oracle.publicKey, matchState })
+      .rpc();
     for (const m of M.slice(2)) {
       await asHouse.methods.resolveMarket().accountsPartial({ matchState, market: m }).rpc();
     }

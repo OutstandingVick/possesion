@@ -21,7 +21,7 @@ const squad = (over: Partial<SquadState> = {}): SquadState => ({
 });
 
 const prices: PriceSource = {
-  status: (m) => ({ d: 'resolvedYes', e: 'resolvedYes' }) [m as 'd'] ?? 'open',
+  status: (m) => ({ d: 'resolvedYes', e: 'resolvedYes' })[m as 'd'] ?? 'open',
   mid: (m, side) => {
     const yes = m === 'a' ? 0.6 : 0.2;
     return side === 'yes' ? yes : 1 - yes;
@@ -34,8 +34,14 @@ test('mark value: open legs at mid, resolved legs at 1/0, sold legs at proceeds'
   // a: 40*0.6=24, b: 25*0.8=20, c: sold 12, d: won 30, e: lost 0
   assert.equal(v.markValue, 86);
   assert.equal(v.pnlPct, -14);
-  assert.deepEqual(v.legs.map((l) => l.status), ['open', 'open', 'sold', 'won', 'lost']);
-  assert.deepEqual(v.legs.map((l) => l.value), [24, 20, 12, 30, 0]);
+  assert.deepEqual(
+    v.legs.map((l) => l.status),
+    ['open', 'open', 'sold', 'won', 'lost'],
+  );
+  assert.deepEqual(
+    v.legs.map((l) => l.value),
+    [24, 20, 12, 30, 0],
+  );
 });
 
 test('cash-out value uses sell quotes for open legs', () => {

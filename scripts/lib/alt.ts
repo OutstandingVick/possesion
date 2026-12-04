@@ -26,7 +26,12 @@ export async function ensureAlt(
   payer: Keypair,
   addresses: PublicKey[],
   existing?: PublicKey,
-): Promise<{ address: PublicKey; table: AddressLookupTableAccount; created: boolean; added: number }> {
+): Promise<{
+  address: PublicKey;
+  table: AddressLookupTableAccount;
+  created: boolean;
+  added: number;
+}> {
   let address = existing;
   let created = false;
   let current = address ? await fetchAlt(conn, address) : null;
@@ -44,7 +49,13 @@ export async function ensureAlt(
         await sendAndConfirmTransaction(conn, new Transaction().add(ix), [payer]);
         alt = addr;
       } catch (err) {
-        if (attempt >= 5 || !/not a recent slot/.test(String((err as { transactionLogs?: string[] }).transactionLogs ?? err))) throw err;
+        if (
+          attempt >= 5 ||
+          !/not a recent slot/.test(
+            String((err as { transactionLogs?: string[] }).transactionLogs ?? err),
+          )
+        )
+          throw err;
         await sleep(1_000);
       }
     }

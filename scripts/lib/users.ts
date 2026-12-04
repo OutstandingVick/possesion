@@ -1,6 +1,11 @@
 // Second devnet test wallet (squad leaderboard). The faucet is closed, so its SOL comes from the
 // project's own house key and its pUSDC is minted by the house (the pUSDC mint authority).
-import { LAMPORTS_PER_SOL, SystemProgram, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
+import {
+  LAMPORTS_PER_SOL,
+  SystemProgram,
+  Transaction,
+  sendAndConfirmTransaction,
+} from '@solana/web3.js';
 import { getAccount, getOrCreateAssociatedTokenAccount, mintTo } from '@solana/spl-token';
 import { connection, envPubkey, loadKeypair, loadOrCreateKeypair } from './common.js';
 

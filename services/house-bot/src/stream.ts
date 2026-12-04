@@ -44,7 +44,9 @@ export class PriceStream {
   }
 
   publishTo(channel: string, payload: unknown): void {
-    const text = JSON.stringify(channel === 'prices' ? payload : { channel, ...(payload as object) });
+    const text = JSON.stringify(
+      channel === 'prices' ? payload : { channel, ...(payload as object) },
+    );
     this.last.set(channel, text);
     for (const c of this.wss.clients) {
       if (c.readyState !== WebSocket.OPEN) continue;

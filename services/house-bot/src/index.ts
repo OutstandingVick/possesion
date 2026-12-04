@@ -26,7 +26,9 @@ async function main() {
     tracker.current?.publishAll();
   });
   const store = new SquadStore(cfg.dbPath);
-  const squads = new SquadTracker(bot, chain, store, (ch, payload) => stream.publishTo(ch, payload));
+  const squads = new SquadTracker(bot, chain, store, (ch, payload) =>
+    stream.publishTo(ch, payload),
+  );
   tracker.current = squads;
 
   await bot.refresh();

@@ -5,12 +5,7 @@
 //   pnpm squad claim --squad <pubkey>
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import {
-  type Keypair,
-  PublicKey,
-  Transaction,
-  TransactionInstruction,
-} from '@solana/web3.js';
+import { type Keypair, PublicKey, Transaction, TransactionInstruction } from '@solana/web3.js';
 import { TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import WebSocket from 'ws';
 import {
@@ -37,7 +32,8 @@ import { connection, envPubkey, loadKeypair, type KeyName } from './lib/common.j
 import { matchPdas, matchRef, program, type MatchRef } from './lib/match.js';
 
 const BOT = () => process.env.HOUSE_BOT_URL ?? 'http://127.0.0.1:8788';
-const BOT_WS = () => process.env.HOUSE_BOT_WS ?? `ws://127.0.0.1:${process.env.HOUSE_WS_PORT ?? 8789}`;
+const BOT_WS = () =>
+  process.env.HOUSE_BOT_WS ?? `ws://127.0.0.1:${process.env.HOUSE_WS_PORT ?? 8789}`;
 const ORACLE_WS = () => `ws://127.0.0.1:${process.env.ORACLE_WS_PORT ?? 8787}`;
 const RETRYABLE = /StaleQuote|QuoteExpired|blockhash|timed out|fetch failed|not live/i;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -118,7 +114,14 @@ export interface BoughtSquad {
   signature: string;
   txBytes: number;
   totalUsdc: number;
-  legs: { marketId: number; market: string; side: Side; shares: number; usdc: number; avg: number }[];
+  legs: {
+    marketId: number;
+    market: string;
+    side: Side;
+    shares: number;
+    usdc: number;
+    avg: number;
+  }[];
 }
 
 /** Quote a squad from the house bot and buy every leg in ONE v0 transaction (ALT from data/alts.json). */
@@ -132,7 +135,10 @@ export async function buySquad(
   const conn = connection();
   const p = program(user);
   const altAddress = storedAlt(ref);
-  if (!altAddress) throw new Error(`no lookup table for ${ref.label}: run "pnpm alt:create --match ${ref.name}${ref.runId ? ` --run ${ref.runId}` : ''}"`);
+  if (!altAddress)
+    throw new Error(
+      `no lookup table for ${ref.label}: run "pnpm alt:create --match ${ref.name}${ref.runId ? ` --run ${ref.runId}` : ''}"`,
+    );
   const alt = (await conn.getAddressLookupTable(altAddress)).value;
   if (!alt) throw new Error(`lookup table ${altAddress.toBase58()} not found on this cluster`);
   const squadId = opts.squadId ?? (await nextSquadId(ref, user.publicKey));
@@ -172,10 +178,21 @@ export async function buySquad(
       tx.sign([user]);
       const txBytes = txSize(tx);
       const signature = await conn.sendTransaction(tx);
-      const res = await conn.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, 'confirmed');
+      const res = await conn.confirmTransaction(
+        { signature, blockhash, lastValidBlockHeight },
+        'confirmed',
+      );
       if (res.value.err) {
-        const logs = (await conn.getTransaction(signature, { maxSupportedTransactionVersion: 0, commitment: 'confirmed' }))?.meta?.logMessages ?? [];
-        throw Object.assign(new Error(`buy_squad failed: ${JSON.stringify(res.value.err)}`), { logs });
+        const logs =
+          (
+            await conn.getTransaction(signature, {
+              maxSupportedTransactionVersion: 0,
+              commitment: 'confirmed',
+            })
+          )?.meta?.logMessages ?? [];
+        throw Object.assign(new Error(`buy_squad failed: ${JSON.stringify(res.value.err)}`), {
+          logs,
+        });
       }
       return {
         squad: new PublicKey(body.squad),
@@ -266,12 +283,19 @@ export async function sellSquadLeg(
         legIndex,
       });
       const signature = await p.provider.sendAndConfirm!(new Transaction().add(verify, ix), []);
-      return { signature, shares: fromUnits(fields.shares), usdc: fromUnits(fields.usdcAmount), market: q.market };
+      return {
+        signature,
+        shares: fromUnits(fields.shares),
+        usdc: fromUnits(fields.usdcAmount),
+        market: q.market,
+      };
     } catch (err) {
       lastErr = err;
       const text = `${String(err)} ${((err as { logs?: string[] }).logs ?? []).join(' ')}`;
       if (!RETRYABLE.test(text)) throw err;
-      log(`  sell leg ${legIndex + 1} attempt ${attempt} failed (${text.match(RETRYABLE)?.[0]}); requoting`);
+      log(
+        `  sell leg ${legIndex + 1} attempt ${attempt} failed (${text.match(RETRYABLE)?.[0]}); requoting`,
+      );
       await sleep(500 * attempt);
     }
   }
@@ -307,11 +331,21 @@ export interface SquadMessage {
   markValue: number;
   cashOutValue: number;
   pnlPct: number;
-  legs: { market: string; side: Side; shares: number; price: number; value: number; status: string }[];
+  legs: {
+    market: string;
+    side: Side;
+    shares: number;
+    price: number;
+    value: number;
+    status: string;
+  }[];
 }
 
 /** Subscribe to ws channel squad:<pubkey> on the house bot. */
-export function subscribeSquad(squad: PublicKey | string, onMessage: (m: SquadMessage) => void): WebSocket {
+export function subscribeSquad(
+  squad: PublicKey | string,
+  onMessage: (m: SquadMessage) => void,
+): WebSocket {
   const ws = new WebSocket(`${BOT_WS()}/?channel=squad:${squad.toString()}`);
   ws.on('message', (data) => {
     const msg = JSON.parse(String(data)) as { channel?: string } & SquadMessage;
@@ -357,7 +391,11 @@ async function watch(squad: PublicKey, ref: MatchRef): Promise<void> {
   const oracle = new WebSocket(ORACLE_WS());
   oracle.on('error', () => {});
   oracle.on('message', (data) => {
-    const msg = JSON.parse(String(data)) as { type: string; status?: string; event?: { minute: number; type: string; team: string; player?: string } };
+    const msg = JSON.parse(String(data)) as {
+      type: string;
+      status?: string;
+      event?: { minute: number; type: string; team: string; player?: string };
+    };
     if (msg.type === 'event' && msg.event) {
       lastEvent = `${msg.event.minute}' ${msg.event.type} ${msg.event.team}${msg.event.player ? ` (${msg.event.player})` : ''}`;
     } else if (msg.type === 'status' && msg.status) lastEvent = `status ${msg.status}`;
@@ -393,13 +431,22 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const run = async () => {
     if (cmd === 'buy' && values.legs) {
       const r = await buySquad(ref, parseLegs(values.legs), { user, log: console.log });
-      console.log(`squad ${r.squad.toBase58()} (#${r.squadId}) bought for $${r.totalUsdc.toFixed(2)} in one tx (${r.txBytes} bytes): ${r.signature}`);
+      console.log(
+        `squad ${r.squad.toBase58()} (#${r.squadId}) bought for $${r.totalUsdc.toFixed(2)} in one tx (${r.txBytes} bytes): ${r.signature}`,
+      );
       r.legs.forEach((l, i) =>
-        console.log(`  leg ${i + 1}: #${l.marketId} ${l.side.toUpperCase()} ${l.shares.toFixed(3)} sh for $${l.usdc.toFixed(2)} (avg ${l.avg.toFixed(3)})`),
+        console.log(
+          `  leg ${i + 1}: #${l.marketId} ${l.side.toUpperCase()} ${l.shares.toFixed(3)} sh for $${l.usdc.toFixed(2)} (avg ${l.avg.toFixed(3)})`,
+        ),
       );
     } else if (cmd === 'sell' && values.squad && values.leg) {
-      const r = await sellSquadLeg(new PublicKey(values.squad), Number(values.leg) - 1, { user, log: console.log });
-      console.log(`sold leg ${values.leg}: ${r.shares.toFixed(3)} sh for $${r.usdc.toFixed(2)}: ${r.signature}`);
+      const r = await sellSquadLeg(new PublicKey(values.squad), Number(values.leg) - 1, {
+        user,
+        log: console.log,
+      });
+      console.log(
+        `sold leg ${values.leg}: ${r.shares.toFixed(3)} sh for $${r.usdc.toFixed(2)}: ${r.signature}`,
+      );
     } else if (cmd === 'watch' && values.squad) {
       await watch(new PublicKey(values.squad), ref);
     } else if (cmd === 'claim' && values.squad) {
