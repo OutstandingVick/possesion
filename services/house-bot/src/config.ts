@@ -91,10 +91,10 @@ export function parseConfig(argv: string[]): BotConfig {
     rates: loadRates(),
     dbPath: values.db === ':memory:' ? values.db : resolve(ROOT, values.db),
     demo: values.demo,
-    demoSpeed: num('DEMO_SPEED', process.env.DEMO_SPEED ?? '10', (n) => n > 0),
+    demoSpeed: num('DEMO_SPEED', process.env.DEMO_SPEED ?? '25', (n) => n > 0),
     demoPreKickoffSec: num(
       'DEMO_PREKICKOFF_SEC',
-      process.env.DEMO_PREKICKOFF_SEC ?? '60',
+      process.env.DEMO_PREKICKOFF_SEC ?? '30',
       (n) => n >= 0,
     ),
   };
