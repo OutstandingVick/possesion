@@ -1,13 +1,11 @@
 // Phase 2 end-to-end on devnet: new run id -> markets -> house bot -> oracle 20x -> trades -> resolve -> claim.
-import { spawn, type ChildProcess } from 'node:child_process';
-import { resolve as resolvePath } from 'node:path';
 import { getAccount, getAssociatedTokenAddressSync } from '@solana/spl-token';
-import WebSocket from 'ws';
 import { fromUnits } from '@possession/shared';
 import { marketStatusName } from '@possession/shared/client';
 import { claimAll } from './claim-all.js';
 import { createMarkets } from './create-markets.js';
-import { ROOT, connection, envPubkey, loadKeypair } from './lib/common.js';
+import { connection, envPubkey, loadKeypair } from './lib/common.js';
+import { connectWs, printTable, startService, stopChildren } from './lib/procs.js';
 import { LIV_MUN_MARKETS, marketLabel, matchPdas, matchRef, program } from './lib/match.js';
 import { resolveAll } from './resolve-all.js';
 import { trade, type TradeRequest } from './trade.js';
@@ -22,81 +20,12 @@ const log = (msg: string) =>
   console.log(`[${((Date.now() - t0) / 1000).toFixed(1).padStart(6)}s] ${msg}`);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Children are always stopped, even if the run fails. */
-const children: ChildProcess[] = [];
-function stopChildren(): void {
-  for (const c of children) if (c.exitCode === null) c.kill('SIGTERM');
-}
-process.on('exit', stopChildren);
-process.on('SIGINT', () => process.exit(130));
-
-/** Connect to a WebSocket, retrying until it accepts. */
-async function connectWs(url: string, attempts = 30): Promise<WebSocket> {
-  for (let i = 0; i < attempts; i++) {
-    const ws = new WebSocket(url);
-    const ok = await new Promise<boolean>((r) => {
-      ws.once('open', () => r(true));
-      ws.once('error', () => r(false));
-    });
-    if (ok) return ws;
-    await sleep(500);
-  }
-  throw new Error(`could not connect to ${url}`);
-}
-
-/** Spawn a workspace service and resolve once it prints its ready line. */
-function startService(
-  service: 'house-bot' | 'oracle',
-  args: string[],
-  ready: RegExp,
-): Promise<ChildProcess> {
-  const name = service;
-  const cwd = resolvePath(ROOT, 'services', service);
-  return new Promise((resolve, reject) => {
-    // Run tsx directly (not via pnpm) so SIGTERM reaches the service itself.
-    const child = spawn(resolvePath(cwd, 'node_modules/.bin/tsx'), ['src/index.ts', ...args], {
-      cwd,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    children.push(child);
-    let isReady = false;
-    const onLine = (line: string) => {
-      if (!line.trim() || /bigint: Failed/.test(line)) return;
-      console.log(`    ${name} | ${line}`);
-      if (!isReady && ready.test(line)) {
-        isReady = true;
-        resolve(child);
-      }
-    };
-    for (const stream of [child.stdout!, child.stderr!]) {
-      let buf = '';
-      stream.on('data', (d: Buffer) => {
-        buf += d.toString();
-        const lines = buf.split('\n');
-        buf = lines.pop() ?? '';
-        lines.forEach(onLine);
-      });
-    }
-    child.on('exit', (code) => {
-      if (!isReady) reject(new Error(`${name} exited early (${code})`));
-    });
-  });
-}
-
 interface Ledger {
   bought: number;
   boughtShares: number;
   sold: number;
   claimed: number;
   side?: 'yes' | 'no';
-}
-
-function printTable(rows: string[][]): void {
-  const widths = rows[0]!.map((_, i) => Math.max(...rows.map((r) => r[i]!.length)));
-  rows.forEach((r, i) => {
-    console.log('  ' + r.map((cell, j) => cell.padEnd(widths[j]!)).join('  '));
-    if (i === 0) console.log('  ' + widths.map((w) => '-'.repeat(w)).join('  '));
-  });
 }
 
 async function main() {
