@@ -185,6 +185,151 @@ export type Possession = {
       ]
     },
     {
+      "name": "buySquad",
+      "docs": [
+        "Buy up to 5 legs in one transaction against a single SquadQuote.",
+        "remaining_accounts: one writable Market per leg, in leg order."
+      ],
+      "discriminator": [
+        185,
+        47,
+        102,
+        132,
+        109,
+        169,
+        234,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "matchState",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          }
+        },
+        {
+          "name": "squad",
+          "docs": [
+            "`init` (not init_if_needed): a replayed quote fails because the squad already exists."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  113,
+                  117,
+                  97,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "arg",
+                "path": "quote.squad_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "ownerTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "quote",
+          "type": {
+            "defined": {
+              "name": "squadQuote"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "claim",
       "docs": [
         "Pay out winning shares after resolution."
@@ -255,6 +400,112 @@ export type Possession = {
               {
                 "kind": "account",
                 "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "ownerTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claimSquad",
+      "docs": [
+        "Settle a squad once all unsold legs are resolved. remaining_accounts: every leg's Market."
+      ],
+      "discriminator": [
+        17,
+        3,
+        27,
+        249,
+        61,
+        104,
+        174,
+        64
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "squad"
+          ]
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "squad",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  113,
+                  117,
+                  97,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "squad.match_state",
+                "account": "squad"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "squad.squad_id",
+                "account": "squad"
               }
             ]
           }
@@ -418,26 +669,6 @@ export type Possession = {
           "type": "u64"
         }
       ]
-    },
-    {
-      "name": "createSquad",
-      "discriminator": [
-        5,
-        221,
-        149,
-        143,
-        156,
-        81,
-        164,
-        46
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        }
-      ],
-      "args": []
     },
     {
       "name": "fundVault",
@@ -1051,6 +1282,182 @@ export type Possession = {
       ]
     },
     {
+      "name": "sellLeg",
+      "docs": [
+        "Sell one squad leg in full at a single-market sell Quote."
+      ],
+      "discriminator": [
+        191,
+        255,
+        20,
+        1,
+        249,
+        110,
+        208,
+        241
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "squad"
+          ]
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "matchState",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          },
+          "relations": [
+            "squad",
+            "market"
+          ]
+        },
+        {
+          "name": "squad",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  113,
+                  117,
+                  97,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "squad.squad_id",
+                "account": "squad"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "account",
+                "path": "market.market_id",
+                "account": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "ownerTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "quote",
+          "type": {
+            "defined": {
+              "name": "quote"
+            }
+          }
+        },
+        {
+          "name": "legIndex",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "setQuoteSigner",
       "docs": [
         "Rotate the key that signs LMSR quotes. House authority only."
@@ -1213,6 +1620,19 @@ export type Possession = {
         247,
         208
       ]
+    },
+    {
+      "name": "squad",
+      "discriminator": [
+        224,
+        107,
+        111,
+        49,
+        238,
+        116,
+        28,
+        160
+      ]
     }
   ],
   "events": [
@@ -1256,6 +1676,19 @@ export type Possession = {
       ]
     },
     {
+      "name": "legSold",
+      "discriminator": [
+        67,
+        25,
+        235,
+        129,
+        57,
+        146,
+        60,
+        134
+      ]
+    },
+    {
       "name": "marketCreated",
       "discriminator": [
         88,
@@ -1292,6 +1725,32 @@ export type Possession = {
         87,
         57,
         212
+      ]
+    },
+    {
+      "name": "squadCreated",
+      "discriminator": [
+        168,
+        240,
+        119,
+        130,
+        150,
+        206,
+        219,
+        51
+      ]
+    },
+    {
+      "name": "squadSettled",
+      "discriminator": [
+        82,
+        62,
+        41,
+        85,
+        228,
+        23,
+        225,
+        181
       ]
     }
   ],
@@ -1470,6 +1929,56 @@ export type Possession = {
       "code": 6034,
       "name": "nothingToClaim",
       "msg": "Nothing to claim"
+    },
+    {
+      "code": 6035,
+      "name": "invalidLegCount",
+      "msg": "A squad needs 1 to 5 legs"
+    },
+    {
+      "code": 6036,
+      "name": "quoteMatchMismatch",
+      "msg": "Squad quote is for a different match"
+    },
+    {
+      "code": 6037,
+      "name": "totalMismatch",
+      "msg": "Squad total does not equal the sum of its legs"
+    },
+    {
+      "code": 6038,
+      "name": "duplicateLeg",
+      "msg": "Duplicate market and side in squad"
+    },
+    {
+      "code": 6039,
+      "name": "marketAccountMismatch",
+      "msg": "Market accounts must be passed in leg order"
+    },
+    {
+      "code": 6040,
+      "name": "wrongMatch",
+      "msg": "Market does not belong to this match"
+    },
+    {
+      "code": 6041,
+      "name": "invalidLegIndex",
+      "msg": "Leg index out of range"
+    },
+    {
+      "code": 6042,
+      "name": "legAlreadySold",
+      "msg": "Leg is already sold"
+    },
+    {
+      "code": 6043,
+      "name": "legQuoteMismatch",
+      "msg": "Quote must sell the leg's full share count on its side"
+    },
+    {
+      "code": 6044,
+      "name": "squadSettled",
+      "msg": "Squad is already settled"
     }
   ],
   "types": [
@@ -1640,6 +2149,38 @@ export type Possession = {
               "v1 accounts migrate in place with `migrate_house_config` (realloc + write)."
             ],
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "legSold",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "squad",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "legIndex",
+            "type": "u8"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "usdc",
+            "type": "u64"
           }
         ]
       }
@@ -2073,6 +2614,275 @@ export type Possession = {
           },
           {
             "name": "away"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squad",
+      "docs": [
+        "A user's stake split across up to 5 markets of one match.",
+        "PDA seeds: [\"squad\", match_state, owner, squad_id (u32 LE)]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "matchState",
+            "type": "pubkey"
+          },
+          {
+            "name": "squadId",
+            "type": "u32"
+          },
+          {
+            "name": "legs",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "squadLeg"
+                }
+              }
+            }
+          },
+          {
+            "name": "totalStake",
+            "docs": [
+              "Total pUSDC paid, 6 decimals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "squadStatus"
+              }
+            }
+          },
+          {
+            "name": "createdAt",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squadCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "squad",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "matchState",
+            "type": "pubkey"
+          },
+          {
+            "name": "squadId",
+            "type": "u32"
+          },
+          {
+            "name": "legs",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "squadLeg"
+                }
+              }
+            }
+          },
+          {
+            "name": "totalStake",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squadLeg",
+      "docs": [
+        "One micro-position inside a squad. Shares are held here, not in a Position PDA."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": "u8"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "Shares, 6 decimals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "costUsdc",
+            "docs": [
+              "pUSDC paid for this leg, 6 decimals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sold",
+            "type": "bool"
+          },
+          {
+            "name": "soldUsdc",
+            "docs": [
+              "pUSDC received when the leg was sold (0 while unsold)."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squadQuote",
+      "docs": [
+        "Squad buy priced off-chain and signed once by HouseConfig.quote_signer. The signed bytes are",
+        "its Borsh encoding (100 + 49 * legs bytes); must match `encodeSquadQuote` in packages/shared."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "matchState",
+            "type": "pubkey"
+          },
+          {
+            "name": "squadId",
+            "type": "u32"
+          },
+          {
+            "name": "legs",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "squadQuoteLeg"
+                }
+              }
+            }
+          },
+          {
+            "name": "totalUsdc",
+            "docs": [
+              "Sum of legs' usdc_amount."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "matchLastSeq",
+            "type": "u32"
+          },
+          {
+            "name": "expiresAt",
+            "docs": [
+              "Unix seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "Bound into the signature. Replay is prevented by the squad PDA (init fails if it exists)."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squadQuoteLeg",
+      "docs": [
+        "One leg of a SquadQuote."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": "u8"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "Shares, 6 decimals."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "usdcAmount",
+            "docs": [
+              "pUSDC for this leg, 6 decimals."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squadSettled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "squad",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "totalPayout",
+            "type": "u64"
+          },
+          {
+            "name": "totalStake",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squadStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "active"
+          },
+          {
+            "name": "settled"
           }
         ]
       }
