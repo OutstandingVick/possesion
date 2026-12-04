@@ -1,8 +1,10 @@
 import WebSocket from 'ws';
 
 export interface OracleMessage {
-  type: 'event' | 'status';
-  event?: { seq: number; minute: number; type: string; team: string };
+  type: 'event' | 'status' | 'tick';
+  event?: { seq: number; minute: number; type: string; team: string; player?: string; detail?: string };
+  counts?: unknown;
+  txSig?: string;
   status?: string;
   minute?: number;
 }
