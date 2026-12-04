@@ -22,12 +22,7 @@ export class MatchRuntime {
     store: SquadStore,
     private readonly log: (msg: string) => void = console.log,
   ) {
-    this.chain = new HouseChain(
-      envConnection(log),
-      keys.house,
-      cfg.matchId,
-      cfg.runId,
-    );
+    this.chain = new HouseChain(envConnection(log), keys.house, cfg.matchId, cfg.runId);
     // Squads are revalued after every book update; the tracker needs the bot, so link it after.
     const tracker: { current?: SquadTracker } = {};
     this.bot = new HouseBot(

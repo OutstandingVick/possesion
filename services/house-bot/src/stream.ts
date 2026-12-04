@@ -14,7 +14,8 @@ export class PriceStream {
 
   /** `port` = standalone listener (local dev, :8789); 0 = none (attach to the HTTP server instead). */
   constructor(port: number) {
-    if (port > 0) this.add(new WebSocketServer({ port, host: process.env.BIND_HOST ?? '127.0.0.1' }));
+    if (port > 0)
+      this.add(new WebSocketServer({ port, host: process.env.BIND_HOST ?? '127.0.0.1' }));
   }
 
   /** Also serve on an HTTP server at `path` (single-port hosts: wss://host/ws). */

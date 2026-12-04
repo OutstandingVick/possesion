@@ -25,7 +25,12 @@ export function originAllowed(origin: string | undefined, allowed: string[]): bo
   return allowed.some((a) => {
     if (a === '*' || a === origin) return true;
     if (!a.includes('*')) return false;
-    const re = new RegExp(`^${a.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')}$`);
+    const re = new RegExp(
+      `^${a
+        .split('*')
+        .map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+        .join('[^/]*')}$`,
+    );
     return re.test(origin);
   });
 }
@@ -74,7 +79,8 @@ export function buildApi(deps: ApiDeps) {
       status: rpcOk && funds ? 'green' : 'amber',
       ok: true,
       rpc: rpcOk ? 'ok' : 'unreachable',
-      rpcLatencyMs: treasury && Date.now() - treasury.checkedAt < 1000 ? Date.now() - t0 : undefined,
+      rpcLatencyMs:
+        treasury && Date.now() - treasury.checkedAt < 1000 ? Date.now() - t0 : undefined,
       houseSol: treasury ? Number(treasury.houseSol.toFixed(4)) : undefined,
       vaultUsdc: treasury ? Number(treasury.vaultUsdc.toFixed(2)) : undefined,
       low: treasury?.low ?? [],
@@ -148,7 +154,10 @@ export function buildApi(deps: ApiDeps) {
       guard(reply, () => {
         if (deps.director && !deps.director.canJoin()) {
           const cut = deps.director.state().joinCutoff;
-          throw new HttpError(409, `Squads lock at ${cut}' — you can still watch, sell legs and claim.`);
+          throw new HttpError(
+            409,
+            `Squads lock at ${cut}' — you can still watch, sell legs and claim.`,
+          );
         }
         return txs.buySquad(req.body ?? {});
       }),
@@ -181,13 +190,15 @@ export function buildApi(deps: ApiDeps) {
       director.touch();
       return view();
     });
-    app.post<{ Body: { force?: boolean; fromMinute?: number } }>('/demo/match', async (req, reply) =>
-      guard(reply, async () => {
-        director.touch();
-        const from = Number(req.body?.fromMinute ?? 0);
-        director.start(Boolean(req.body?.force), Number.isFinite(from) ? from : 0);
-        return view();
-      }),
+    app.post<{ Body: { force?: boolean; fromMinute?: number } }>(
+      '/demo/match',
+      async (req, reply) =>
+        guard(reply, async () => {
+          director.touch();
+          const from = Number(req.body?.fromMinute ?? 0);
+          director.start(Boolean(req.body?.force), Number.isFinite(from) ? from : 0);
+          return view();
+        }),
     );
   }
 

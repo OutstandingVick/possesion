@@ -168,10 +168,7 @@ export default function Lobby() {
             {phase === 'fullTime' ? 'See your result' : 'Back to your squad'}
           </Button>
         ) : (
-          <Button
-            onClick={() => router.push('/build')}
-            disabled={!pubkey || !canJoin}
-          >
+          <Button onClick={() => router.push('/build')} disabled={!pubkey || !canJoin}>
             Build your squad
           </Button>
         )}

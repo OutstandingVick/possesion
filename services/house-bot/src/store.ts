@@ -40,10 +40,14 @@ export class SquadStore {
       (
         (ip
           ? this.db.prepare('SELECT COUNT(*) n FROM faucet WHERE at > ? AND ip = ?').get(since, ip)
-          : this.db.prepare('SELECT COUNT(*) n FROM faucet WHERE at > ?').get(since)) as { n: number }
+          : this.db.prepare('SELECT COUNT(*) n FROM faucet WHERE at > ?').get(since)) as {
+          n: number;
+        }
       ).n,
     add: (ip: string, at: number, owner?: string): void => {
-      this.db.prepare('INSERT INTO faucet (ip, owner, at) VALUES (?, ?, ?)').run(ip, owner ?? null, at);
+      this.db
+        .prepare('INSERT INTO faucet (ip, owner, at) VALUES (?, ?, ?)')
+        .run(ip, owner ?? null, at);
     },
   };
 

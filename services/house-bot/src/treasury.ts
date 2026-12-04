@@ -15,7 +15,8 @@ export const MIN_VAULT_USDC = Number(process.env.TREASURY_MIN_VAULT ?? 5_000);
 export function assess(houseSol: number, vaultUsdc: number) {
   const low: string[] = [];
   if (houseSol < MIN_HOUSE_SOL) low.push(`house SOL ${houseSol.toFixed(3)} < ${MIN_HOUSE_SOL}`);
-  if (vaultUsdc < MIN_VAULT_USDC) low.push(`vault pUSDC ${vaultUsdc.toFixed(0)} < ${MIN_VAULT_USDC}`);
+  if (vaultUsdc < MIN_VAULT_USDC)
+    low.push(`vault pUSDC ${vaultUsdc.toFixed(0)} < ${MIN_VAULT_USDC}`);
   return { ok: low.length === 0, low };
 }
 
