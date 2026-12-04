@@ -1,6 +1,58 @@
-import type { MatchEvent } from '@possession/shared';
+import { Connection } from '@solana/web3.js';
+import { onchainMatchId } from '@possession/shared/client';
+import { Broadcaster } from './broadcast.js';
+import { loadKey, parseConfig } from './config.js';
+import { runOracle } from './oracle.js';
+import { OracleSigner } from './signer.js';
+import { ReplaySource } from './sources/replay.js';
+import { ChainSubmitter } from './submitter.js';
 
-// TODO(phase 1): load replay from data/replays, sign events, push via ingest_event.
-const queue: MatchEvent[] = [];
+export type { EventSource, SourceItem } from './sources/types.js';
 
-console.log(`oracle ready (queued events: ${queue.length})`);
+async function main() {
+  const cfg = parseConfig(process.argv.slice(2));
+  const oracleKey = loadKey('oracle');
+  if (!oracleKey) throw new Error('Missing .keys/oracle.json. Run "pnpm setup:devnet" first.');
+
+  const source = ReplaySource.fromFile(cfg.replayPath, {
+    speed: cfg.speed,
+    fromMinute: cfg.fromMinute,
+  });
+  const label = cfg.runId ? `${source.info.matchId}#${cfg.runId}` : source.info.matchId;
+  const matchId = onchainMatchId(source.info.matchId, cfg.runId);
+  const chain = new ChainSubmitter(new Connection(cfg.rpcUrl, 'confirmed'), oracleKey, matchId);
+  const broadcaster = new Broadcaster(cfg.wsPort);
+
+  console.log('oracle ready');
+  console.log(`  match      ${label}  (${source.info.home} vs ${source.info.away})`);
+  console.log(`  state      ${chain.matchState.toBase58()}`);
+  console.log(`  oracle     ${oracleKey.publicKey.toBase58()}`);
+  console.log(`  rpc        ${cfg.rpcUrl}`);
+  console.log(`  speed      ${cfg.speed}x from ${cfg.fromMinute}'`);
+  console.log(`  websocket  ws://localhost:${cfg.wsPort}`);
+
+  const abort = new AbortController();
+  process.once('SIGINT', () => abort.abort());
+
+  try {
+    const final = await runOracle({
+      source,
+      signer: new OracleSigner(oracleKey),
+      chain,
+      broadcaster,
+      house: loadKey('house'),
+      initMatch: cfg.initMatch,
+      signal: abort.signal,
+    });
+    console.log(
+      `done: ${final.status}, last_seq ${final.lastSeq}, ${source.info.home} ${final.home.goals}–${final.away.goals} ${source.info.away}`,
+    );
+  } finally {
+    await broadcaster.close();
+  }
+}
+
+main().catch((err) => {
+  console.error(String(err));
+  process.exit(1);
+});
