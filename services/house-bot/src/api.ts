@@ -61,11 +61,35 @@ export function buildApi(deps: ApiDeps) {
   const servesMatch = (match?: string) =>
     !match || match === rt().cfg.matchName || match === rt().cfg.matchId;
 
-  app.get('/health', async () => ({
-    ok: true,
-    seq: rt().bot.book.seq,
-    run: rt().cfg.runId ?? null,
-  }));
+  const startedAt = Date.now();
+  app.get('/health', async () => {
+    const r = rt();
+    const t0 = Date.now();
+    const treasury = deps.treasury ? await deps.treasury.status().catch(() => null) : undefined;
+    const rpcOk = treasury !== null;
+    const d = deps.director?.state();
+    const book = r.bot.book;
+    const funds = treasury ? treasury.ok : true;
+    return {
+      status: rpcOk && funds ? 'green' : 'amber',
+      ok: true,
+      rpc: rpcOk ? 'ok' : 'unreachable',
+      rpcLatencyMs: treasury && Date.now() - treasury.checkedAt < 1000 ? Date.now() - t0 : undefined,
+      houseSol: treasury ? Number(treasury.houseSol.toFixed(4)) : undefined,
+      vaultUsdc: treasury ? Number(treasury.vaultUsdc.toFixed(2)) : undefined,
+      low: treasury?.low ?? [],
+      run: {
+        id: r.cfg.runId ?? null,
+        phase: d?.phase ?? book.match?.status ?? 'unknown',
+        minute: d?.minute ?? book.match?.minute ?? 0,
+        seq: book.seq,
+        markets: book.markets.size,
+        squads: r.squads.leaderboard().length,
+        nextRunAt: d?.nextRunAt ?? null,
+      },
+      uptimeSec: Math.round((Date.now() - startedAt) / 1000),
+    };
+  });
 
   app.get('/config', async () => ({
     match: rt().cfg.matchId,

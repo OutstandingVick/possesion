@@ -51,7 +51,7 @@ export function parseConfig(argv: string[]): BotConfig {
       b: { type: 'string', default: process.env.HOUSE_LMSR_B ?? '200' },
       spread: { type: 'string', default: process.env.HOUSE_SPREAD ?? '0.02' },
       'quote-ttl': { type: 'string', default: '15' },
-      port: { type: 'string', default: process.env.PORT ?? process.env.HOUSE_HTTP_PORT ?? '8788' },
+      port: { type: 'string', default: process.env.HOUSE_HTTP_PORT ?? process.env.PORT ?? '8788' },
       // 0 disables the standalone listener (hosted: use /ws on the HTTP port)
       'ws-port': { type: 'string', default: process.env.HOUSE_WS_PORT ?? '8789' },
       'oracle-ws': {
