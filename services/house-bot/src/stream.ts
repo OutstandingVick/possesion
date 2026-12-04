@@ -13,7 +13,7 @@ export class PriceStream {
   private readonly subs = new Map<WebSocket, Set<string>>();
 
   constructor(port: number) {
-    this.wss = new WebSocketServer({ port, host: '127.0.0.1' });
+    this.wss = new WebSocketServer({ port, host: process.env.BIND_HOST ?? '127.0.0.1' });
     this.wss.on('connection', (ws, req: IncomingMessage) => {
       this.subs.set(ws, new Set());
       const prices = this.last.get('prices');

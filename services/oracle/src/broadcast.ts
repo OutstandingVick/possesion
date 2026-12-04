@@ -5,7 +5,7 @@ export class Broadcaster {
   private readonly wss: WebSocketServer;
 
   constructor(port: number) {
-    this.wss = new WebSocketServer({ port, host: '127.0.0.1' });
+    this.wss = new WebSocketServer({ port, host: process.env.BIND_HOST ?? '127.0.0.1' });
   }
 
   /** Resolves once the server is listening. */

@@ -50,7 +50,7 @@ async function main() {
   const timer = setInterval(() => void bot.refresh(), 5_000);
 
   const api = buildApi(bot, squads);
-  await api.listen({ port: cfg.httpPort, host: '127.0.0.1' });
+  await api.listen({ port: cfg.httpPort, host: process.env.BIND_HOST ?? '127.0.0.1' });
 
   console.log('house-bot ready');
   console.log(
