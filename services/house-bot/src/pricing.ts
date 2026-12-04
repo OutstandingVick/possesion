@@ -52,7 +52,10 @@ export function priceTrade(lmsr: Lmsr, req: PriceRequest, spread: number): Price
   }
   if (!(shares > 0)) throw new Error('Trade size is zero');
 
-  const shareUnits = BigInt(Math.floor(shares * UNITS));
+  // Exact share counts (e.g. selling a whole squad leg) round to the nearest unit; budgets round down.
+  const shareUnits = BigInt(
+    req.shares !== undefined ? Math.round(shares * UNITS) : Math.floor(shares * UNITS),
+  );
   const exactShares = Number(shareUnits) / UNITS;
   const usdc =
     req.action === 'buy'
