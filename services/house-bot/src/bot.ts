@@ -1,7 +1,14 @@
 import type { Keypair } from '@solana/web3.js';
 import { PublicKey } from '@solana/web3.js';
-import { type QuoteFields, type Side, type TradeAction } from '@possession/shared';
-import { quoteVerifyIx, signQuote } from '@possession/shared/client';
+import {
+  MAX_SQUAD_LEGS,
+  type QuoteFields,
+  type Side,
+  type SquadQuoteFields,
+  type TradeAction,
+} from '@possession/shared';
+import { quoteVerifyIx, signQuote, signSquadQuote, squadPda, squadVerifyIx } from '@possession/shared/client';
+import type { Lmsr } from './lmsr.js';
 import { Book } from './book.js';
 import type { HouseChain } from './chain.js';
 import type { BotConfig } from './config.js';
@@ -14,6 +21,13 @@ export interface QuoteRequest {
   action: TradeAction;
   shares?: number;
   usdc?: number;
+}
+
+export interface SquadQuoteRequest {
+  owner: string;
+  squad_id?: number;
+  squadId?: number;
+  legs: { market: string | number; side: Side; usdc: number }[];
 }
 
 export class HttpError extends Error {
@@ -163,6 +177,111 @@ export class HouseBot {
         programId: ix.programId.toBase58(),
         data: Buffer.from(ix.data).toString('base64'),
       },
+    };
+  }
+
+  /** Mid price of `side` for a market (resolved markets are 1/0). */
+  mid(address: string, side: Side): number {
+    const m = this.book.markets.get(address);
+    if (!m) return 0;
+    const yes = this.book.view(m).yesPrice;
+    return side === 'yes' ? yes : 1 - yes;
+  }
+
+  /** What a full sell quote would pay right now (0 if unsellable). */
+  sellValue(address: string, side: Side, shares: number): number {
+    const m = this.book.markets.get(address);
+    if (!m || m.status !== 'open' || shares <= 0) return 0;
+    try {
+      return Number(priceTrade(m.lmsr, { side, action: 'sell', shares }, this.cfg.spread).usdcAmount) / 1e6;
+    } catch {
+      return 0;
+    }
+  }
+
+  /**
+   * Price every leg on the LMSR, applying each leg's impact before pricing the next
+   * (so two legs on one market see each other), and sign one SquadQuote.
+   */
+  async squadQuote(req: SquadQuoteRequest) {
+    let owner: PublicKey;
+    try {
+      owner = new PublicKey(req.owner);
+    } catch {
+      throw new HttpError(400, 'invalid owner');
+    }
+    const squadId = Number(req.squad_id ?? req.squadId);
+    if (!Number.isInteger(squadId) || squadId < 0 || squadId > 0xffffffff) {
+      throw new HttpError(400, 'squad_id must be a u32');
+    }
+    const legsIn = Array.isArray(req.legs) ? req.legs : [];
+    if (legsIn.length < 1 || legsIn.length > MAX_SQUAD_LEGS) throw new HttpError(400, 'a squad needs 1-5 legs');
+
+    await this.refresh();
+    const match = this.book.match;
+    if (!match || match.status !== 'live') throw new HttpError(409, 'match is not live');
+
+    const books = new Map<string, Lmsr>();
+    const seen = new Set<string>();
+    const legs: SquadQuoteFields['legs'] = [];
+    const priced: { market: string; marketId: number; side: Side; shares: string; usdcAmount: string; avg: number }[] = [];
+    for (const leg of legsIn) {
+      if (leg.side !== 'yes' && leg.side !== 'no') throw new HttpError(400, 'side must be yes|no');
+      if (!(Number(leg.usdc) > 0)) throw new HttpError(400, 'leg usdc must be > 0');
+      const m = this.findMarket(leg.market);
+      if (m.status !== 'open') throw new HttpError(409, `market ${m.def.marketId} is ${m.status}`);
+      const key = `${m.address}:${leg.side}`;
+      if (seen.has(key)) throw new HttpError(400, `duplicate leg ${m.def.marketId} ${leg.side}`);
+      seen.add(key);
+      const lmsr = books.get(m.address) ?? m.lmsr.clone();
+      books.set(m.address, lmsr);
+      let p;
+      try {
+        p = priceTrade(lmsr, { side: leg.side, action: 'buy', usdc: Number(leg.usdc) }, this.cfg.spread);
+      } catch (err) {
+        throw new HttpError(400, `market ${m.def.marketId}: ${(err as Error).message}`);
+      }
+      lmsr.apply(leg.side, Number(p.shares) / 1e6);
+      legs.push({ market: new PublicKey(m.address).toBytes(), side: leg.side, shares: p.shares, usdcAmount: p.usdcAmount });
+      priced.push({
+        market: m.address,
+        marketId: m.def.marketId,
+        side: leg.side,
+        shares: p.shares.toString(),
+        usdcAmount: p.usdcAmount.toString(),
+        avg: Number(p.avgPrice.toFixed(6)),
+      });
+    }
+
+    const fields: SquadQuoteFields = {
+      owner: owner.toBytes(),
+      matchState: this.chain.matchState.toBytes(),
+      squadId,
+      legs,
+      totalUsdc: legs.reduce((s, l) => s + l.usdcAmount, 0n),
+      matchLastSeq: match.lastSeq,
+      expiresAt: BigInt(Math.floor(Date.now() / 1000) + this.cfg.quoteTtlSec),
+      nonce: BigInt(Date.now()),
+    };
+    const signed = signSquadQuote(this.quoter, fields);
+    const ix = squadVerifyIx(signed);
+    return {
+      squad: squadPda(this.chain.program.programId, this.chain.matchState, owner, squadId).toBase58(),
+      quote: {
+        owner: owner.toBase58(),
+        matchState: this.chain.matchState.toBase58(),
+        squadId,
+        legs: priced.map(({ avg: _avg, ...l }) => l),
+        totalUsdc: fields.totalUsdc.toString(),
+        matchLastSeq: fields.matchLastSeq,
+        expiresAt: fields.expiresAt.toString(),
+        nonce: fields.nonce.toString(),
+      },
+      prices: priced.map((l) => ({ marketId: l.marketId, side: l.side, avg: l.avg })),
+      signer: this.quoter.publicKey.toBase58(),
+      message: Buffer.from(signed.message).toString('base64'),
+      signature: Buffer.from(signed.signature).toString('base64'),
+      ed25519Ix: { programId: ix.programId.toBase58(), data: Buffer.from(ix.data).toString('base64') },
     };
   }
 }
