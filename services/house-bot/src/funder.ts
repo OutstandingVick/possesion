@@ -14,6 +14,7 @@ import {
   getAssociatedTokenAddressSync,
 } from '@solana/spl-token';
 import { HttpError } from './bot.js';
+import type { Treasury } from './treasury.js';
 
 export interface FundLimits {
   sol: number;
@@ -34,36 +35,43 @@ export const DEFAULT_LIMITS: FundLimits = {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Sliding 24h window counters (in memory; resets on restart). */
-export class RateLimiter {
-  private readonly byIp = new Map<string, number[]>();
-  private all: number[] = [];
+export const REFILLING = 'The demo is refilling its tank. Try again in a few minutes.';
 
+/** Where faucet payouts are remembered (SQLite in production, memory in tests). */
+export interface FaucetLog {
+  count(since: number, ip?: string): number;
+  add(ip: string, at: number, owner?: string): void;
+}
+
+export class MemoryFaucetLog implements FaucetLog {
+  private rows: { ip: string; at: number }[] = [];
+  count(since: number, ip?: string) {
+    return this.rows.filter((r) => r.at > since && (!ip || r.ip === ip)).length;
+  }
+  add(ip: string, at: number) {
+    this.rows.push({ ip, at });
+  }
+}
+
+/** Sliding 24h window per IP and overall, persisted via FaucetLog (survives restarts). */
+export class RateLimiter {
   constructor(
     private readonly limits: Pick<FundLimits, 'perIpPerDay' | 'dailyCap'>,
     private readonly now: () => number = Date.now,
+    private readonly store: FaucetLog = new MemoryFaucetLog(),
   ) {}
-
-  private prune(list: number[]): number[] {
-    const cutoff = this.now() - DAY;
-    return list.filter((t) => t > cutoff);
-  }
 
   /** Throws 429 if this IP or the whole faucet is over its limit. */
   check(ip: string): void {
-    this.all = this.prune(this.all);
-    const mine = this.prune(this.byIp.get(ip) ?? []);
-    this.byIp.set(ip, mine);
-    if (this.all.length >= this.limits.dailyCap)
+    const since = this.now() - DAY;
+    if (this.store.count(since) >= this.limits.dailyCap)
       throw new HttpError(429, 'demo faucet is out for today, connect a devnet wallet instead');
-    if (mine.length >= this.limits.perIpPerDay)
+    if (this.store.count(since, ip) >= this.limits.perIpPerDay)
       throw new HttpError(429, 'too many demo wallets from this network today');
   }
 
-  record(ip: string): void {
-    const t = this.now();
-    this.all.push(t);
-    this.byIp.set(ip, [...(this.byIp.get(ip) ?? []), t]);
+  record(ip: string, owner?: string): void {
+    this.store.add(ip, this.now(), owner);
   }
 }
 
@@ -75,8 +83,10 @@ export class Funder {
     private readonly house: Keypair,
     private readonly usdcMint: PublicKey,
     readonly limits: FundLimits = DEFAULT_LIMITS,
+    store?: FaucetLog,
+    private readonly treasury?: Treasury,
   ) {
-    this.limiter = new RateLimiter(limits);
+    this.limiter = new RateLimiter(limits, Date.now, store);
   }
 
   async fund(owner: PublicKey, ip: string) {
@@ -87,10 +97,11 @@ export class Funder {
       return { signature: null, alreadyFunded: true, sol: 0, usdc: 0 };
     }
     this.limiter.check(ip);
+    // Treasury guard: never drain the house; tell the visitor kindly.
+    const t = await this.treasury?.status(true);
+    if (t && !t.ok) throw new HttpError(503, REFILLING);
     const balance = (await this.connection.getBalance(this.house.publicKey)) / LAMPORTS_PER_SOL;
-    if (balance - this.limits.sol < this.limits.reserveSol) {
-      throw new HttpError(503, 'house wallet is low on devnet SOL');
-    }
+    if (balance - this.limits.sol < this.limits.reserveSol) throw new HttpError(503, REFILLING);
     const tx = new Transaction().add(
       SystemProgram.transfer({
         fromPubkey: this.house.publicKey,
@@ -113,7 +124,7 @@ export class Funder {
     const signature = await sendAndConfirmTransaction(this.connection, tx, [this.house], {
       commitment: 'confirmed',
     });
-    this.limiter.record(ip);
+    this.limiter.record(ip, owner.toBase58());
     return { signature, alreadyFunded: false, sol: this.limits.sol, usdc: this.limits.usdc };
   }
 }

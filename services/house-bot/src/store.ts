@@ -25,8 +25,27 @@ export class SquadStore {
         updated_at   INTEGER NOT NULL
       );
       CREATE INDEX IF NOT EXISTS squads_match ON squads(match_state);
+      CREATE TABLE IF NOT EXISTS faucet (
+        ip     TEXT NOT NULL,
+        owner  TEXT,
+        at     INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS faucet_at ON faucet(at);
     `);
   }
+
+  /** Faucet payouts, for rate limits that survive restarts. */
+  readonly faucet = {
+    count: (since: number, ip?: string): number =>
+      (
+        (ip
+          ? this.db.prepare('SELECT COUNT(*) n FROM faucet WHERE at > ? AND ip = ?').get(since, ip)
+          : this.db.prepare('SELECT COUNT(*) n FROM faucet WHERE at > ?').get(since)) as { n: number }
+      ).n,
+    add: (ip: string, at: number, owner?: string): void => {
+      this.db.prepare('INSERT INTO faucet (ip, owner, at) VALUES (?, ?, ?)').run(ip, owner ?? null, at);
+    },
+  };
 
   upsert(s: SquadState): void {
     this.db

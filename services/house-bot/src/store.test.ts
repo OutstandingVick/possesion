@@ -23,3 +23,19 @@ test('squads round-trip through SQLite and update in place', () => {
   assert.equal(store.byMatch('X').length, 0);
   store.close();
 });
+
+test('faucet log persists across store instances', async () => {
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const path = join(mkdtempSync(join(tmpdir(), 'faucet-')), 'db.sqlite');
+  const a = new SquadStore(path);
+  a.faucet.add('1.2.3.4', 1000, 'owner');
+  a.faucet.add('5.6.7.8', 2000);
+  a.close();
+  const b = new SquadStore(path);
+  assert.equal(b.faucet.count(0), 2);
+  assert.equal(b.faucet.count(0, '1.2.3.4'), 1);
+  assert.equal(b.faucet.count(1500), 1);
+  b.close();
+});
