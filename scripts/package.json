@@ -18,8 +18,10 @@
   "devDependencies": {
     "@possession/config": "workspace:*",
     "@types/node": "^22.10.2",
+    "@types/ws": "^8.18.2",
     "eslint": "^9.17.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "ws": "^8.23.1"
   }
 }
