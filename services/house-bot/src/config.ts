@@ -25,6 +25,10 @@ export interface BotConfig {
   rpcUrl: string;
   rates: Rates;
   dbPath: string;
+  /** Enable /demo/fund and /demo/match (director mode). */
+  demo: boolean;
+  demoSpeed: number;
+  demoPreKickoffSec: number;
 }
 
 const USAGE = `Usage: pnpm housebot --match <replay> [--run <id>] [--b 200] [--spread 0.02]
@@ -32,7 +36,8 @@ const USAGE = `Usage: pnpm housebot --match <replay> [--run <id>] [--b 200] [--s
   --run      same run id the oracle uses
   --b        LMSR liquidity in pUSDC (default 200)
   --spread   fractional spread added to buys / taken from sells (default 0.02)
-  --db       squad database (default data/possession.db)`;
+  --db       squad database (default data/possession.db)
+  --demo     enable the demo faucet (/demo/fund) and director (/demo/match); serves the last demo run`;
 
 export function parseConfig(argv: string[]): BotConfig {
   const { values } = parseArgs({
@@ -50,6 +55,7 @@ export function parseConfig(argv: string[]): BotConfig {
         default: `ws://127.0.0.1:${process.env.ORACLE_WS_PORT ?? '8787'}`,
       },
       db: { type: 'string', default: process.env.HOUSE_DB ?? 'data/possession.db' },
+      demo: { type: 'boolean', default: process.env.DEMO_MODE === '1' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -80,6 +86,9 @@ export function parseConfig(argv: string[]): BotConfig {
     rpcUrl: process.env.RPC_URL || 'https://api.devnet.solana.com',
     rates: loadRates(),
     dbPath: values.db === ':memory:' ? values.db : resolve(ROOT, values.db),
+    demo: values.demo,
+    demoSpeed: num('DEMO_SPEED', process.env.DEMO_SPEED ?? '10', (n) => n > 0),
+    demoPreKickoffSec: num('DEMO_PREKICKOFF_SEC', process.env.DEMO_PREKICKOFF_SEC ?? '60', (n) => n >= 0),
   };
 }
 
