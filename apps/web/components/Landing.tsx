@@ -43,7 +43,7 @@ export function LandingCtas() {
           5000,
         );
       } catch (err) {
-        g.updateToast(t, { kind: 'error', text: errorText(err) }, 6000);
+        g.updateToast(t, { kind: 'error', text: errorText(err) }, 10000);
         if (!g.funded) return;
       }
       // Join the running match, or have the director start a fresh one.

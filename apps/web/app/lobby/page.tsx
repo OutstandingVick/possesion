@@ -25,10 +25,13 @@ export default function Lobby() {
 
   const phase = demo?.phase ?? 'idle';
   const toKickoff = demo?.kickoffAt ? demo.kickoffAt - now : null;
-  const fresh = async (force = false) => {
+  const cutoff = demo?.joinCutoff ?? 15;
+  const canJoin = phase === 'lobby' || (phase === 'live' && (demo?.minute ?? 0) < cutoff);
+  const toNext = demo?.nextRunAt ? Math.max(0, demo.nextRunAt - now) : null;
+  const fresh = async (force = false, fromMinute = 0) => {
     setStarting(true);
     try {
-      useGame.getState().setDemo(await api.startDemoMatch(force));
+      useGame.getState().setDemo(await api.startDemoMatch(force, fromMinute));
     } catch (err) {
       useGame.getState().toast({ kind: 'error', text: String((err as Error).message) });
     } finally {
@@ -75,7 +78,10 @@ export default function Lobby() {
                 {clock(toKickoff)}
               </p>
               <p className="text-xs text-white/50">
-                Replay at {demo?.speed}× speed · 90 min ≈ {Math.round(90 / (demo?.speed ?? 10))} min
+                Replay at {demo?.speed}× speed ·{' '}
+                {demo?.fromMinute
+                  ? `from ${demo.fromMinute}'`
+                  : `90 min ≈ ${Math.round((90 * 60) / (demo?.speed ?? 25) / 60)} min`}
               </p>
             </>
           )}
@@ -85,10 +91,20 @@ export default function Lobby() {
               <p className="font-display flex items-center justify-center gap-2 text-5xl font-extrabold text-down">
                 <span className="live-dot h-3 w-3 rounded-full bg-down" /> LIVE {demo?.minute}&apos;
               </p>
+              <p className="mt-1 text-xs text-white/60">
+                {canJoin
+                  ? `Jump in — squads lock at ${cutoff}'`
+                  : `Squads locked at ${cutoff}' · watch along or wait for the next match`}
+              </p>
             </>
           )}
           {(phase === 'idle' || phase === 'fullTime' || phase === 'error') && (
             <>
+              {toNext !== null && phase === 'fullTime' && (
+                <p className="font-display text-2xl font-extrabold text-lime">
+                  Next match starts in {Math.ceil(toNext / 1000)}s
+                </p>
+              )}
               <p className="text-sm text-white/70">
                 {phase === 'fullTime'
                   ? 'That match is over.'
@@ -103,6 +119,13 @@ export default function Lobby() {
               >
                 {starting ? 'Starting…' : 'Start a fresh match'}
               </Button>
+              <button
+                className="mt-2 w-full text-sm text-lime/90 disabled:opacity-40"
+                onClick={() => fresh(phase === 'error', 55)}
+                disabled={starting}
+              >
+                Short on time? Jump to 60&apos; →
+              </button>
             </>
           )}
         </div>
@@ -147,7 +170,7 @@ export default function Lobby() {
         ) : (
           <Button
             onClick={() => router.push('/build')}
-            disabled={!pubkey || !(phase === 'lobby' || phase === 'live')}
+            disabled={!pubkey || !canJoin}
           >
             Build your squad
           </Button>
