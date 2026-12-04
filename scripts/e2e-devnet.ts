@@ -1,5 +1,6 @@
 // Phase 2 end-to-end on devnet: new run id -> markets -> house bot -> oracle 20x -> trades -> resolve -> claim.
 import { spawn, type ChildProcess } from 'node:child_process';
+import { resolve as resolvePath } from 'node:path';
 import { getAccount, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import WebSocket from 'ws';
 import { fromUnits } from '@possession/shared';
@@ -21,10 +22,43 @@ const log = (msg: string) =>
   console.log(`[${((Date.now() - t0) / 1000).toFixed(1).padStart(6)}s] ${msg}`);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Children are always stopped, even if the run fails. */
+const children: ChildProcess[] = [];
+function stopChildren(): void {
+  for (const c of children) if (c.exitCode === null) c.kill('SIGTERM');
+}
+process.on('exit', stopChildren);
+process.on('SIGINT', () => process.exit(130));
+
+/** Connect to a WebSocket, retrying until it accepts. */
+async function connectWs(url: string, attempts = 30): Promise<WebSocket> {
+  for (let i = 0; i < attempts; i++) {
+    const ws = new WebSocket(url);
+    const ok = await new Promise<boolean>((r) => {
+      ws.once('open', () => r(true));
+      ws.once('error', () => r(false));
+    });
+    if (ok) return ws;
+    await sleep(500);
+  }
+  throw new Error(`could not connect to ${url}`);
+}
+
 /** Spawn a workspace service and resolve once it prints its ready line. */
-function startService(name: string, args: string[], ready: RegExp): Promise<ChildProcess> {
+function startService(
+  service: 'house-bot' | 'oracle',
+  args: string[],
+  ready: RegExp,
+): Promise<ChildProcess> {
+  const name = service;
+  const cwd = resolvePath(ROOT, 'services', service);
   return new Promise((resolve, reject) => {
-    const child = spawn('pnpm', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+    // Run tsx directly (not via pnpm) so SIGTERM reaches the service itself.
+    const child = spawn(resolvePath(cwd, 'node_modules/.bin/tsx'), ['src/index.ts', ...args], {
+      cwd,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    children.push(child);
     let isReady = false;
     const onLine = (line: string) => {
       if (!line.trim() || /bigint: Failed/.test(line)) return;
@@ -83,35 +117,12 @@ async function main() {
 
   const bot = await startService(
     'house-bot',
-    [
-      '--filter',
-      '@possession/house-bot',
-      'exec',
-      'tsx',
-      'src/index.ts',
-      '--match',
-      MATCH,
-      '--run',
-      runId,
-    ],
+    ['--match', MATCH, '--run', runId],
     /house-bot ready/,
   );
   const oracle = await startService(
     'oracle',
-    [
-      '--filter',
-      '@possession/oracle',
-      'exec',
-      'tsx',
-      'src/index.ts',
-      '--match',
-      MATCH,
-      '--run',
-      runId,
-      '--speed',
-      String(SPEED),
-      '--no-init',
-    ],
+    ['--match', MATCH, '--run', runId, '--speed', String(SPEED), '--no-init', '--start-delay', '8'],
     /oracle ready/,
   );
   const oracleDone = new Promise<number | null>((r) => oracle.on('exit', r));
@@ -133,7 +144,8 @@ async function main() {
   };
 
   // Drive trades from the oracle feed.
-  const ws = new WebSocket('ws://127.0.0.1:8787');
+  const ws = await connectWs('ws://127.0.0.1:8787');
+  ws.on('error', (err) => log(`oracle feed error: ${err.message}`));
   let kickoffTrades: Promise<number> | undefined;
   let midMatchSell: Promise<unknown> | undefined;
   ws.on('message', (data) => {
@@ -173,7 +185,8 @@ async function main() {
   const claimed = await claimAll(ref, { user, log: (m) => log(m) });
   for (const [id, usdc] of claimed) ledger.get(id)!.claimed = usdc;
 
-  bot.kill('SIGTERM');
+  stopChildren();
+  void bot;
   const endBalance = await balance();
 
   const p = program(user);
@@ -214,5 +227,6 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
+  stopChildren();
   process.exit(1);
 });

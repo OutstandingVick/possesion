@@ -8,6 +8,15 @@ export class Broadcaster {
     this.wss = new WebSocketServer({ port, host: '127.0.0.1' });
   }
 
+  /** Resolves once the server is listening. */
+  ready(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (this.wss.address()) return resolve();
+      this.wss.once('listening', () => resolve());
+      this.wss.once('error', reject);
+    });
+  }
+
   get clients(): number {
     return this.wss.clients.size;
   }

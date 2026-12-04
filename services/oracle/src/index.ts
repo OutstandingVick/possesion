@@ -22,6 +22,7 @@ async function main() {
   const matchId = onchainMatchId(source.info.matchId, cfg.runId);
   const chain = new ChainSubmitter(new Connection(cfg.rpcUrl, 'confirmed'), oracleKey, matchId);
   const broadcaster = new Broadcaster(cfg.wsPort);
+  await broadcaster.ready();
 
   console.log('oracle ready');
   console.log(`  match      ${label}  (${source.info.home} vs ${source.info.away})`);
@@ -33,6 +34,12 @@ async function main() {
 
   const abort = new AbortController();
   process.once('SIGINT', () => abort.abort());
+  process.once('SIGTERM', () => abort.abort());
+
+  if (cfg.startDelaySec > 0) {
+    console.log(`kickoff in ${cfg.startDelaySec}s`);
+    await new Promise((r) => setTimeout(r, cfg.startDelaySec * 1000));
+  }
 
   try {
     const final = await runOracle({

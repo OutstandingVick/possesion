@@ -16,6 +16,7 @@ export interface OracleConfig {
   wsPort: number;
   rpcUrl: string;
   initMatch: boolean;
+  startDelaySec: number;
 }
 
 const USAGE = `Usage: pnpm oracle --match <replay> [--speed 20] [--from-minute 0] [--run <id>] [--ws-port 8787] [--no-init]
@@ -23,7 +24,8 @@ const USAGE = `Usage: pnpm oracle --match <replay> [--speed 20] [--from-minute 0
   --speed        playback multiplier (10 = 90-minute match in 9 minutes)
   --from-minute  start the clock here; earlier events are sent immediately
   --run          suffix for the on-chain match id, to replay the same match again
-  --no-init      do not create the MatchState with the house key if it is missing`;
+  --no-init      do not create the MatchState with the house key if it is missing
+  --start-delay  seconds to wait before kickoff (lets the app / house bot connect)`;
 
 function resolveReplay(match: string): string {
   const candidates = [
@@ -52,6 +54,7 @@ export function parseConfig(argv: string[]): OracleConfig {
       run: { type: 'string' },
       'ws-port': { type: 'string', default: process.env.ORACLE_WS_PORT ?? '8787' },
       'no-init': { type: 'boolean', default: false },
+      'start-delay': { type: 'string', default: '0' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -67,6 +70,7 @@ export function parseConfig(argv: string[]): OracleConfig {
     wsPort: positive('ws-port', values['ws-port'], 1),
     rpcUrl: process.env.RPC_URL || 'https://api.devnet.solana.com',
     initMatch: !values['no-init'],
+    startDelaySec: positive('start-delay', values['start-delay'], 0),
   };
 }
 

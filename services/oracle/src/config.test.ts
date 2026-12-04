@@ -16,6 +16,14 @@ test('parses --match name, --speed and --from-minute', () => {
   assert.equal(cfg.fromMinute, 30);
   assert.equal(cfg.wsPort, 8787);
   assert.equal(cfg.initMatch, true);
+  assert.equal(cfg.startDelaySec, 0);
+});
+
+test('parses --start-delay', () => {
+  assert.equal(
+    parseConfig(['--match', 'liv-mun-2026-11-22', '--start-delay', '6']).startDelaySec,
+    6,
+  );
 });
 
 test('accepts a pnpm "--" separator and --run', () => {
