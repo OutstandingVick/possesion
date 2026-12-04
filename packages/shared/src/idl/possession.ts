@@ -171,6 +171,9 @@ export type Possession = {
     },
     {
       "name": "ingestEvent",
+      "docs": [
+        "Apply one oracle-signed event (verified via the Ed25519 precompile)."
+      ],
       "discriminator": [
         53,
         2,
@@ -183,14 +186,56 @@ export type Possession = {
       ],
       "accounts": [
         {
-          "name": "signer",
+          "name": "relayer",
+          "docs": [
+            "Anyone may relay a signed event; authenticity comes from the Ed25519 check."
+          ],
           "signer": true
+        },
+        {
+          "name": "matchState",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "event",
+          "type": {
+            "defined": {
+              "name": "matchEventArgs"
+            }
+          }
+        }
+      ]
     },
     {
       "name": "initMatch",
+      "docs": [
+        "Create the [\"match\", match_id] state account. House authority only."
+      ],
       "discriminator": [
         168,
         73,
@@ -203,16 +248,73 @@ export type Possession = {
       ],
       "accounts": [
         {
-          "name": "signer",
-          "signer": true
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "matchState",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "matchId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "matchId",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "initializeHouse",
       "docs": [
-        "Create the [\"house\"] config PDA and the [\"vault\"] token account."
+        "Create the [\"house\"] config PDA and [\"vault\"] token account. Upgrade authority only."
       ],
       "discriminator": [
         180,
@@ -226,9 +328,19 @@ export type Possession = {
       ],
       "accounts": [
         {
-          "name": "authority",
+          "name": "upgradeAuthority",
+          "docs": [
+            "Must be the program's upgrade authority; pays for the accounts."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "program",
+          "address": "6Ji6N6pzAPfRTRKTFhzFLZpjkz2f7JHwtDnJPTEz95zS"
+        },
+        {
+          "name": "programData"
         },
         {
           "name": "houseConfig",
@@ -282,6 +394,10 @@ export type Possession = {
       ],
       "args": [
         {
+          "name": "houseAuthority",
+          "type": "pubkey"
+        },
+        {
           "name": "oraclePubkey",
           "type": "pubkey"
         }
@@ -326,6 +442,67 @@ export type Possession = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "setStatus",
+      "docs": [
+        "Kickoff (Scheduled -> Live) or full time (Live -> FullTime). Oracle-signed."
+      ],
+      "discriminator": [
+        181,
+        184,
+        224,
+        203,
+        193,
+        29,
+        177,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "oracle",
+          "docs": [
+            "The match's oracle must sign the transaction."
+          ],
+          "signer": true,
+          "relations": [
+            "matchState"
+          ]
+        },
+        {
+          "name": "matchState",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "status",
+          "type": {
+            "defined": {
+              "name": "matchStatus"
+            }
+          }
+        }
+      ]
     }
   ],
   "accounts": [
@@ -341,6 +518,47 @@ export type Possession = {
         7,
         212
       ]
+    },
+    {
+      "name": "matchState",
+      "discriminator": [
+        250,
+        209,
+        137,
+        70,
+        235,
+        96,
+        121,
+        216
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "eventIngested",
+      "discriminator": [
+        7,
+        19,
+        99,
+        140,
+        111,
+        198,
+        14,
+        194
+      ]
+    },
+    {
+      "name": "matchStatusChanged",
+      "discriminator": [
+        138,
+        49,
+        136,
+        20,
+        172,
+        87,
+        57,
+        212
+      ]
     }
   ],
   "errors": [
@@ -348,9 +566,128 @@ export type Possession = {
       "code": 6000,
       "name": "zeroAmount",
       "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6001,
+      "name": "notUpgradeAuthority",
+      "msg": "Signer is not the program's upgrade authority"
+    },
+    {
+      "code": 6002,
+      "name": "invalidProgramData",
+      "msg": "ProgramData account does not belong to this program"
+    },
+    {
+      "code": 6003,
+      "name": "matchNotLive",
+      "msg": "Match is not live"
+    },
+    {
+      "code": 6004,
+      "name": "invalidStatusTransition",
+      "msg": "Invalid match status transition"
+    },
+    {
+      "code": 6005,
+      "name": "invalidSeq",
+      "msg": "Event seq must be last_seq + 1"
+    },
+    {
+      "code": 6006,
+      "name": "minuteWentBackwards",
+      "msg": "Event minute is earlier than the current match minute"
+    },
+    {
+      "code": 6007,
+      "name": "minuteOutOfRange",
+      "msg": "Event minute is out of range"
+    },
+    {
+      "code": 6008,
+      "name": "invalidEventType",
+      "msg": "Unknown event type"
+    },
+    {
+      "code": 6009,
+      "name": "invalidTeam",
+      "msg": "Unknown team"
+    },
+    {
+      "code": 6010,
+      "name": "missingEd25519Instruction",
+      "msg": "Missing Ed25519 verify instruction before ingest_event"
+    },
+    {
+      "code": 6011,
+      "name": "malformedEd25519Instruction",
+      "msg": "Malformed Ed25519 verify instruction"
+    },
+    {
+      "code": 6012,
+      "name": "wrongOracleKey",
+      "msg": "Event was not signed by the match oracle"
+    },
+    {
+      "code": 6013,
+      "name": "messageMismatch",
+      "msg": "Signed message does not match the event"
+    },
+    {
+      "code": 6014,
+      "name": "overflow",
+      "msg": "Arithmetic overflow"
     }
   ],
   "types": [
+    {
+      "name": "eventIngested",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "matchId",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "seq",
+            "type": "u32"
+          },
+          {
+            "name": "minute",
+            "type": "u8"
+          },
+          {
+            "name": "eventType",
+            "type": "u8"
+          },
+          {
+            "name": "team",
+            "type": "u8"
+          },
+          {
+            "name": "home",
+            "type": {
+              "defined": {
+                "name": "teamCounts"
+              }
+            }
+          },
+          {
+            "name": "away",
+            "type": {
+              "defined": {
+                "name": "teamCounts"
+              }
+            }
+          }
+        ]
+      }
+    },
     {
       "name": "houseConfig",
       "docs": [
@@ -393,6 +730,172 @@ export type Possession = {
               "Bump of this PDA."
             ],
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "matchEventArgs",
+      "docs": [
+        "Event fields supplied to ingest_event (match id comes from the MatchState account)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "seq",
+            "type": "u32"
+          },
+          {
+            "name": "minute",
+            "type": "u8"
+          },
+          {
+            "name": "eventType",
+            "type": "u8"
+          },
+          {
+            "name": "team",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "matchState",
+      "docs": [
+        "Live state of one match. PDA seeds: [\"match\", match_id]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "matchId",
+            "docs": [
+              "sha256 of the off-chain match id string."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "matchStatus"
+              }
+            }
+          },
+          {
+            "name": "minute",
+            "type": "u8"
+          },
+          {
+            "name": "lastSeq",
+            "type": "u32"
+          },
+          {
+            "name": "home",
+            "type": {
+              "defined": {
+                "name": "teamCounts"
+              }
+            }
+          },
+          {
+            "name": "away",
+            "type": {
+              "defined": {
+                "name": "teamCounts"
+              }
+            }
+          },
+          {
+            "name": "oracle",
+            "docs": [
+              "Oracle key copied from HouseConfig at init_match."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "matchStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "scheduled"
+          },
+          {
+            "name": "live"
+          },
+          {
+            "name": "fullTime"
+          }
+        ]
+      }
+    },
+    {
+      "name": "matchStatusChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "matchId",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "matchStatus"
+              }
+            }
+          },
+          {
+            "name": "minute",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "teamCounts",
+      "docs": [
+        "Per-team tallies of the micro-moments markets trade on."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "goals",
+            "type": "u16"
+          },
+          {
+            "name": "cards",
+            "type": "u16"
+          },
+          {
+            "name": "corners",
+            "type": "u16"
+          },
+          {
+            "name": "shotsOnTarget",
+            "type": "u16"
           }
         ]
       }
