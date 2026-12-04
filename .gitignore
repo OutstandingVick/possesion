@@ -26,3 +26,6 @@ id.json
 # Devnet keypairs
 .keys/
 .tools/
+
+# house-bot squad database
+data/possession.db*
