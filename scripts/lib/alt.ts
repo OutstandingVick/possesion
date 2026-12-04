@@ -31,13 +31,23 @@ export async function ensureAlt(
   let created = false;
   let current = address ? await fetchAlt(conn, address) : null;
   if (!current) {
-    const slot = await conn.getSlot('finalized');
-    const [ix, alt] = AddressLookupTableProgram.createLookupTable({
-      authority: payer.publicKey,
-      payer: payer.publicKey,
-      recentSlot: slot,
-    });
-    await sendAndConfirmTransaction(conn, new Transaction().add(ix), [payer]);
+    // Load-balanced RPC nodes can disagree on "recent" slots: retry with a fresh one.
+    let alt: PublicKey | undefined;
+    for (let attempt = 1; !alt; attempt++) {
+      const slot = await conn.getSlot('confirmed');
+      const [ix, addr] = AddressLookupTableProgram.createLookupTable({
+        authority: payer.publicKey,
+        payer: payer.publicKey,
+        recentSlot: slot - 1,
+      });
+      try {
+        await sendAndConfirmTransaction(conn, new Transaction().add(ix), [payer]);
+        alt = addr;
+      } catch (err) {
+        if (attempt >= 5 || !/not a recent slot/.test(String((err as { transactionLogs?: string[] }).transactionLogs ?? err))) throw err;
+        await sleep(1_000);
+      }
+    }
     address = alt;
     created = true;
     for (let i = 0; i < 30 && !current; i++) {
