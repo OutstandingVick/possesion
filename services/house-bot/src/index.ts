@@ -19,18 +19,20 @@ async function main() {
     cfg.runId,
   );
   const stream = new PriceStream(cfg.wsPort);
-  let squads: SquadTracker | undefined;
+  // Squads are revalued after every book update; the tracker needs the bot, so link it after.
+  const tracker: { current?: SquadTracker } = {};
   const bot = new HouseBot(cfg, chain, quoter, (snap) => {
     stream.publish({ type: 'prices', match: cfg.matchId, ...snap });
-    squads?.publishAll();
+    tracker.current?.publishAll();
   });
   const store = new SquadStore(cfg.dbPath);
-  squads = new SquadTracker(bot, chain, store, (ch, payload) => stream.publishTo(ch, payload));
+  const squads = new SquadTracker(bot, chain, store, (ch, payload) => stream.publishTo(ch, payload));
+  tracker.current = squads;
 
   await bot.refresh();
   const loaded = await squads.load();
   chain.onSquadEvents((ev) => {
-    squads!.onEvent(ev).catch((err) => console.log(`squad event failed: ${String(err)}`));
+    squads.onEvent(ev).catch((err) => console.log(`squad event failed: ${String(err)}`));
   });
   chain.onFills((fill) => {
     console.log(
