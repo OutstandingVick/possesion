@@ -145,3 +145,65 @@ The decision was to **realloc in place**, not create a v2 PDA:
 - `pnpm setup:migrate` is idempotent: it migrates a v1 account, or calls `set_quote_signer` if the
   key differs.
 
+## Squads (phase 3)
+
+A squad is one stake split into up to 5 micro-positions on one match. All legs are bought in one
+transaction, valued live, can be sold one at a time mid-match, and are claimed together.
+
+**Fitting 5 legs in one transaction (1232 bytes).** Five Ed25519 instructions plus five `buy`
+instructions would not fit, so:
+
+- The house bot signs **one `SquadQuote`**: `{owner, match_state, squad_id, legs[1..5]{market, side,
+  shares, usdc_amount}, total_usdc, match_last_seq, expires_at, nonce}`, Borsh-encoded as
+  100 + 49 × legs bytes. `encodeSquadQuote` in `packages/shared` is tested byte for byte against the Rust fixture.
+- The transaction is **v0 with an Address Lookup Table** holding the static accounts: the program, house
+  config, vault, mint, token program, system program, instructions sysvar, the Ed25519 program, the match
+  and its market PDAs. `pnpm alt:create --match <id> [--run <id>]` creates or extends the table and
+  records its address in `data/alts.json`.
+- A 5-leg `buy_squad` serializes to 1143 bytes.
+
+**On-chain.** A `Squad` PDA `["squad", match_state, owner, squad_id u32 LE]` holds the legs. Squad shares
+live in the squad, not in `Position` PDAs.
+
+- `buy_squad(squad_quote)` checks:
+  - the Ed25519 signature is from `quote_signer`, over exactly the quote's bytes
+  - the quote's owner is the signer and its match is this match
+  - the quote has not expired and its `last_seq` is current
+  - the match is Live and every leg's market is Open and belongs to this match
+  - there are 1–5 legs, no market+side appears twice, and `total_usdc` equals the sum of the legs
+
+  It then makes **one** pUSDC transfer, adds each leg's shares to its market and enforces each market's
+  `max_liability`. Markets are passed as `remaining_accounts` in leg order. Each leg also emits `Filled`,
+  so the bot's LMSR follows squad fills like any other fill. A replayed quote fails because the squad
+  PDA already exists.
+- `sell_leg(quote, leg_index)` reuses the single-market sell `Quote`. Its side and shares must equal the
+  whole leg. It pays from the vault and marks the leg sold, so a leg can't be sold twice.
+- `claim_squad()` needs every leg's market (`remaining_accounts`). It fails until every unsold leg's
+  market is resolved, then pays 1 pUSDC per winning share and sets the squad to `Settled`.
+- Events: `SquadCreated`, `LegSold`, `SquadSettled {total_payout, total_stake}`.
+
+**House bot.**
+
+- `POST /squad-quote {owner, squad_id, legs:[{market, side, usdc}]}` prices each leg on a copy of the
+  LMSR, applying earlier legs' impact first, and returns one signed `SquadQuote` plus the Ed25519 instruction data.
+- Squads are followed from program logs and stored in SQLite (`data/possession.db`, `--db` to override).
+  On startup the bot reloads them from chain.
+- After every event and fill the bot streams each squad on `ws://localhost:8789/?channel=squad:<pubkey>`
+  (or send `{"subscribe":"squad:<pubkey>"}`). Each message carries:
+  - `{markValue, cashOutValue, pnlPct, legs:[{market, side, shares, price, value}]}`
+  - `markValue` = Σ unsold shares × mid (1/0 once resolved) + Σ sold_usdc
+  - `cashOutValue` = what sell quotes for every open leg would pay now, plus resolved payouts and sales
+- `GET /squads/:pubkey` returns one squad's valuation. `GET /leaderboard?match=…` ranks squads by P&L%;
+  settled squads use their final payout.
+
+```bash
+pnpm alt:create --match liv-mun-2026-11-22 --run <id>
+pnpm squad buy   --match liv-mun-2026-11-22 --run <id> --legs "1:yes:20,3:yes:20,4:no:20,5:yes:20,7:no:20"
+pnpm squad sell  --squad <pubkey> --leg 2      # legs are numbered from 1
+pnpm squad watch --squad <pubkey>              # live terminal view
+pnpm squad claim --squad <pubkey>
+pnpm e2e:squads   # fresh run: markets -> ALT -> bot -> oracle 20x -> 2 squads -> sell leg -> resolve -> claim
+```
+
+`e2e:squads` uses a second wallet, `.keys/test-user-2.json`, for the leaderboard. Because the devnet
+faucet is closed, the wallet gets 0.03 SOL from the house key and 200 pUSDC minted by the house.
