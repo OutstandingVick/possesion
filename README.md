@@ -76,9 +76,9 @@ pnpm check:match --match liv-mun-2026-11-22         # status, minute, last_seq, 
 ## Tests
 
 ```bash
-pnpm test           # unit tests: shared encoder (byte-for-byte vs Rust), oracle timeline + CLI
+pnpm test           # unit tests: shared encoders (byte-for-byte vs Rust), oracle, house bot (LMSR, squad valuation, store)
 cargo test -p possession --lib   # Rust encoder fixture
-pnpm test:program   # localnet (Agave 4.x validator): program rules + end-to-end LIV-MUN oracle run
+pnpm test:program   # localnet (Agave 4.x validator): program rules, oracle run, markets, squads
 ```
 
 `test:program` starts `.tools/solana-release/bin/solana-test-validator` with the program as upgradeable
@@ -144,3 +144,4 @@ The decision was to **realloc in place**, not create a v2 PDA:
 - Re-running fails with `AlreadyMigrated`.
 - `pnpm setup:migrate` is idempotent: it migrates a v1 account, or calls `set_quote_signer` if the
   key differs.
+
