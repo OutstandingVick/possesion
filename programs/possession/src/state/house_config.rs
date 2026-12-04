@@ -17,4 +17,10 @@ pub struct HouseConfig {
     pub vault_bump: u8,
     /// Bump of this PDA.
     pub bump: u8,
+    /// Signs off-chain LMSR quotes (house bot, .keys/quoter.json). Added in v2: appended so
+    /// v1 accounts migrate in place with `migrate_house_config` (realloc + write).
+    pub quote_signer: Pubkey,
 }
+
+/// Size of the v1 HouseConfig (before `quote_signer`), including the 8-byte discriminator.
+pub const HOUSE_CONFIG_V1_LEN: usize = 8 + 32 * 3 + 1 + 1;
