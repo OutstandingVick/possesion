@@ -24,13 +24,15 @@ export interface BotConfig {
   oracleWs: string;
   rpcUrl: string;
   rates: Rates;
+  dbPath: string;
 }
 
 const USAGE = `Usage: pnpm housebot --match <replay> [--run <id>] [--b 200] [--spread 0.02]
   --match    replay name in data/replays (sets match id and team names)
   --run      same run id the oracle uses
   --b        LMSR liquidity in pUSDC (default 200)
-  --spread   fractional spread added to buys / taken from sells (default 0.02)`;
+  --spread   fractional spread added to buys / taken from sells (default 0.02)
+  --db       squad database (default data/possession.db)`;
 
 export function parseConfig(argv: string[]): BotConfig {
   const { values } = parseArgs({
@@ -47,6 +49,7 @@ export function parseConfig(argv: string[]): BotConfig {
         type: 'string',
         default: `ws://127.0.0.1:${process.env.ORACLE_WS_PORT ?? '8787'}`,
       },
+      db: { type: 'string', default: process.env.HOUSE_DB ?? 'data/possession.db' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -76,6 +79,7 @@ export function parseConfig(argv: string[]): BotConfig {
     oracleWs: values['oracle-ws'],
     rpcUrl: process.env.RPC_URL || 'https://api.devnet.solana.com',
     rates: loadRates(),
+    dbPath: values.db === ':memory:' ? values.db : resolve(ROOT, values.db),
   };
 }
 
