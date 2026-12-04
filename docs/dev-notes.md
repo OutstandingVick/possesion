@@ -1,4 +1,4 @@
-# Possession
+# Possession — developer notes (phases 0–4)
 
 Don't bet on the match. Own it. Your stake (e.g. $100) is split into a portfolio of LMSR micro-positions on live football moments (cards, corners, goals, shots on target), each priced live and sellable mid-match. Solana devnet hackathon build.
 

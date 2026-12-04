@@ -31,13 +31,13 @@ Fly works the same way with `fly.toml` (`fly volumes create possession_data`, `f
 
 Import the repo, set **Root Directory** to `apps/web`, and add:
 
-| Variable | Value |
-| --- | --- |
-| `NEXT_PUBLIC_HOUSE_BOT_URL` | `https://<service>.up.railway.app` |
-| `NEXT_PUBLIC_HOUSE_WS_URL` | `wss://<service>.up.railway.app/ws` |
-| `NEXT_PUBLIC_RPC_URL` | OrbitFlare devnet URL (or public devnet) |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-app>.vercel.app` |
-| `NEXT_PUBLIC_NGN_PER_USD` | `1600` |
+| Variable                    | Value                                    |
+| --------------------------- | ---------------------------------------- |
+| `NEXT_PUBLIC_HOUSE_BOT_URL` | `https://<service>.up.railway.app`       |
+| `NEXT_PUBLIC_HOUSE_WS_URL`  | `wss://<service>.up.railway.app/ws`      |
+| `NEXT_PUBLIC_RPC_URL`       | OrbitFlare devnet URL (or public devnet) |
+| `NEXT_PUBLIC_SITE_URL`      | `https://<your-app>.vercel.app`          |
+| `NEXT_PUBLIC_NGN_PER_USD`   | `1600`                                   |
 
 Then put the Vercel URL in the bot's `ALLOWED_ORIGINS` (preview deploys: `https://*-<team>.vercel.app`).
 
