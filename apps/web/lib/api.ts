@@ -11,18 +11,29 @@ export class ApiError extends Error {
   }
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** GETs retry with backoff on network errors / 502-504 (cold starts, slow RPC); POSTs never retry. */
 async function call<T>(path: string, body?: unknown): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`${config.houseBotUrl}${path}`, {
-      method: body === undefined ? 'GET' : 'POST',
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      cache: 'no-store',
-    });
-  } catch {
-    throw new ApiError(0, 'Match server unreachable');
+  const get = body === undefined;
+  const tries = get ? 3 : 1;
+  let res: Response | undefined;
+  for (let i = 0; i < tries; i++) {
+    if (i) await sleep(400 * 2 ** (i - 1));
+    try {
+      res = await fetch(`${config.houseBotUrl}${path}`, {
+        method: get ? 'GET' : 'POST',
+        headers: get ? undefined : { 'content-type': 'application/json' },
+        body: get ? undefined : JSON.stringify(body),
+        cache: 'no-store',
+      });
+      if (get && res.status >= 502 && res.status <= 504 && i < tries - 1) continue;
+      break;
+    } catch {
+      res = undefined;
+    }
   }
+  if (!res) throw new ApiError(0, 'Match server unreachable — retrying shortly');
   const json = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new ApiError(res.status, json.error ?? `HTTP ${res.status}`);
   return json;
@@ -53,6 +64,9 @@ export interface DemoMatch {
   now: number;
   run: string | null;
   matchState: string;
+  fromMinute?: number;
+  nextRunAt?: number | null;
+  joinCutoff?: number;
 }
 
 export interface LegView {
@@ -114,7 +128,8 @@ export interface LeaderRow {
 
 export const api = {
   demoMatch: () => call<DemoMatch>('/demo/match'),
-  startDemoMatch: (force = false) => call<DemoMatch>('/demo/match', { force }),
+  startDemoMatch: (force = false, fromMinute = 0) =>
+    call<DemoMatch>('/demo/match', { force, fromMinute }),
   fund: (owner: string) =>
     call<{ signature: string | null; alreadyFunded: boolean }>('/demo/fund', { owner }),
   markets: () =>
