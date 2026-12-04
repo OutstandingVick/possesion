@@ -1,5 +1,5 @@
 /** Node-side program client helpers (import from "@possession/shared/client"). */
-import { AnchorProvider, BN, Program, Wallet } from '@coral-xyz/anchor';
+import { AnchorProvider, BN, Program, Wallet, utils } from '@coral-xyz/anchor';
 import {
   Connection,
   Ed25519Program,
@@ -228,3 +228,14 @@ export async function buildTradeTx(
 
 // ---------------------------------------------------------------- squads (phase 3)
 export * from './squad-client.js';
+export * from './rpc.js';
+
+/**
+ * Secret key from an env var: base58 (Phantom/Solana CLI export) or a JSON byte array.
+ * Used on hosted deploys where .keys/ does not exist.
+ */
+export function keypairFromSecret(raw: string): Keypair {
+  const v = raw.trim();
+  if (v.startsWith('[')) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(v) as number[]));
+  return Keypair.fromSecretKey(utils.bytes.bs58.decode(v));
+}
