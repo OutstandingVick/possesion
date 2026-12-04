@@ -8,7 +8,7 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const KEYS_DIR = resolve(ROOT, '.keys');
 export const ENV_PATH = resolve(ROOT, '.env');
 export const USDC_DECIMALS = 6;
-export const KEY_NAMES = ['oracle', 'house', 'test-user'] as const;
+export const KEY_NAMES = ['oracle', 'house', 'test-user', 'quoter'] as const;
 export type KeyName = (typeof KEY_NAMES)[number];
 
 loadDotenv({ path: ENV_PATH });

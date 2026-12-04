@@ -11,7 +11,8 @@ import {
 import { KEY_NAMES, connection, loadOrCreateKeypair, sleep, sol, updateEnv } from './lib/common.js';
 
 /** Minimum SOL each key should hold. */
-const TARGET_SOL: Record<string, number> = { oracle: 0.1, house: 0.5, 'test-user': 0.1 };
+/** quoter only signs off-chain quotes, so it needs no SOL. */
+const TARGET_SOL: Record<string, number> = { oracle: 0.1, house: 0.5, 'test-user': 0.1, quoter: 0 };
 const AIRDROP_SOL = 1;
 const MAX_ATTEMPTS = 5;
 
@@ -19,6 +20,7 @@ const ENV_KEYS = {
   oracle: 'ORACLE_PUBKEY',
   house: 'HOUSE_PUBKEY',
   'test-user': 'TEST_USER_PUBKEY',
+  quoter: 'QUOTER_PUBKEY',
 };
 
 async function airdrop(
@@ -106,7 +108,7 @@ async function main() {
     return { name, keypair };
   });
   updateEnv(env);
-  console.log('wrote ORACLE_PUBKEY, HOUSE_PUBKEY, TEST_USER_PUBKEY to .env');
+  console.log('wrote ORACLE_PUBKEY, HOUSE_PUBKEY, TEST_USER_PUBKEY, QUOTER_PUBKEY to .env');
 
   console.log('airdropping devnet SOL...');
   let ok = true;

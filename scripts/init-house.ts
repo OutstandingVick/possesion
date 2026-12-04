@@ -23,6 +23,7 @@ async function main() {
   const conn = connection();
   const house = loadKeypair('house');
   const oracle = loadKeypair('oracle');
+  const quoter = loadKeypair('quoter');
   const usdcMint = envPubkey('USDC_MINT');
   const program = getProgram(house);
   const { houseConfig, vault } = housePdas(program.programId);
@@ -40,7 +41,7 @@ async function main() {
       BPF_LOADER_UPGRADEABLE,
     );
     const sig = await program.methods
-      .initializeHouse(house.publicKey, oracle.publicKey)
+      .initializeHouse(house.publicKey, oracle.publicKey, quoter.publicKey)
       .accountsPartial({
         upgradeAuthority: upgradeAuthority.publicKey,
         programData,
