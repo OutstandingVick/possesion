@@ -28,6 +28,12 @@ export async function resolveAll(ref: MatchRef, log = console.log): Promise<void
       const after = await p.account.market.fetch(pda);
       log(`  ${label}: ${marketStatusName(after.status)} at ${after.resolvedMinute}'`);
     } catch (err) {
+      // The house bot's keeper may have resolved it between our fetch and our tx: re-check first.
+      const now = await p.account.market.fetchNullable(pda).catch(() => null);
+      if (now && marketStatusName(now.status) !== 'open') {
+        log(`  ${label}: resolved by keeper: ${marketStatusName(now.status)} at ${now.resolvedMinute}'`);
+        continue;
+      }
       log(
         `  ${label}: not resolvable yet (${/NotResolvable/.test(String(err)) ? 'NotResolvable' : String(err).split('\n')[0]})`,
       );
