@@ -50,3 +50,30 @@ test('resolved markets show 1/0 prices', () => {
   assert.equal(book.view(m).yesPrice, 1);
   assert.equal(book.view(m).label, 'A cards >= 1');
 });
+
+test('clock ticks decay YES prices between events without a new seq', () => {
+  const book = new Book(rates, 200, { home: 'H', away: 'A' });
+  const m = book.upsert(
+    'm1',
+    { marketId: 1, stat: 'goals', scope: 'total', threshold: 3 },
+    'open',
+    0,
+  );
+  book.sync(snap({ minute: 10 }));
+  const before = book.view(m).yesPrice;
+  assert.equal(book.tick(5), false, 'ticks behind the chain minute do not re-price');
+  assert.equal(book.tick(40), true);
+  assert.ok(book.view(m).yesPrice < before, 'fewer minutes left -> less likely');
+  assert.equal(book.snapshot().minute, 40);
+  // A refresh with the same on-chain state keeps the clock minute.
+  book.sync(snap({ minute: 10 }));
+  assert.equal(book.snapshot().minute, 40);
+  assert.equal(book.tick(40), false);
+});
+
+test('ticks before kickoff only move the clock', () => {
+  const book = new Book(rates, 200, { home: 'H', away: 'A' });
+  book.upsert('m1', { marketId: 1, stat: 'goals', scope: 'total', threshold: 3 }, 'open', 0);
+  book.sync(snap({ status: 'scheduled' }));
+  assert.equal(book.tick(1), false);
+});
