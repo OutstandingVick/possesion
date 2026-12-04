@@ -1,0 +1,7 @@
+{
+  "_comment": "Expected count per 90 minutes. 'total' = both teams, 'team' = one team.",
+  "goals": { "total": 2.8, "team": 1.4 },
+  "cards": { "total": 4.0, "team": 2.0 },
+  "corners": { "total": 10, "team": 5 },
+  "shotsOnTarget": { "total": 8.5, "team": 4.25 }
+}
