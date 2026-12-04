@@ -1,0 +1,152 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { useGame } from '@/store/game';
+import { shortKey, usd } from '@/lib/format';
+
+/** 390px-first page frame. */
+export function Shell({
+  children,
+  back,
+  title,
+  className = '',
+}: {
+  children: React.ReactNode;
+  back?: string;
+  title?: string;
+  className?: string;
+}) {
+  return (
+    <main
+      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)] ${className}`}
+    >
+      {(back || title) && (
+        <header className="mb-3 flex h-10 items-center gap-3">
+          {back && (
+            <Link
+              href={back}
+              aria-label="Back"
+              className="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-lg"
+            >
+              ←
+            </Link>
+          )}
+          {title && <h1 className="font-display text-2xl font-extrabold">{title}</h1>}
+          <div className="ml-auto">
+            <WalletChip />
+          </div>
+        </header>
+      )}
+      {children}
+    </main>
+  );
+}
+
+export function WalletChip() {
+  const pubkey = useGame((s) => s.pubkey);
+  const usdc = useGame((s) => s.usdc);
+  const kind = useGame((s) => s.walletKind);
+  if (!pubkey) return null;
+  return (
+    <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs">
+      <span className="h-2 w-2 rounded-full bg-lime" />
+      <span className="font-semibold tabular-nums">{usd(usdc)}</span>
+      <span className="text-white/50">
+        {kind === 'burner' ? 'demo' : ''} {shortKey(pubkey)}
+      </span>
+    </div>
+  );
+}
+
+export function Button({
+  children,
+  variant = 'primary',
+  className = '',
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' }) {
+  const styles = {
+    primary: 'bg-lime text-ink glow-lime disabled:bg-white/15 disabled:text-white/50 disabled:shadow-none',
+    ghost: 'bg-white/8 text-white border border-white/12 disabled:opacity-50',
+    danger: 'bg-down/90 text-white disabled:opacity-50',
+  }[variant];
+  return (
+    <button
+      {...props}
+      className={`font-display flex h-14 items-center justify-center gap-2 rounded-2xl px-6 text-xl font-extrabold tracking-wide transition active:scale-[0.97] ${styles} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Number that tweens to its new value and flashes green/red on change. */
+export function AnimatedNumber({
+  value,
+  format,
+  className = '',
+}: {
+  value: number;
+  format: (n: number) => string;
+  className?: string;
+}) {
+  const [shown, setShown] = useState(value);
+  const [flash, setFlash] = useState<'up' | 'down' | null>(null);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = performance.now();
+    const a = from.current;
+    const b = value;
+    if (Math.abs(a - b) < 1e-9) return;
+    setFlash(b > a ? 'up' : 'down');
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 700);
+      const e = 1 - (1 - k) ** 3;
+      setShown(a + (b - a) * e);
+      if (k < 1) raf = requestAnimationFrame(step);
+      else from.current = b;
+    };
+    raf = requestAnimationFrame(step);
+    const t = setTimeout(() => setFlash(null), 900);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      from.current = b;
+    };
+  }, [value]);
+  return (
+    <span
+      className={`tabular-nums transition-colors duration-500 ${flash === 'up' ? 'text-up' : flash === 'down' ? 'text-down' : ''} ${className}`}
+    >
+      {format(shown)}
+    </span>
+  );
+}
+
+export function Spinner({ label }: { label?: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 py-10 text-white/60" role="status">
+      <span className="animate-spin-slow text-3xl">⚽</span>
+      {label && <span className="text-sm">{label}</span>}
+    </div>
+  );
+}
+
+export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-white/15 px-6 py-10 text-center">
+      <p className="font-display text-2xl font-extrabold">{title}</p>
+      {children && <div className="text-sm text-white/60">{children}</div>}
+    </div>
+  );
+}
+
+export function ConnBanner() {
+  const conn = useGame((s) => s.conn);
+  if (conn.bot && conn.oracle) return null;
+  return (
+    <div className="mb-2 rounded-xl bg-amber-500/15 px-3 py-2 text-center text-xs text-amber-200">
+      Reconnecting to the {conn.bot ? 'match feed' : 'market'}…
+    </div>
+  );
+}
