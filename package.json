@@ -12,14 +12,20 @@
     "setup:devnet": "tsx scripts/setup-devnet.ts",
     "setup:usdc": "tsx scripts/create-test-usdc.ts",
     "setup:house": "tsx scripts/init-house.ts",
-    "setup": "pnpm setup:devnet && pnpm setup:usdc && pnpm setup:house",
+    "setup": "pnpm setup:devnet && pnpm setup:usdc && pnpm setup:house && pnpm setup:migrate",
     "check:env": "tsx scripts/check-env.ts",
     "sync:idl": "cp target/idl/possession.json target/types/possession.ts packages/shared/src/idl/",
     "program:build": "cargo build-sbf --manifest-path programs/possession/Cargo.toml --tools-version v1.56 --arch v3 && anchor idl build -p possession -o target/idl/possession.json -t target/types/possession.ts && pnpm sync:idl",
     "program:deploy": "${SOLANA_BIN:-solana} program deploy target/deploy/possession.so --program-id target/deploy/possession-keypair.json --url devnet --keypair ~/.config/solana/id.json",
     "test": "turbo run test",
     "test:program": "bash scripts/test-localnet.sh",
-    "check:match": "tsx scripts/check-match.ts"
+    "check:match": "tsx scripts/check-match.ts",
+    "setup:migrate": "tsx scripts/migrate-house.ts",
+    "markets:create": "tsx scripts/create-markets.ts",
+    "trade": "tsx scripts/trade.ts",
+    "resolve:all": "tsx scripts/resolve-all.ts",
+    "claim:all": "tsx scripts/claim-all.ts",
+    "e2e:devnet": "tsx scripts/e2e-devnet.ts"
   },
   "devDependencies": {
     "@possession/config": "workspace:*",
