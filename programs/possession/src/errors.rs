@@ -32,4 +32,44 @@ pub enum PossessionError {
     MessageMismatch,
     #[msg("Arithmetic overflow")]
     Overflow,
+    #[msg("HouseConfig is already migrated")]
+    AlreadyMigrated,
+    #[msg("Account is not a v1 HouseConfig")]
+    InvalidHouseConfig,
+    #[msg("Matches must be Scheduled or Live to add markets")]
+    MatchClosedForMarkets,
+    #[msg("Threshold must be at least 1")]
+    InvalidThreshold,
+    #[msg("Quote was not signed by the house quote signer")]
+    WrongQuoteSigner,
+    #[msg("Quote is for a different market")]
+    QuoteMarketMismatch,
+    #[msg("Quote owner does not match the transaction signer")]
+    QuoteOwnerMismatch,
+    #[msg("Quote action does not match the instruction")]
+    QuoteActionMismatch,
+    #[msg("Unknown side")]
+    InvalidSide,
+    #[msg("Quote has expired")]
+    QuoteExpired,
+    #[msg("Quote was priced before the latest match event")]
+    StaleQuote,
+    #[msg("Quote nonce must be the position's last nonce + 1")]
+    InvalidNonce,
+    #[msg("Shares must be greater than zero")]
+    ZeroShares,
+    #[msg("Market is not open")]
+    MarketNotOpen,
+    #[msg("Not enough shares to sell")]
+    InsufficientShares,
+    #[msg("Trade would exceed the market's max liability")]
+    LiabilityExceeded,
+    #[msg("Market cannot be resolved yet")]
+    NotResolvable,
+    #[msg("Market is not resolved")]
+    MarketNotResolved,
+    #[msg("Signer is not the house authority")]
+    Unauthorized,
+    #[msg("Nothing to claim")]
+    NothingToClaim,
 }
