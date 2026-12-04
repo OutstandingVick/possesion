@@ -101,6 +101,13 @@ export class SquadTracker {
     for (const s of this.store.byMatch(this.chain.matchState.toBase58())) this.publishOne(s);
   }
 
+  byOwner(owner: string): SquadView[] {
+    return this.store
+      .byMatch(this.chain.matchState.toBase58())
+      .filter((s) => s.owner === owner)
+      .map((s) => this.view(s));
+  }
+
   leaderboard() {
     return this.store
       .byMatch(this.chain.matchState.toBase58())
