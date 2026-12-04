@@ -2,7 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import type { ChildProcess } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Director } from './director.js';
+
+const statePath = join(tmpdir(), `demo-run-${process.pid}.json`);
 
 const fakeChild = () => Object.assign(new EventEmitter(), { exitCode: null, kill: () => true }) as unknown as ChildProcess;
 
@@ -19,6 +23,7 @@ test('fresh run: prepare -> lobby -> live -> full time, events deduped', async (
       return fakeChild();
     },
     log: () => {},
+    statePath,
   });
   const s0 = d.start();
   assert.equal(s0.phase, 'preparing');
@@ -58,6 +63,7 @@ test('setup failure surfaces as phase error', async () => {
       throw new Error('create-markets failed (1): no SOL');
     },
     log: () => {},
+    statePath,
   });
   d.start();
   await new Promise((r) => setTimeout(r, 10));

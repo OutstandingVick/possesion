@@ -45,6 +45,8 @@ export interface DirectorOptions {
   /** Override for tests. */
   exec?: (args: string[], label: string) => Promise<void>;
   spawnOracle?: (args: string[]) => ChildProcess;
+  /** Where the last run id is saved (default data/demo-run.json). */
+  statePath?: string;
 }
 
 const STATE_PATH = resolve(ROOT, 'data/demo-run.json');
@@ -140,8 +142,9 @@ export class Director {
     if (this.s.runId !== runId) return;
     this.s.step = 'syncing house bot';
     await this.opts.onRun(runId);
-    mkdirSync(dirname(STATE_PATH), { recursive: true });
-    writeFileSync(STATE_PATH, `${JSON.stringify({ runId, createdAt: new Date().toISOString() })}\n`);
+    const statePath = this.opts.statePath ?? STATE_PATH;
+    mkdirSync(dirname(statePath), { recursive: true });
+    writeFileSync(statePath, `${JSON.stringify({ runId, createdAt: new Date().toISOString() })}\n`);
 
     const args = [
       'services/oracle/src/index.ts',

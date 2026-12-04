@@ -30,3 +30,4 @@ id.json
 # runtime state: house-bot squad database, per-run lookup tables
 data/possession.db*
 data/alts.json
+data/demo-run.json
