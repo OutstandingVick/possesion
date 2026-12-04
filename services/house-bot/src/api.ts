@@ -3,6 +3,7 @@ import { HttpError, type QuoteRequest, type SquadQuoteRequest } from './bot.js';
 import type { Director } from './director.js';
 import type { Funder } from './funder.js';
 import type { MatchRuntime } from './runtime.js';
+import type { Treasury } from './treasury.js';
 import { parseOwner, type TxBuilder } from './txs.js';
 
 export interface ApiDeps {
@@ -13,15 +14,36 @@ export interface ApiDeps {
   funder?: Funder;
   /** Public config for the app. */
   info?: () => Record<string, unknown>;
+  treasury?: Treasury;
+  /** Allowed browser origins (ALLOWED_ORIGINS, comma-separated; `*.vercel.app` style wildcards). Empty = any. */
+  origins?: string[];
+}
+
+export function originAllowed(origin: string | undefined, allowed: string[]): boolean {
+  if (!allowed.length) return true;
+  if (!origin) return false;
+  return allowed.some((a) => {
+    if (a === '*' || a === origin) return true;
+    if (!a.includes('*')) return false;
+    const re = new RegExp(`^${a.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')}$`);
+    return re.test(origin);
+  });
 }
 
 export function buildApi(deps: ApiDeps) {
   const app = Fastify({ logger: false, trustProxy: true });
   const { rt } = deps;
 
-  // The app runs on another origin (Next dev server / Vercel): allow it.
+  // The app runs on another origin (Vercel): allow only that origin when ALLOWED_ORIGINS is set.
+  const origins = deps.origins ?? [];
   app.addHook('onRequest', async (req, reply) => {
-    reply.header('access-control-allow-origin', '*');
+    const origin = req.headers.origin;
+    if (originAllowed(origin, origins)) {
+      reply.header('access-control-allow-origin', origins.length ? (origin ?? '') : '*');
+      reply.header('vary', 'origin');
+    } else if (origin && req.method !== 'GET') {
+      return reply.code(403).send({ error: 'origin not allowed' });
+    }
     reply.header('access-control-allow-headers', 'content-type');
     reply.header('access-control-allow-methods', 'GET,POST,OPTIONS');
     if (req.method === 'OPTIONS') return reply.code(204).send();
