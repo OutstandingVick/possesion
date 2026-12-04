@@ -6,9 +6,9 @@ Don't bet on the match. Own it. Your stake (e.g. $100) is split into a portfolio
 
 ```
 apps/web/              Next.js 15 PWA (App Router + Tailwind)
-programs/possession/   Anchor program: initialize_house, fund_vault, init_match, ingest_event, set_status (+ market stubs)
+programs/possession/   Anchor program: house/vault, match state (oracle), markets, quote-verified buy/sell, resolve, claim
 services/oracle/       replays matches, signs events, submits them on-chain, broadcasts on ws://localhost:8787
-services/house-bot/    fair-value model + LMSR quotes
+services/house-bot/    Poisson fair value + LMSR market maker; signs quotes, resolves markets (HTTP 8788, WS 8789)
 packages/shared/       shared TS types (MatchEvent, MarketSpec, Quote, SquadPosition)
 packages/config/       shared ESLint + Prettier config
 scripts/               devnet setup + smoke test (tsx), committed IDL in scripts/idl/
@@ -92,3 +92,55 @@ pnpm test:program   # localnet (Agave 4.x validator): program rules + end-to-end
 | `init_match`       | `HouseConfig.authority` (house key)                         |
 | `set_status`       | the match oracle (tx signer), Scheduled→Live→FullTime only  |
 | `ingest_event`     | any relayer, but only with a valid Ed25519 oracle signature |
+
+## Markets (phase 2): hybrid LMSR
+
+Pricing runs off-chain; settlement runs on-chain.
+
+1. The **house bot** computes a Poisson fair value for each market,
+   `P(final count >= threshold | current count, minutes left)`, using per-90 rates from
+   `services/house-bot/config/rates.json`. It runs an LMSR (b = 200 pUSDC by default) that
+   re-anchors to fair value after every oracle event and moves on every on-chain `Filled` event.
+   Prices are clamped to [0.01, 0.99], with a 2% spread.
+2. `POST /quote` returns a **signed quote**: a Borsh `Quote` of 102 bytes, signed by `.keys/quoter.json`.
+   It expires after 15 s and is bound to the current `MatchState.last_seq`.
+3. `buy` / `sell` check the following, then move pUSDC between the user and the vault and record the shares:
+   - the transaction includes an Ed25519 instruction signed by `HouseConfig.quote_signer` over exactly those bytes
+   - the quote's owner is the transaction signer
+   - the quote has not expired
+   - the quote's `last_seq` is still current (any new match event invalidates outstanding quotes)
+   - the market is Open and the match is Live
+   - the nonce is the position's last nonce + 1
+   - the market's `max_liability` cap is not exceeded
+4. `resolve_market` is permissionless:
+   - YES as soon as the count reaches the threshold
+   - NO only at full time
+
+   The house bot resolves markets as a keeper right after each event, so `resolved_minute` is the
+   minute the market was decided.
+
+5. `claim` pays 1 pUSDC per winning share and zeroes the position.
+
+```bash
+pnpm housebot --match liv-mun-2026-11-22 [--run <id>]       # GET /markets, POST /quote, ws://localhost:8789
+pnpm markets:create --match liv-mun-2026-11-22 [--run <id>]
+pnpm trade --market 1 --side yes --buy --usdc 20 [--run <id>]
+pnpm resolve:all --match liv-mun-2026-11-22 [--run <id>]
+pnpm claim:all --match liv-mun-2026-11-22 [--run <id>]
+pnpm e2e:devnet          # fresh run id: markets -> bot -> oracle 20x -> trades -> resolve -> claim -> summary
+```
+
+### HouseConfig migration (v1 -> v2)
+
+The decision was to **realloc in place**, not create a v2 PDA:
+
+- `quote_signer` is appended to the end of `HouseConfig`, so v1 bytes are a prefix of v2 and every
+  existing field keeps its offset.
+- `migrate_house_config(quote_signer)` takes the ["house"] PDA as an unchecked account. Before
+  resizing it, it checks the owner, seeds, discriminator, the v1 length (106 bytes) and that the
+  signer is the stored house authority. It then tops up rent from the authority, resizes the account
+  to 138 bytes and writes the key.
+- The PDA address does not change, so the vault, matches and scripts need no changes.
+- Re-running fails with `AlreadyMigrated`.
+- `pnpm setup:migrate` is idempotent: it migrates a v1 account, or calls `set_quote_signer` if the
+  key differs.
