@@ -1,20 +1,55 @@
+import type { IncomingMessage } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 
-/** Price updates for the app on ws://localhost:<port>; new clients get the latest snapshot. */
+/**
+ * Updates for the app on ws://localhost:<port>.
+ * - Default channel "prices": every client gets it (latest snapshot on connect).
+ * - Named channels (e.g. "squad:<pubkey>"): subscribe via ws://host:port/?channel=squad:<pk>
+ *   or by sending {"subscribe": "squad:<pk>"}. New subscribers get the latest message.
+ */
 export class PriceStream {
   private readonly wss: WebSocketServer;
-  private last?: string;
+  private readonly last = new Map<string, string>();
+  private readonly subs = new Map<WebSocket, Set<string>>();
 
   constructor(port: number) {
     this.wss = new WebSocketServer({ port, host: '127.0.0.1' });
-    this.wss.on('connection', (ws) => {
-      if (this.last) ws.send(this.last);
+    this.wss.on('connection', (ws, req: IncomingMessage) => {
+      this.subs.set(ws, new Set());
+      const prices = this.last.get('prices');
+      if (prices) ws.send(prices);
+      const url = new URL(req.url ?? '/', 'http://localhost');
+      for (const ch of url.searchParams.getAll('channel')) this.subscribe(ws, ch);
+      ws.on('message', (data) => {
+        try {
+          const msg = JSON.parse(String(data)) as { subscribe?: string; unsubscribe?: string };
+          if (msg.subscribe) this.subscribe(ws, msg.subscribe);
+          if (msg.unsubscribe) this.subs.get(ws)?.delete(msg.unsubscribe);
+        } catch {
+          // ignore malformed frames
+        }
+      });
+      ws.on('close', () => this.subs.delete(ws));
     });
   }
 
+  private subscribe(ws: WebSocket, channel: string): void {
+    this.subs.get(ws)?.add(channel);
+    const last = this.last.get(channel);
+    if (last && ws.readyState === WebSocket.OPEN) ws.send(last);
+  }
+
   publish(payload: unknown): void {
-    this.last = JSON.stringify(payload);
-    for (const c of this.wss.clients) if (c.readyState === WebSocket.OPEN) c.send(this.last);
+    this.publishTo('prices', payload);
+  }
+
+  publishTo(channel: string, payload: unknown): void {
+    const text = JSON.stringify(channel === 'prices' ? payload : { channel, ...(payload as object) });
+    this.last.set(channel, text);
+    for (const c of this.wss.clients) {
+      if (c.readyState !== WebSocket.OPEN) continue;
+      if (channel === 'prices' || this.subs.get(c)?.has(channel)) c.send(text);
+    }
   }
 
   close(): Promise<void> {
