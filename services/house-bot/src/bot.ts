@@ -108,6 +108,11 @@ export class HouseBot {
     }
   }
 
+  /** Oracle clock tick: decay prices and push updates. */
+  tick(minute: number): void {
+    if (this.book.tick(minute)) this.onUpdate(this.book.snapshot());
+  }
+
   applyFill(fill: { market: string; side: Side; action: TradeAction; shares: number }): void {
     this.book.applyFill(fill.market, fill.side, fill.action, fill.shares);
     this.onUpdate(this.book.snapshot());
@@ -125,6 +130,34 @@ export class HouseBot {
 
   /** Price a trade on the LMSR (incl. spread) at the current on-chain seq and sign it. */
   async quote(req: QuoteRequest) {
+    const { fields, signed, m, priced } = await this.signTrade(req);
+    const ix = quoteVerifyIx(signed);
+    return {
+      quote: {
+        market: m.address,
+        marketId: m.def.marketId,
+        owner: new PublicKey(fields.owner).toBase58(),
+        side: fields.side,
+        action: fields.action,
+        shares: fields.shares.toString(),
+        usdcAmount: fields.usdcAmount.toString(),
+        matchLastSeq: fields.matchLastSeq,
+        expiresAt: fields.expiresAt.toString(),
+        nonce: fields.nonce.toString(),
+      },
+      price: { avg: Number(priced.avgPrice.toFixed(6)), marginalYes: this.book.view(m).yesPrice },
+      signer: this.quoter.publicKey.toBase58(),
+      message: Buffer.from(signed.message).toString('base64'),
+      signature: Buffer.from(signed.signature).toString('base64'),
+      ed25519Ix: {
+        programId: ix.programId.toBase58(),
+        data: Buffer.from(ix.data).toString('base64'),
+      },
+    };
+  }
+
+  /** Price and sign a single-market trade; returns the raw quote fields. */
+  async signTrade(req: QuoteRequest) {
     if (req.side !== 'yes' && req.side !== 'no') throw new HttpError(400, 'side must be yes|no');
     if (req.action !== 'buy' && req.action !== 'sell')
       throw new HttpError(400, 'action must be buy|sell');
@@ -161,29 +194,7 @@ export class HouseBot {
       nonce: await this.chain.nextNonce(marketKey, owner),
     };
     const signed = signQuote(this.quoter, fields);
-    const ix = quoteVerifyIx(signed);
-    return {
-      quote: {
-        market: m.address,
-        marketId: m.def.marketId,
-        owner: owner.toBase58(),
-        side: fields.side,
-        action: fields.action,
-        shares: fields.shares.toString(),
-        usdcAmount: fields.usdcAmount.toString(),
-        matchLastSeq: fields.matchLastSeq,
-        expiresAt: fields.expiresAt.toString(),
-        nonce: fields.nonce.toString(),
-      },
-      price: { avg: Number(priced.avgPrice.toFixed(6)), marginalYes: this.book.view(m).yesPrice },
-      signer: this.quoter.publicKey.toBase58(),
-      message: Buffer.from(signed.message).toString('base64'),
-      signature: Buffer.from(signed.signature).toString('base64'),
-      ed25519Ix: {
-        programId: ix.programId.toBase58(),
-        data: Buffer.from(ix.data).toString('base64'),
-      },
-    };
+    return { fields, signed, m, priced };
   }
 
   /** Mid price of `side` for a market (resolved markets are 1/0). */
@@ -213,6 +224,39 @@ export class HouseBot {
    * (so two legs on one market see each other), and sign one SquadQuote.
    */
   async squadQuote(req: SquadQuoteRequest) {
+    const { fields, signed, priced, squad } = await this.signSquad(req);
+    const ix = squadVerifyIx(signed);
+    return {
+      squad: squad.toBase58(),
+      quote: {
+        owner: new PublicKey(fields.owner).toBase58(),
+        matchState: this.chain.matchState.toBase58(),
+        squadId: fields.squadId,
+        legs: priced.map((l) => ({
+          market: l.market,
+          marketId: l.marketId,
+          side: l.side,
+          shares: l.shares,
+          usdcAmount: l.usdcAmount,
+        })),
+        totalUsdc: fields.totalUsdc.toString(),
+        matchLastSeq: fields.matchLastSeq,
+        expiresAt: fields.expiresAt.toString(),
+        nonce: fields.nonce.toString(),
+      },
+      prices: priced.map((l) => ({ marketId: l.marketId, side: l.side, avg: l.avg })),
+      signer: this.quoter.publicKey.toBase58(),
+      message: Buffer.from(signed.message).toString('base64'),
+      signature: Buffer.from(signed.signature).toString('base64'),
+      ed25519Ix: {
+        programId: ix.programId.toBase58(),
+        data: Buffer.from(ix.data).toString('base64'),
+      },
+    };
+  }
+
+  /** Price every leg and sign one SquadQuote; returns the raw fields. */
+  async signSquad(req: SquadQuoteRequest) {
     let owner: PublicKey;
     try {
       owner = new PublicKey(req.owner);
@@ -290,38 +334,7 @@ export class HouseBot {
       nonce: BigInt(Date.now()),
     };
     const signed = signSquadQuote(this.quoter, fields);
-    const ix = squadVerifyIx(signed);
-    return {
-      squad: squadPda(
-        this.chain.program.programId,
-        this.chain.matchState,
-        owner,
-        squadId,
-      ).toBase58(),
-      quote: {
-        owner: owner.toBase58(),
-        matchState: this.chain.matchState.toBase58(),
-        squadId,
-        legs: priced.map((l) => ({
-          market: l.market,
-          marketId: l.marketId,
-          side: l.side,
-          shares: l.shares,
-          usdcAmount: l.usdcAmount,
-        })),
-        totalUsdc: fields.totalUsdc.toString(),
-        matchLastSeq: fields.matchLastSeq,
-        expiresAt: fields.expiresAt.toString(),
-        nonce: fields.nonce.toString(),
-      },
-      prices: priced.map((l) => ({ marketId: l.marketId, side: l.side, avg: l.avg })),
-      signer: this.quoter.publicKey.toBase58(),
-      message: Buffer.from(signed.message).toString('base64'),
-      signature: Buffer.from(signed.signature).toString('base64'),
-      ed25519Ix: {
-        programId: ix.programId.toBase58(),
-        data: Buffer.from(ix.data).toString('base64'),
-      },
-    };
+    const squad = squadPda(this.chain.program.programId, this.chain.matchState, owner, squadId);
+    return { fields, signed, priced, squad };
   }
 }
