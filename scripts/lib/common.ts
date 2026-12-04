@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config as loadDotenv } from 'dotenv';
-import { Connection, Keypair, LAMPORTS_PER_SOL, PublicKey } from '@solana/web3.js';
+import { type Connection, Keypair, LAMPORTS_PER_SOL, PublicKey } from '@solana/web3.js';
+import { envConnection, keypairFromSecret } from '@possession/shared/client';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const KEYS_DIR = resolve(ROOT, '.keys');
@@ -19,8 +20,11 @@ export function rpcUrl(): string {
 }
 
 export function connection(): Connection {
-  return new Connection(rpcUrl(), 'confirmed');
+  return envConnection();
 }
+
+/** Runtime state dir (data/ locally, a mounted volume on hosted deploys). */
+export const DATA_DIR = resolve(ROOT, process.env.DATA_DIR ?? 'data');
 
 export function keyPath(name: KeyName): string {
   return resolve(KEYS_DIR, `${name}.json`);
@@ -40,6 +44,8 @@ export function loadOrCreateKeypair(name: KeyName): { keypair: Keypair; created:
 }
 
 export function loadKeypair(name: KeyName): Keypair {
+  const secret = process.env[`${name.toUpperCase().replace(/-/g, '_')}_SECRET_KEY`];
+  if (secret) return keypairFromSecret(secret);
   if (!existsSync(keyPath(name))) {
     throw new Error(`Missing ${keyPath(name)}. Run "pnpm setup:devnet" first.`);
   }

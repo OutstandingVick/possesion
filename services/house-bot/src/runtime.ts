@@ -1,5 +1,6 @@
 /** Everything bound to one on-chain match run: chain client, LMSR bot, squad tracker. Swappable at runtime. */
-import { Connection, type Keypair } from '@solana/web3.js';
+import type { Keypair } from '@solana/web3.js';
+import { envConnection } from '@possession/shared/client';
 import { HouseBot } from './bot.js';
 import { HouseChain } from './chain.js';
 import type { BotConfig } from './config.js';
@@ -22,7 +23,7 @@ export class MatchRuntime {
     private readonly log: (msg: string) => void = console.log,
   ) {
     this.chain = new HouseChain(
-      new Connection(cfg.rpcUrl, 'confirmed'),
+      envConnection(log),
       keys.house,
       cfg.matchId,
       cfg.runId,

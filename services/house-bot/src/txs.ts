@@ -22,10 +22,10 @@ import {
   squadVerifyIx,
 } from '@possession/shared/client';
 import { HttpError } from './bot.js';
-import { ROOT } from './config.js';
+import { DATA_DIR } from './config.js';
 import type { MatchRuntime } from './runtime.js';
 
-const ALTS_PATH = resolve(ROOT, 'data/alts.json');
+const ALTS_PATH = resolve(DATA_DIR, 'alts.json');
 
 export function parseOwner(raw: unknown): PublicKey {
   try {

@@ -2,10 +2,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { PublicKey } from '@solana/web3.js';
-import { ROOT } from './common.js';
+import { DATA_DIR } from './common.js';
 import type { MatchRef } from './match.js';
 
-export const ALTS_PATH = resolve(ROOT, 'data/alts.json');
+export const ALTS_PATH = resolve(DATA_DIR, 'alts.json');
 
 type AltFile = Record<string, { address: string; cluster: string; updatedAt: string }>;
 

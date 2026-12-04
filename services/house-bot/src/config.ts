@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { config as loadDotenv } from 'dotenv';
 import { Keypair } from '@solana/web3.js';
+import { keypairFromSecret } from '@possession/shared/client';
 import { loadReplay } from '@possession/shared/replay';
 import type { Rates } from './poisson.js';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 loadDotenv({ path: resolve(ROOT, '.env'), quiet: true });
+/** Runtime state (SQLite, lookup tables, last demo run). A mounted volume on hosted deploys. */
+export const DATA_DIR = resolve(ROOT, process.env.DATA_DIR ?? 'data');
 
 export interface BotConfig {
   matchName: string;
@@ -54,7 +57,7 @@ export function parseConfig(argv: string[]): BotConfig {
         type: 'string',
         default: `ws://127.0.0.1:${process.env.ORACLE_WS_PORT ?? '8787'}`,
       },
-      db: { type: 'string', default: process.env.HOUSE_DB ?? 'data/possession.db' },
+      db: { type: 'string', default: process.env.HOUSE_DB ?? resolve(DATA_DIR, 'possession.db') },
       demo: { type: 'boolean', default: process.env.DEMO_MODE === '1' },
       help: { type: 'boolean', default: false },
     },
@@ -105,6 +108,8 @@ export function loadRates(): Rates {
 }
 
 export function loadKey(name: 'house' | 'quoter'): Keypair {
+  const secret = process.env[`${name.toUpperCase()}_SECRET_KEY`];
+  if (secret) return keypairFromSecret(secret);
   const path = resolve(ROOT, '.keys', `${name}.json`);
   if (!existsSync(path)) throw new Error(`Missing ${path}. Run "pnpm setup:devnet".`);
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, 'utf8')) as number[]));

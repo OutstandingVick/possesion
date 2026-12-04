@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { HttpError } from './bot.js';
-import { ROOT } from './config.js';
+import { DATA_DIR, ROOT } from './config.js';
 import type { OracleMessage } from './feed.js';
 
 export type Phase = 'idle' | 'preparing' | 'lobby' | 'live' | 'fullTime' | 'error';
@@ -49,7 +49,7 @@ export interface DirectorOptions {
   statePath?: string;
 }
 
-const STATE_PATH = resolve(ROOT, 'data/demo-run.json');
+const STATE_PATH = resolve(DATA_DIR, 'demo-run.json');
 const TSX = resolve(ROOT, 'node_modules/.bin/tsx');
 const ACTIVE: Phase[] = ['preparing', 'lobby', 'live'];
 
