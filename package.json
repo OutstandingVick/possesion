@@ -25,6 +25,7 @@
     "trade": "tsx scripts/trade.ts",
     "resolve:all": "tsx scripts/resolve-all.ts",
     "claim:all": "tsx scripts/claim-all.ts",
+    "top-up": "tsx scripts/top-up.ts",
     "e2e:devnet": "tsx scripts/e2e-devnet.ts",
     "alt:create": "tsx scripts/create-alt.ts",
     "squad": "tsx scripts/squad.ts",
