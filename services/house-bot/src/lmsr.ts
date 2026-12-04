@@ -63,6 +63,13 @@ export class Lmsr {
     return lo;
   }
 
+  clone(): Lmsr {
+    const c = new Lmsr(this.b);
+    c.qYes = this.qYes;
+    c.qNo = this.qNo;
+    return c;
+  }
+
   apply(side: Outcome, sharesDelta: number): void {
     if (side === 'yes') this.qYes += sharesDelta;
     else this.qNo += sharesDelta;
