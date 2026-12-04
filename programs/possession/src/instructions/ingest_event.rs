@@ -44,7 +44,12 @@ pub fn handler(ctx: Context<IngestEvent>, event: MatchEventArgs) -> Result<()> {
         team: event.team,
     }
     .to_bytes();
-    verify_previous_ed25519(&ctx.accounts.instructions.to_account_info(), &state.oracle, &message)?;
+    verify_previous_ed25519(
+        &ctx.accounts.instructions.to_account_info(),
+        &state.oracle,
+        &message,
+        PossessionError::WrongOracleKey,
+    )?;
 
     require!(state.status == MatchStatus::Live, PossessionError::MatchNotLive);
     let expected_seq = state.last_seq.checked_add(1).ok_or(PossessionError::Overflow)?;

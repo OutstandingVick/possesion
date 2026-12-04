@@ -35,6 +35,7 @@ pub fn verify_previous_ed25519(
     instructions_sysvar: &AccountInfo,
     expected_pubkey: &Pubkey,
     expected_message: &[u8],
+    wrong_key: PossessionError,
 ) -> Result<()> {
     let current = load_current_index_checked(instructions_sysvar)?;
     require!(current > 0, PossessionError::MissingEd25519Instruction);
@@ -62,7 +63,9 @@ pub fn verify_previous_ed25519(
     slice(data, sig_offset, SIGNATURE_LEN)?;
 
     let pubkey = slice(data, pk_offset, PUBKEY_LEN)?;
-    require!(pubkey == expected_pubkey.as_ref(), PossessionError::WrongOracleKey);
+    if pubkey != expected_pubkey.as_ref() {
+        return Err(wrong_key.into());
+    }
 
     let message = slice(data, msg_offset, msg_size as usize)?;
     require!(message == expected_message, PossessionError::MessageMismatch);
