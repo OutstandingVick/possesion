@@ -6,8 +6,8 @@ Don't bet on the match. Own it. Your stake (e.g. $100) is split into a portfolio
 
 ```
 apps/web/              Next.js 15 PWA (App Router + Tailwind)
-programs/possession/   Anchor program (init_match, ingest_event, create_market, buy, sell, resolve, create_squad, claim)
-services/oracle/       signs and pushes match events
+programs/possession/   Anchor program: initialize_house, fund_vault, init_match, ingest_event, set_status (+ market stubs)
+services/oracle/       replays matches, signs events, submits them on-chain, broadcasts on ws://localhost:8787
 services/house-bot/    fair-value model + LMSR quotes
 packages/shared/       shared TS types (MatchEvent, MarketSpec, Quote, SquadPosition)
 packages/config/       shared ESLint + Prettier config
@@ -83,3 +83,12 @@ pnpm test:program   # localnet (Agave 4.x validator): program rules + end-to-end
 
 `test:program` starts `.tools/solana-release/bin/solana-test-validator` with the program as upgradeable
 (test upgrade authority in `.tools/test/`), runs `scripts/tests/*.test.ts`, then stops it.
+
+## Access control
+
+| Instruction        | Who can call it                                             |
+| ------------------ | ----------------------------------------------------------- |
+| `initialize_house` | program upgrade authority only (checked via ProgramData)    |
+| `init_match`       | `HouseConfig.authority` (house key)                         |
+| `set_status`       | the match oracle (tx signer), Scheduled→Live→FullTime only  |
+| `ingest_event`     | any relayer, but only with a valid Ed25519 oracle signature |
