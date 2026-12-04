@@ -1,9 +1,23 @@
 import { BN } from '@coral-xyz/anchor';
 import { TOKEN_PROGRAM_ID, getAccount, getAssociatedTokenAddressSync } from '@solana/spl-token';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { resolve } from 'node:path';
+import { Keypair, PublicKey } from '@solana/web3.js';
 import { connection, envPubkey, fromBaseUnits, loadKeypair, toBaseUnits } from './lib/common.js';
 import { getProgram, housePdas } from './lib/program.js';
 
 const VAULT_FUNDING = 50_000;
+
+const BPF_LOADER_UPGRADEABLE = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
+
+/** initialize_house must be signed by the program's upgrade authority (UPGRADE_AUTHORITY_KEYPAIR, default ~/.config/solana/id.json). */
+function loadUpgradeAuthority(): Keypair {
+  const configured = process.env.UPGRADE_AUTHORITY_KEYPAIR || '~/.config/solana/id.json';
+  const path = resolve(configured.replace(/^~(?=\/)/, homedir()));
+  if (!existsSync(path)) throw new Error(`Upgrade authority keypair not found at ${path}`);
+  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, 'utf8')) as number[]));
+}
 
 async function main() {
   const conn = connection();
@@ -20,9 +34,20 @@ async function main() {
   if (await conn.getAccountInfo(houseConfig)) {
     console.log('house already initialized; skipping initialize_house');
   } else {
+    const upgradeAuthority = loadUpgradeAuthority();
+    const [programData] = PublicKey.findProgramAddressSync(
+      [program.programId.toBuffer()],
+      BPF_LOADER_UPGRADEABLE,
+    );
     const sig = await program.methods
-      .initializeHouse(oracle.publicKey)
-      .accounts({ authority: house.publicKey, usdcMint, tokenProgram: TOKEN_PROGRAM_ID })
+      .initializeHouse(house.publicKey, oracle.publicKey)
+      .accountsPartial({
+        upgradeAuthority: upgradeAuthority.publicKey,
+        programData,
+        usdcMint,
+        tokenProgram: TOKEN_PROGRAM_ID,
+      })
+      .signers([upgradeAuthority])
       .rpc();
     console.log(`initialize_house ok: ${sig}`);
   }
