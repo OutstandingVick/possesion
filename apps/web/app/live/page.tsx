@@ -1,0 +1,156 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Pitch } from '@/components/Pitch';
+import { Scoreboard, Ticker } from '@/components/Scoreboard';
+import { AnimatedNumber, Button, ConnBanner, Empty, Shell, Spinner } from '@/components/ui';
+import { pct, usd } from '@/lib/format';
+import { useHydrated, useSquadLegs } from '@/lib/hooks';
+import { useGame } from '@/store/game';
+
+export default function Live() {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const view = useGame((s) => s.view);
+  const squad = useGame((s) => s.squad);
+  const status = useGame((s) => s.status);
+  const deltas = useGame((s) => s.deltas);
+  const selling = useGame((s) => s.selling);
+  const sellLeg = useGame((s) => s.sellLeg);
+  const legs = useSquadLegs();
+  const [confirm, setConfirm] = useState<number | null>(null);
+
+  if (!hydrated) return <Shell><Spinner /></Shell>;
+  if (!squad)
+    return (
+      <Shell back="/lobby" title="Live">
+        <Empty title="No squad yet">
+          <Link className="text-lime" href="/build">
+            Build one →
+          </Link>
+        </Empty>
+      </Shell>
+    );
+
+  const pnl = view?.pnlPct ?? 0;
+  const confirmLeg = confirm !== null ? legs[confirm] : undefined;
+
+  return (
+    <Shell className="gap-3">
+      <ConnBanner />
+      <Scoreboard />
+      <Ticker max={3} />
+
+      <section className="flex items-end justify-between px-1">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-white/55">Squad value</p>
+          <AnimatedNumber
+            value={view?.markValue ?? 0}
+            format={(n) => usd(n)}
+            className="font-display block text-5xl font-extrabold leading-none"
+          />
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-white/55">Stake {usd(view?.totalStake ?? 0)}</p>
+          <AnimatedNumber
+            value={pnl}
+            format={(n) => pct(n, 2)}
+            className={`font-display block text-3xl font-extrabold ${pnl >= 0 ? 'text-up' : 'text-down'}`}
+          />
+        </div>
+      </section>
+
+      {view ? (
+        <Pitch
+          height={290}
+          players={legs.map((l) => ({
+            label: l.jersey,
+            side: l.side,
+            number: l.index + 1,
+            value: l.status === 'sold' ? (l.soldUsdc ?? l.value) : l.value,
+            delta: deltas[l.index],
+            status: l.status,
+            onClick: l.status === 'open' ? () => setConfirm(l.index) : undefined,
+          }))}
+        />
+      ) : (
+        <Spinner label="Loading your squad…" />
+      )}
+
+      <ul className="flex flex-col gap-2">
+        {legs.map((l) => (
+          <li key={l.index} className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2.5">
+            <span className={`grid h-8 w-8 place-items-center rounded-lg text-sm font-black text-ink ${l.side === 'yes' ? 'bg-lime' : 'bg-white'}`}>
+              {l.index + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{l.title}</p>
+              <p className="text-xs text-white/50">
+                {l.side === 'yes' ? 'Back' : 'Fade'} · cost {usd(l.costUsdc)}
+                {l.status === 'open' && ` · ${Math.round(l.price * 100)}%`}
+              </p>
+            </div>
+            {l.status === 'open' ? (
+              <button
+                onClick={() => setConfirm(l.index)}
+                disabled={selling[l.index] || status !== 'live' || l.cashOut <= 0}
+                className="font-display flex flex-col items-end rounded-xl bg-lime px-3 py-1.5 text-ink active:scale-95 disabled:bg-white/15 disabled:text-white/50"
+              >
+                <span className="text-sm font-extrabold leading-none">{selling[l.index] ? 'Selling…' : 'Sell'}</span>
+                <span className="text-xs font-semibold tabular-nums leading-tight">{usd(l.cashOut)}</span>
+              </button>
+            ) : (
+              <span
+                className={`font-display text-sm font-extrabold ${l.status === 'won' ? 'text-up' : l.status === 'lost' ? 'text-down' : 'text-white/70'}`}
+              >
+                {l.status === 'won' ? `✅ ${usd(l.value)}` : l.status === 'lost' ? '❌ $0' : `SOLD ${usd(l.soldUsdc ?? l.value)}`}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {status === 'fullTime' && (
+        <Button className="sticky bottom-2 mt-2" onClick={() => router.push('/result')}>
+          Full time — see your result
+        </Button>
+      )}
+
+      {confirmLeg && (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/60" onClick={() => setConfirm(null)}>
+          <div
+            className="mx-auto w-full max-w-[440px] rounded-t-3xl border-t border-white/10 bg-pitch-900 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-xs uppercase tracking-widest text-white/50">Sell player #{confirmLeg.index + 1}</p>
+            <h3 className="font-display text-3xl font-extrabold">{confirmLeg.title}</h3>
+            <div className="mt-3 flex justify-between text-sm">
+              <span className="text-white/60">You paid</span>
+              <span className="tabular-nums">{usd(confirmLeg.costUsdc)}</span>
+            </div>
+            <div className="mt-1 flex justify-between text-lg font-bold">
+              <span>Cash out now</span>
+              <span className={`tabular-nums ${confirmLeg.cashOut >= confirmLeg.costUsdc ? 'text-up' : 'text-down'}`}>
+                {usd(confirmLeg.cashOut)}
+              </span>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <Button variant="ghost" onClick={() => setConfirm(null)}>
+                Keep
+              </Button>
+              <Button
+                onClick={() => {
+                  void sellLeg(confirmLeg.index);
+                  setConfirm(null);
+                }}
+              >
+                Sell
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </Shell>
+  );
+}
