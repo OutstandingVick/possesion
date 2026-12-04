@@ -32,6 +32,8 @@ export class Book {
   readonly markets = new Map<string, BookMarket>();
   seq = -1;
   match?: MatchSnapshot;
+  /** Latest match minute from the oracle clock (ticks run ahead of the last on-chain event). */
+  clock = 0;
 
   constructor(
     private readonly rates: Rates,
@@ -75,9 +77,29 @@ export class Book {
       scope: m.def.scope,
       threshold: m.def.threshold,
       current: this.count(m, s),
-      minute: s.status === 'fullTime' ? 90 : s.minute,
+      minute: this.minuteOf(s),
     });
     m.lmsr.anchor(m.fair);
+  }
+
+  /** Effective minute: the later of the on-chain minute and the oracle clock (90 at full time). */
+  minuteOf(s: MatchSnapshot): number {
+    if (s.status === 'fullTime') return 90;
+    if (s.status !== 'live') return s.minute;
+    return Math.max(s.minute, this.clock);
+  }
+
+  /**
+   * Oracle clock tick: re-anchor every open market at the new minute (time decay),
+   * so prices drift between events. Returns true if anything was re-priced.
+   */
+  tick(minute: number): boolean {
+    if (minute <= this.clock) return false;
+    const before = this.match ? this.minuteOf(this.match) : 0;
+    this.clock = minute;
+    if (!this.match || this.match.status !== 'live' || minute <= before) return false;
+    for (const m of this.markets.values()) if (m.status === 'open') this.anchorOne(m, this.match);
+    return true;
   }
 
   /** Re-anchor every market to its fair value (called on each new match event). */
@@ -119,7 +141,7 @@ export class Book {
   snapshot() {
     return {
       seq: this.seq,
-      minute: this.match?.minute ?? 0,
+      minute: this.match ? this.minuteOf(this.match) : 0,
       status: this.match?.status ?? 'scheduled',
       counts: this.match ? { home: this.match.home, away: this.match.away } : null,
       markets: [...this.markets.values()]
