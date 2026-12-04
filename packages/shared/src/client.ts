@@ -13,6 +13,9 @@ import { EVENT_TYPE_CODE, TEAM_CODE, encodeEventMessage, matchIdHash } from './e
 import idl from './idl/possession.json' with { type: 'json' };
 import type { Possession } from './idl/possession.js';
 import type { EventType, Team } from './types.js';
+import { ACTION_CODE, SIDE_CODE, encodeQuote, type QuoteFields } from './quote.js';
+import type { MarketStatusName, Scope, Stat } from './markets.js';
+
 
 export type { Possession };
 export const POSSESSION_IDL = idl as Possession;
@@ -114,3 +117,101 @@ export function statusName(status: object): MatchStatusName {
 }
 
 export { BN };
+
+// ---------------------------------------------------------------- markets (phase 2)
+
+
+export function marketPda(programId: PublicKey, matchState: PublicKey, marketId: number): PublicKey {
+  const id = Buffer.alloc(2);
+  id.writeUInt16LE(marketId);
+  return PublicKey.findProgramAddressSync([Buffer.from('market'), matchState.toBuffer(), id], programId)[0];
+}
+
+export function positionPda(programId: PublicKey, market: PublicKey, owner: PublicKey): PublicKey {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from('position'), market.toBuffer(), owner.toBuffer()],
+    programId,
+  )[0];
+}
+
+/** Anchor enum args / decoding for Stat, Scope and MarketStatus. */
+export const enumArg = (name: Stat | Scope) => ({ [name]: {} }) as never;
+export const enumName = <T extends string>(value: object): T => Object.keys(value)[0] as T;
+export const marketStatusName = (value: object) => enumName<MarketStatusName>(value);
+
+export interface SignedQuote {
+  fields: QuoteFields;
+  message: Uint8Array;
+  signature: Uint8Array;
+  signer: PublicKey;
+}
+
+/** Ed25519-sign the canonical quote bytes. */
+export function signQuote(quoteSigner: Keypair, fields: QuoteFields): SignedQuote {
+  const message = encodeQuote(fields);
+  return {
+    fields,
+    message,
+    signature: nacl.sign.detached(message, quoteSigner.secretKey),
+    signer: quoteSigner.publicKey,
+  };
+}
+
+export function quoteVerifyIx(q: Pick<SignedQuote, 'message' | 'signature' | 'signer'>): TransactionInstruction {
+  return Ed25519Program.createInstructionWithPublicKey({
+    publicKey: q.signer.toBytes(),
+    message: q.message,
+    signature: q.signature,
+  });
+}
+
+/** Anchor `Quote` arg from encoder fields. */
+export function quoteArg(f: QuoteFields) {
+  return {
+    market: new PublicKey(f.market),
+    owner: new PublicKey(f.owner),
+    side: SIDE_CODE[f.side],
+    action: ACTION_CODE[f.action],
+    shares: new BN(f.shares.toString()),
+    usdcAmount: new BN(f.usdcAmount.toString()),
+    matchLastSeq: f.matchLastSeq,
+    expiresAt: new BN(f.expiresAt.toString()),
+    nonce: new BN(f.nonce.toString()),
+  };
+}
+
+export interface TradeAccounts {
+  matchState: PublicKey;
+  market: PublicKey;
+  owner: PublicKey;
+  usdcMint: PublicKey;
+  ownerTokenAccount: PublicKey;
+  tokenProgram: PublicKey;
+}
+
+export async function tradeIx(
+  program: Program<Possession>,
+  fields: QuoteFields,
+  accounts: TradeAccounts,
+): Promise<TransactionInstruction> {
+  const method = fields.action === 'buy' ? program.methods.buy : program.methods.sell;
+  return method(quoteArg(fields))
+    .accountsPartial({
+      owner: accounts.owner,
+      matchState: accounts.matchState,
+      market: accounts.market,
+      usdcMint: accounts.usdcMint,
+      ownerTokenAccount: accounts.ownerTokenAccount,
+      tokenProgram: accounts.tokenProgram,
+    })
+    .instruction();
+}
+
+/** [Ed25519 verify(quote), buy|sell] */
+export async function buildTradeTx(
+  program: Program<Possession>,
+  quote: Pick<SignedQuote, 'fields' | 'message' | 'signature' | 'signer'>,
+  accounts: TradeAccounts,
+): Promise<Transaction> {
+  return new Transaction().add(quoteVerifyIx(quote), await tradeIx(program, quote.fields, accounts));
+}
