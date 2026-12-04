@@ -33,6 +33,12 @@ export interface DirectorState {
   step: string;
   error: string | null;
   events: FeedEvent[];
+  /** Replay starts at this minute (Jump to 60'). */
+  fromMinute: number;
+  /** ms epoch when the next run auto-starts (set at full time while visitors are around). */
+  nextRunAt: number | null;
+  /** Squads can be built until this minute. */
+  joinCutoff: number;
 }
 
 export interface DirectorOptions {
@@ -47,6 +53,11 @@ export interface DirectorOptions {
   spawnOracle?: (args: string[]) => ChildProcess;
   /** Where the last run id is saved (default data/demo-run.json). */
   statePath?: string;
+  /** Seconds after full time before the next run starts (default 20). */
+  queueSec?: number;
+  /** Auto-queue only if someone polled within this window (default 120s). */
+  demandWindowMs?: number;
+  joinCutoff?: number;
 }
 
 const STATE_PATH = resolve(DATA_DIR, 'demo-run.json');
@@ -65,6 +76,10 @@ export function lastDemoRun(): string | undefined {
 
 export class Director {
   private oracle?: ChildProcess;
+  /** Next run's markets + ALT, prepared while the current match plays. */
+  private warm?: { runId: string; ready: Promise<void> };
+  private queueTimer?: NodeJS.Timeout;
+  private lastSeen = 0;
   private s: DirectorState;
   private readonly log: (msg: string) => void;
 
@@ -81,7 +96,21 @@ export class Director {
       step: '',
       error: null,
       events: [],
+      fromMinute: 0,
+      nextRunAt: null,
+      joinCutoff: opts.joinCutoff ?? 15,
     };
+  }
+
+  /** A visitor is looking (drives auto-queue). */
+  touch(): void {
+    this.lastSeen = Date.now();
+  }
+
+  /** Squads are still open for this run. */
+  canJoin(): boolean {
+    if (this.s.phase === 'preparing' || this.s.phase === 'lobby') return true;
+    return this.s.phase === 'live' && this.s.minute < this.s.joinCutoff;
   }
 
   state(): DirectorState {
@@ -94,10 +123,13 @@ export class Director {
   }
 
   /** Start a fresh run unless one is already being prepared or played (force=true replaces it). */
-  start(force = false): DirectorState {
+  start(force = false, fromMinute = 0): DirectorState {
     if (ACTIVE.includes(this.s.phase) && !force) return this.state();
     if (this.s.phase === 'preparing') throw new HttpError(409, 'a match is already being set up');
-    const runId = `demo-${Date.now().toString(36)}`;
+    this.clearQueue();
+    const warm = this.warm;
+    this.warm = undefined;
+    const runId = warm?.runId ?? `demo-${Date.now().toString(36)}`;
     this.stopOracle();
     this.s = {
       ...this.s,
@@ -109,8 +141,10 @@ export class Director {
       step: 'creating match',
       error: null,
       events: [],
+      fromMinute: Math.max(0, Math.min(89, Math.floor(fromMinute))),
+      nextRunAt: null,
     };
-    this.prepare(runId).catch((err) => {
+    this.prepare(runId, warm?.ready).catch((err) => {
       if (this.s.runId !== runId) return;
       this.s.phase = 'error';
       this.s.error = String(err instanceof Error ? err.message : err).split('\n')[0]!;
@@ -135,12 +169,39 @@ export class Director {
     });
   }
 
-  private async prepare(runId: string): Promise<void> {
+  /** Markets + lookup table for a run (the slow, on-chain part). */
+  private async setup(runId: string, onStep?: (s: string) => void): Promise<void> {
     const m = this.opts.matchName;
-    this.log(`director: preparing ${m}#${runId}`);
     await this.exec(['scripts/create-markets.ts', '--match', m, '--run', runId], 'create-markets');
-    this.s.step = 'creating lookup table';
+    onStep?.('creating lookup table');
     await this.exec(['scripts/create-alt.ts', '--match', m, '--run', runId], 'create-alt');
+  }
+
+  /** Prepare the next run in the background so it starts in seconds. */
+  prewarm(): void {
+    if (this.warm) return;
+    const runId = `demo-${Date.now().toString(36)}`;
+    const ready = this.setup(runId);
+    this.warm = { runId, ready };
+    ready.then(
+      () => this.log(`director: next run ${runId} pre-warmed`),
+      (err) => {
+        if (this.warm?.runId === runId) this.warm = undefined;
+        this.log(`director: pre-warm failed: ${String(err).split('\n')[0]}`);
+      },
+    );
+  }
+
+  private async prepare(runId: string, ready?: Promise<void>): Promise<void> {
+    const m = this.opts.matchName;
+    this.log(`director: preparing ${m}#${runId}${ready ? ' (pre-warmed)' : ''}`);
+    if (ready) {
+      this.s.step = 'finishing setup';
+      // A failed pre-warm falls back to a cold setup of the same run id.
+      await ready.catch(() => this.setup(runId, (st) => (this.s.step = st)));
+    } else {
+      await this.setup(runId, (st) => (this.s.step = st));
+    }
     if (this.s.runId !== runId) return;
     this.s.step = 'syncing house bot';
     await this.opts.onRun(runId);
@@ -154,6 +215,7 @@ export class Director {
       m,
       '--run',
       runId,
+      ...(this.s.fromMinute > 0 ? ['--from-minute', String(this.s.fromMinute)] : []),
       '--speed',
       String(this.opts.speed),
       '--no-init',
@@ -195,10 +257,12 @@ export class Director {
         this.s.phase = 'live';
         this.s.kickoffAt =
           this.s.kickoffAt && this.s.kickoffAt < Date.now() ? this.s.kickoffAt : Date.now();
+        this.prewarm();
       }
-      if (msg.status === 'fullTime') {
+      if (msg.status === 'fullTime' && this.s.phase !== 'fullTime') {
         this.s.phase = 'fullTime';
         this.s.minute = 90;
+        this.queueNext();
       }
     }
     if (msg.type === 'event' && msg.event && !this.s.events.some((e) => e.seq === msg.event!.seq)) {
@@ -207,12 +271,33 @@ export class Director {
     }
   }
 
+  /** At full time: start the next run after queueSec if anyone has been here recently. */
+  private queueNext(): void {
+    const window = this.opts.demandWindowMs ?? 120_000;
+    if (Date.now() - this.lastSeen > window) return;
+    const delay = (this.opts.queueSec ?? 20) * 1000;
+    this.prewarm();
+    this.s.nextRunAt = Date.now() + delay;
+    this.clearQueue();
+    this.queueTimer = setTimeout(() => {
+      this.queueTimer = undefined;
+      if (this.s.phase === 'fullTime' || this.s.phase === 'error') this.start();
+    }, delay);
+    this.queueTimer.unref?.();
+  }
+
+  private clearQueue(): void {
+    if (this.queueTimer) clearTimeout(this.queueTimer);
+    this.queueTimer = undefined;
+  }
+
   private stopOracle(): void {
     if (this.oracle && this.oracle.exitCode === null) this.oracle.kill('SIGTERM');
     this.oracle = undefined;
   }
 
   close(): void {
+    this.clearQueue();
     this.stopOracle();
   }
 }

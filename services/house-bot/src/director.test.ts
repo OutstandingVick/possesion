@@ -74,3 +74,42 @@ test('setup failure surfaces as phase error', async () => {
   assert.equal(d.state().phase, 'error');
   assert.match(d.state().error!, /no SOL/);
 });
+
+test('jump to 55, pre-warm at kickoff, auto-queue at full time', async () => {
+  const steps: string[] = [];
+  const d = new Director({
+    matchName: 'liv-mun-2026-11-22',
+    speed: 25,
+    preKickoffSec: 30,
+    queueSec: 0.02,
+    onRun: async (run) => void steps.push(`run ${run}`),
+    exec: async (args) => void steps.push(`${args[0]} ${args[args.length - 1]}`),
+    spawnOracle: (args) => {
+      steps.push(`oracle ${args.join(' ')}`);
+      return fakeChild();
+    },
+    log: () => {},
+    statePath,
+  });
+  d.touch();
+  const first = d.start(false, 55).runId!;
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(steps.some((x) => /--from-minute 55 --speed 25/.test(x)));
+  assert.ok(d.canJoin());
+  d.onOracle({ type: 'status', status: 'live', minute: 55 });
+  d.onOracle({ type: 'tick', minute: 56 });
+  assert.equal(d.canJoin(), false);
+  await new Promise((r) => setTimeout(r, 5));
+  const warmed = steps.filter((x) => x.startsWith('scripts/create-markets')).length;
+  assert.equal(warmed, 2, 'next run pre-warmed during the match');
+  d.onOracle({ type: 'status', status: 'fullTime', minute: 90 });
+  assert.ok(d.state().nextRunAt);
+  await new Promise((r) => setTimeout(r, 60));
+  const next = d.state();
+  assert.notEqual(next.runId, first);
+  assert.ok(['preparing', 'lobby'].includes(next.phase));
+  assert.equal(next.fromMinute, 0);
+  // Pre-warmed run reused: no third create-markets.
+  assert.equal(steps.filter((x) => x.startsWith('scripts/create-markets')).length, 2);
+  d.close();
+});
