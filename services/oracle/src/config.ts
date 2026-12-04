@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { config as loadDotenv } from 'dotenv';
 import { Keypair } from '@solana/web3.js';
+import { keypairFromSecret } from '@possession/shared/client';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 loadDotenv({ path: resolve(ROOT, '.env'), quiet: true });
@@ -75,6 +76,8 @@ export function parseConfig(argv: string[]): OracleConfig {
 }
 
 export function loadKey(name: 'oracle' | 'house'): Keypair | undefined {
+  const secret = process.env[`${name.toUpperCase()}_SECRET_KEY`];
+  if (secret) return keypairFromSecret(secret);
   const path = resolve(ROOT, '.keys', `${name}.json`);
   if (!existsSync(path)) return undefined;
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, 'utf8')) as number[]));

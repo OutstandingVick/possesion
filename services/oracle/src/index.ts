@@ -1,5 +1,4 @@
-import { Connection } from '@solana/web3.js';
-import { onchainMatchId } from '@possession/shared/client';
+import { envConnection, onchainMatchId } from '@possession/shared/client';
 import { Broadcaster } from './broadcast.js';
 import { loadKey, parseConfig } from './config.js';
 import { runOracle } from './oracle.js';
@@ -21,7 +20,7 @@ async function main() {
   });
   const label = cfg.runId ? `${source.info.matchId}#${cfg.runId}` : source.info.matchId;
   const matchId = onchainMatchId(source.info.matchId, cfg.runId);
-  const chain = new ChainSubmitter(new Connection(cfg.rpcUrl, 'confirmed'), oracleKey, matchId);
+  const chain = new ChainSubmitter(envConnection(console.log), oracleKey, matchId);
   const broadcaster = new Broadcaster(cfg.wsPort);
   await broadcaster.ready();
 
