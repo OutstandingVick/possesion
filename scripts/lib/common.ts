@@ -9,7 +9,8 @@ export const KEYS_DIR = resolve(ROOT, '.keys');
 export const ENV_PATH = resolve(ROOT, '.env');
 export const USDC_DECIMALS = 6;
 export const KEY_NAMES = ['oracle', 'house', 'test-user', 'quoter'] as const;
-export type KeyName = (typeof KEY_NAMES)[number];
+/** test-user-2 is only used by squad scripts / e2e (leaderboard), so setup:devnet skips it. */
+export type KeyName = (typeof KEY_NAMES)[number] | 'test-user-2';
 
 loadDotenv({ path: ENV_PATH });
 
