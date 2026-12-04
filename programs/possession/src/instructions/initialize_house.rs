@@ -49,6 +49,7 @@ pub fn handler(
     ctx: Context<InitializeHouse>,
     house_authority: Pubkey,
     oracle_pubkey: Pubkey,
+    quote_signer: Pubkey,
 ) -> Result<()> {
     ctx.accounts.house_config.set_inner(HouseConfig {
         authority: house_authority,
@@ -56,6 +57,7 @@ pub fn handler(
         usdc_mint: ctx.accounts.usdc_mint.key(),
         vault_bump: ctx.bumps.vault,
         bump: ctx.bumps.house_config,
+        quote_signer,
     });
     Ok(())
 }
