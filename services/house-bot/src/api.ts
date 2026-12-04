@@ -121,7 +121,13 @@ export function buildApi(deps: ApiDeps) {
   if (deps.txs) {
     const txs = deps.txs;
     app.post<{ Body: Parameters<TxBuilder['buySquad']>[0] }>('/tx/buy-squad', async (req, reply) =>
-      guard(reply, () => txs.buySquad(req.body ?? {})),
+      guard(reply, () => {
+        if (deps.director && !deps.director.canJoin()) {
+          const cut = deps.director.state().joinCutoff;
+          throw new HttpError(409, `Squads lock at ${cut}' — you can still watch, sell legs and claim.`);
+        }
+        return txs.buySquad(req.body ?? {});
+      }),
     );
     app.post<{ Body: Parameters<TxBuilder['sellLeg']>[0] }>('/tx/sell-leg', async (req, reply) =>
       guard(reply, () => txs.sellLeg(req.body ?? {})),
@@ -147,10 +153,15 @@ export function buildApi(deps: ApiDeps) {
       run: rt().cfg.runId ?? null,
       matchState: rt().chain.matchState.toBase58(),
     });
-    app.get('/demo/match', async () => view());
-    app.post<{ Body: { force?: boolean } }>('/demo/match', async (req, reply) =>
+    app.get('/demo/match', async () => {
+      director.touch();
+      return view();
+    });
+    app.post<{ Body: { force?: boolean; fromMinute?: number } }>('/demo/match', async (req, reply) =>
       guard(reply, async () => {
-        director.start(Boolean(req.body?.force));
+        director.touch();
+        const from = Number(req.body?.fromMinute ?? 0);
+        director.start(Boolean(req.body?.force), Number.isFinite(from) ? from : 0);
         return view();
       }),
     );
