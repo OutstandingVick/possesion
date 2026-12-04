@@ -6,6 +6,7 @@ import { runOracle } from './oracle.js';
 import { OracleSigner } from './signer.js';
 import { ReplaySource } from './sources/replay.js';
 import { ChainSubmitter } from './submitter.js';
+import { Ticker } from './ticker.js';
 
 export type { EventSource, SourceItem } from './sources/types.js';
 
@@ -41,6 +42,15 @@ async function main() {
     await new Promise((r) => setTimeout(r, cfg.startDelaySec * 1000));
   }
 
+  // Match clock: one `tick` per match minute so clients and the house bot can decay prices between events.
+  const ticker = new Ticker({
+    speed: cfg.speed,
+    fromMinute: cfg.fromMinute,
+    until: 90,
+    onTick: (minute) => broadcaster.send({ type: 'tick', minute }),
+  });
+  ticker.begin();
+
   try {
     const final = await runOracle({
       source,
@@ -55,6 +65,7 @@ async function main() {
       `done: ${final.status}, last_seq ${final.lastSeq}, ${source.info.home} ${final.home.goals}–${final.away.goals} ${source.info.away}`,
     );
   } finally {
+    ticker.stop();
     await broadcaster.close();
   }
 }
