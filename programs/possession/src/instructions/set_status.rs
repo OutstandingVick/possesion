@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::errors::PossessionError;
-use crate::state::{MatchState, MatchStatus, MATCH_SEED};
+use crate::state::{MatchState, MatchStatus, FULL_TIME_MINUTE, MATCH_SEED};
 
 #[event]
 pub struct MatchStatusChanged {
@@ -32,6 +32,9 @@ pub fn handler(ctx: Context<SetStatus>, status: MatchStatus) -> Result<()> {
     );
     require!(allowed, PossessionError::InvalidStatusTransition);
     state.status = status;
+    if status == MatchStatus::FullTime {
+        state.minute = state.minute.max(FULL_TIME_MINUTE);
+    }
     emit!(MatchStatusChanged { match_id: state.match_id, status, minute: state.minute });
     Ok(())
 }

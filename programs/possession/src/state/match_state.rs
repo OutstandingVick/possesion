@@ -5,6 +5,9 @@ pub const MATCH_SEED: &[u8] = b"match";
 /// Highest minute the oracle may report (90 + stoppage/extra time).
 pub const MAX_MINUTE: u8 = 130;
 
+/// Minute recorded when the match reaches full time.
+pub const FULL_TIME_MINUTE: u8 = 90;
+
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
 pub enum MatchStatus {
     Scheduled,
