@@ -53,3 +53,22 @@ SOLANA_BIN=/path/to/agave-4.x/bin/solana pnpm program:deploy
 ```
 
 Deploying v3 needs Solana CLI 4.x (3.x can't parse v3 ELFs).
+
+## Oracle (phase 1)
+
+Signed match events flow from a replay into on-chain `MatchState`:
+
+```bash
+pnpm oracle --match liv-mun-2026-11-22 --speed 20   # 90 minutes in 4.5
+pnpm check:match --match liv-mun-2026-11-22         # status, minute, last_seq, counts
+```
+
+- Kickoff (`set_status Live`) at 0', each event at its minute, `set_status FullTime` at 90'.
+- Each event is Borsh-encoded (`{match_id, seq, minute, type, team}`, 39 bytes), signed with `.keys/oracle.json`
+  and submitted as `[Ed25519 verify, ingest_event]`. The program checks the signer and message via the
+  instructions sysvar, then enforces `seq == last_seq + 1`, non-decreasing minutes and `Live` status.
+- Failed submissions retry with backoff and never skip a seq; restarting resumes from on-chain `last_seq`.
+- Confirmed events are broadcast on `ws://localhost:8787` as `{type, event, signature, txSig, counts}`.
+- Flags: `--from-minute N` (catch up instantly to N'), `--run <id>` (fresh MatchState to replay the same match),
+  `--no-init` (don't create the MatchState with the house key).
+- `EventSource` is the plug-in point: `ReplaySource` today, `LiveApiSource` for real feeds later.
