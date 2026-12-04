@@ -40,6 +40,9 @@ export interface LegValue {
   shares: number;
   price: number;
   value: number;
+  /** What selling this leg now would pay (sold: the sale; resolved: the payout). */
+  cashOut: number;
+  costUsdc: number;
   status: 'open' | 'won' | 'lost' | 'sold';
 }
 
@@ -70,6 +73,8 @@ export function valueSquad(squad: SquadState, prices: PriceSource): SquadValuati
         shares: leg.shares,
         price: 0,
         value: round(leg.soldUsdc),
+        cashOut: round(leg.soldUsdc),
+        costUsdc: leg.costUsdc,
         status: 'sold',
       };
     }
@@ -85,19 +90,24 @@ export function valueSquad(squad: SquadState, prices: PriceSource): SquadValuati
         shares: leg.shares,
         price: won ? 1 : 0,
         value: round(value),
+        cashOut: round(value),
+        costUsdc: leg.costUsdc,
         status: won ? 'won' : 'lost',
       };
     }
     const price = prices.mid(leg.market, leg.side);
     const value = leg.shares * price;
+    const cashOut = prices.sellValue(leg.market, leg.side, leg.shares);
     mark += value;
-    cash += prices.sellValue(leg.market, leg.side, leg.shares);
+    cash += cashOut;
     return {
       market: leg.market,
       side: leg.side,
       shares: leg.shares,
       price: round(price),
       value: round(value),
+      cashOut: round(cashOut),
+      costUsdc: leg.costUsdc,
       status: 'open',
     };
   });
