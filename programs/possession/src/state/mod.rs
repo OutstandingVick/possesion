@@ -11,3 +11,7 @@ pub use market::*;
 pub use match_state::*;
 pub use position::*;
 pub use quote::*;
+pub mod squad;
+pub mod squad_quote;
+pub use squad::*;
+pub use squad_quote::*;
