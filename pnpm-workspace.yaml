@@ -4,6 +4,7 @@ packages:
   - 'packages/*'
   - 'scripts'
 allowBuilds:
+  better-sqlite3: true
   bigint-buffer: false
   bufferutil: false
   esbuild: true

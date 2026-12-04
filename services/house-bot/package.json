@@ -14,12 +14,14 @@
     "@coral-xyz/anchor": "0.32.1",
     "@possession/shared": "workspace:*",
     "@solana/web3.js": "^1.99.0",
+    "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.8",
     "ws": "^8.23.1"
   },
   "devDependencies": {
     "@possession/config": "workspace:*",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.10.2",
     "@types/ws": "^8.18.2",
     "eslint": "^9.17.0",
