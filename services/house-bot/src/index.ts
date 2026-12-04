@@ -1,4 +1,5 @@
 import { PublicKey } from '@solana/web3.js';
+import { housePdas } from '@possession/shared/client';
 import { buildApi } from './api.js';
 import { loadKey, parseConfig, type BotConfig } from './config.js';
 import { Director, lastDemoRun } from './director.js';
@@ -8,6 +9,7 @@ import { MatchRuntime } from './runtime.js';
 import { PriceStream } from './stream.js';
 import { SquadStore } from './store.js';
 import { TxBuilder } from './txs.js';
+import { Treasury } from './treasury.js';
 
 async function main() {
   const base = parseConfig(process.argv.slice(2));
@@ -65,11 +67,24 @@ async function main() {
   // Safety net: pick up new markets / missed events.
   const timer = setInterval(() => void rt.bot.refresh(), 5_000);
 
+  const treasury = new Treasury(
+    () => rt.chain.connection,
+    keys.house.publicKey,
+    housePdas(rt.chain.program.programId).vault,
+  );
+  const origins = (process.env.ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
   const api = buildApi({
+    treasury,
+    origins,
     rt: () => rt,
     txs: new TxBuilder(() => rt, usdcMint),
     director,
-    funder: base.demo ? new Funder(rt.chain.connection, keys.house, usdcMint) : undefined,
+    funder: base.demo
+      ? new Funder(rt.chain.connection, keys.house, usdcMint, undefined, store.faucet, treasury)
+      : undefined,
     info: () => ({
       usdcMint: usdcMint.toBase58(),
       rpcUrl: base.rpcUrl,
@@ -77,7 +92,10 @@ async function main() {
       speed: base.demoSpeed,
     }),
   });
+  // Same stream on the HTTP port at /ws (Railway/Fly expose one port; wss://host/ws).
+  stream.attach(api.server, '/ws');
   await api.listen({ port: base.httpPort, host: process.env.BIND_HOST ?? '127.0.0.1' });
+  void treasury.status().catch(() => {});
 
   console.log('house-bot ready');
   console.log(`  match    ${rt.label}  (${base.home} vs ${base.away})`);

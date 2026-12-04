@@ -1,4 +1,4 @@
-import type { IncomingMessage } from 'node:http';
+import type { IncomingMessage, Server } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 
 /**
@@ -8,13 +8,29 @@ import { WebSocket, WebSocketServer } from 'ws';
  *   or by sending {"subscribe": "squad:<pk>"}. New subscribers get the latest message.
  */
 export class PriceStream {
-  private readonly wss: WebSocketServer;
+  private readonly servers: WebSocketServer[] = [];
   private readonly last = new Map<string, string>();
   private readonly subs = new Map<WebSocket, Set<string>>();
 
+  /** `port` = standalone listener (local dev, :8789); 0 = none (attach to the HTTP server instead). */
   constructor(port: number) {
-    this.wss = new WebSocketServer({ port, host: process.env.BIND_HOST ?? '127.0.0.1' });
-    this.wss.on('connection', (ws, req: IncomingMessage) => {
+    if (port > 0) this.add(new WebSocketServer({ port, host: process.env.BIND_HOST ?? '127.0.0.1' }));
+  }
+
+  /** Also serve on an HTTP server at `path` (single-port hosts: wss://host/ws). */
+  attach(server: Server, path = '/ws'): void {
+    this.add(new WebSocketServer({ server, path }));
+  }
+
+  private get clients(): Set<WebSocket> {
+    const all = new Set<WebSocket>();
+    for (const w of this.servers) for (const c of w.clients) all.add(c);
+    return all;
+  }
+
+  private add(wss: WebSocketServer): void {
+    this.servers.push(wss);
+    wss.on('connection', (ws, req: IncomingMessage) => {
       this.subs.set(ws, new Set());
       const prices = this.last.get('prices');
       if (prices) ws.send(prices);
@@ -42,7 +58,7 @@ export class PriceStream {
   /** Send to every client without caching (relayed oracle events / ticks). */
   broadcast(payload: unknown): void {
     const text = JSON.stringify(payload);
-    for (const c of this.wss.clients) if (c.readyState === WebSocket.OPEN) c.send(text);
+    for (const c of this.clients) if (c.readyState === WebSocket.OPEN) c.send(text);
   }
 
   publish(payload: unknown): void {
@@ -54,14 +70,16 @@ export class PriceStream {
       channel === 'prices' ? payload : { channel, ...(payload as object) },
     );
     this.last.set(channel, text);
-    for (const c of this.wss.clients) {
+    for (const c of this.clients) {
       if (c.readyState !== WebSocket.OPEN) continue;
       if (channel === 'prices' || this.subs.get(c)?.has(channel)) c.send(text);
     }
   }
 
   close(): Promise<void> {
-    for (const c of this.wss.clients) c.terminate();
-    return new Promise((r) => this.wss.close(() => r()));
+    for (const c of this.clients) c.terminate();
+    return Promise.all(this.servers.map((w) => new Promise<void>((r) => w.close(() => r())))).then(
+      () => {},
+    );
   }
 }

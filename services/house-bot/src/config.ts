@@ -51,7 +51,8 @@ export function parseConfig(argv: string[]): BotConfig {
       b: { type: 'string', default: process.env.HOUSE_LMSR_B ?? '200' },
       spread: { type: 'string', default: process.env.HOUSE_SPREAD ?? '0.02' },
       'quote-ttl': { type: 'string', default: '15' },
-      port: { type: 'string', default: process.env.HOUSE_HTTP_PORT ?? '8788' },
+      port: { type: 'string', default: process.env.PORT ?? process.env.HOUSE_HTTP_PORT ?? '8788' },
+      // 0 disables the standalone listener (hosted: use /ws on the HTTP port)
       'ws-port': { type: 'string', default: process.env.HOUSE_WS_PORT ?? '8789' },
       'oracle-ws': {
         type: 'string',
@@ -84,7 +85,7 @@ export function parseConfig(argv: string[]): BotConfig {
     spread: num('spread', values.spread, (n) => n >= 0 && n < 0.5),
     quoteTtlSec: num('quote-ttl', values['quote-ttl'], (n) => n > 0),
     httpPort: num('port', values.port, (n) => n > 0),
-    wsPort: num('ws-port', values['ws-port'], (n) => n > 0),
+    wsPort: num('ws-port', values['ws-port'], (n) => n >= 0),
     oracleWs: values['oracle-ws'],
     rpcUrl: process.env.RPC_URL || 'https://api.devnet.solana.com',
     rates: loadRates(),
