@@ -72,4 +72,24 @@ pub enum PossessionError {
     Unauthorized,
     #[msg("Nothing to claim")]
     NothingToClaim,
+    #[msg("A squad needs 1 to 5 legs")]
+    InvalidLegCount,
+    #[msg("Squad quote is for a different match")]
+    QuoteMatchMismatch,
+    #[msg("Squad total does not equal the sum of its legs")]
+    TotalMismatch,
+    #[msg("Duplicate market and side in squad")]
+    DuplicateLeg,
+    #[msg("Market accounts must be passed in leg order")]
+    MarketAccountMismatch,
+    #[msg("Market does not belong to this match")]
+    WrongMatch,
+    #[msg("Leg index out of range")]
+    InvalidLegIndex,
+    #[msg("Leg is already sold")]
+    LegAlreadySold,
+    #[msg("Quote must sell the leg's full share count on its side")]
+    LegQuoteMismatch,
+    #[msg("Squad is already settled")]
+    SquadSettled,
 }
