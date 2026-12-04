@@ -1,0 +1,21 @@
+# Alternative to Railway: fly launch --no-deploy && fly volumes create possession_data --size 1 && fly deploy
+app = "possession-house"
+primary_region = "lhr"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[mounts]
+  source = "possession_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8788
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+[[http_service.checks]]
+  path = "/health"
+  interval = "30s"
+  timeout = "10s"

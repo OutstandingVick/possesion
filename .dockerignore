@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+target
+.tools
+.keys
+.env
+.env.*
+!.env.example
+data/*
+!data/replays
+docs
+test-ledger
+.git
