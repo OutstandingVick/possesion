@@ -215,3 +215,6 @@ export async function buildTradeTx(
 ): Promise<Transaction> {
   return new Transaction().add(quoteVerifyIx(quote), await tradeIx(program, quote.fields, accounts));
 }
+
+// ---------------------------------------------------------------- squads (phase 3)
+export * from './squad-client.js';
