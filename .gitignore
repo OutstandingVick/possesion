@@ -27,5 +27,6 @@ id.json
 .keys/
 .tools/
 
-# house-bot squad database
+# runtime state: house-bot squad database, per-run lookup tables
 data/possession.db*
+data/alts.json
