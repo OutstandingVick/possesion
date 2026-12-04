@@ -1,4 +1,6 @@
 pub mod claim;
+pub mod claim_squad;
+pub mod buy_squad;
 pub mod create_market;
 pub mod fund_vault;
 pub mod ingest_event;
@@ -7,10 +9,13 @@ pub mod initialize_house;
 pub mod migrate_house_config;
 pub mod resolve_market;
 pub mod set_quote_signer;
+pub mod sell_leg;
 pub mod set_status;
 pub mod trade;
 
 pub use claim::*;
+pub use claim_squad::*;
+pub use buy_squad::*;
 pub use create_market::*;
 pub use fund_vault::*;
 pub use ingest_event::*;
@@ -19,5 +24,6 @@ pub use initialize_house::*;
 pub use migrate_house_config::*;
 pub use resolve_market::*;
 pub use set_quote_signer::*;
+pub use sell_leg::*;
 pub use set_status::*;
 pub use trade::*;

@@ -6,7 +6,7 @@ pub mod instructions;
 pub mod state;
 
 use instructions::*;
-use state::{MatchEventArgs, MatchStatus, Quote, Scope, Stat, ACTION_BUY, ACTION_SELL};
+use state::{MatchEventArgs, MatchStatus, Quote, Scope, SquadQuote, Stat, ACTION_BUY, ACTION_SELL};
 
 declare_id!("6Ji6N6pzAPfRTRKTFhzFLZpjkz2f7JHwtDnJPTEz95zS");
 
@@ -86,16 +86,22 @@ pub mod possession {
         instructions::claim::handler(ctx)
     }
 
-    // Phase 3 stub.
-
-    pub fn create_squad(_ctx: Context<Stub>) -> Result<()> {
-        Ok(())
+    /// Buy up to 5 legs in one transaction against a single SquadQuote.
+    /// remaining_accounts: one writable Market per leg, in leg order.
+    pub fn buy_squad<'info>(
+        ctx: Context<'_, '_, 'info, 'info, BuySquad<'info>>,
+        quote: SquadQuote,
+    ) -> Result<()> {
+        instructions::buy_squad::handler(ctx, quote)
     }
 
-}
+    /// Sell one squad leg in full at a single-market sell Quote.
+    pub fn sell_leg(ctx: Context<SellLeg>, quote: Quote, leg_index: u8) -> Result<()> {
+        instructions::sell_leg::handler(ctx, quote, leg_index)
+    }
 
-/// Placeholder accounts context for create_squad (phase 3).
-#[derive(Accounts)]
-pub struct Stub<'info> {
-    pub signer: Signer<'info>,
+    /// Settle a squad once all unsold legs are resolved. remaining_accounts: every leg's Market.
+    pub fn claim_squad<'info>(ctx: Context<'_, '_, 'info, 'info, ClaimSquad<'info>>) -> Result<()> {
+        instructions::claim_squad::handler(ctx)
+    }
 }
