@@ -1,16 +1,25 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 
+use crate::errors::PossessionError;
+use crate::program::Possession;
 use crate::state::{HouseConfig, HOUSE_SEED, VAULT_SEED};
 
 #[derive(Accounts)]
 pub struct InitializeHouse<'info> {
+    /// Must be the program's upgrade authority; pays for the accounts.
     #[account(mut)]
-    pub authority: Signer<'info>,
+    pub upgrade_authority: Signer<'info>,
+
+    #[account(constraint = program.programdata_address()? == Some(program_data.key()) @ PossessionError::InvalidProgramData)]
+    pub program: Program<'info, Possession>,
+
+    #[account(constraint = program_data.upgrade_authority_address == Some(upgrade_authority.key()) @ PossessionError::NotUpgradeAuthority)]
+    pub program_data: Account<'info, ProgramData>,
 
     #[account(
         init,
-        payer = authority,
+        payer = upgrade_authority,
         space = 8 + HouseConfig::INIT_SPACE,
         seeds = [HOUSE_SEED],
         bump,
@@ -23,7 +32,7 @@ pub struct InitializeHouse<'info> {
     /// Vault token account, owned by the house_config PDA.
     #[account(
         init,
-        payer = authority,
+        payer = upgrade_authority,
         seeds = [VAULT_SEED],
         bump,
         token::mint = usdc_mint,
@@ -36,9 +45,13 @@ pub struct InitializeHouse<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handler(ctx: Context<InitializeHouse>, oracle_pubkey: Pubkey) -> Result<()> {
+pub fn handler(
+    ctx: Context<InitializeHouse>,
+    house_authority: Pubkey,
+    oracle_pubkey: Pubkey,
+) -> Result<()> {
     ctx.accounts.house_config.set_inner(HouseConfig {
-        authority: ctx.accounts.authority.key(),
+        authority: house_authority,
         oracle_pubkey,
         usdc_mint: ctx.accounts.usdc_mint.key(),
         vault_bump: ctx.bumps.vault,
