@@ -72,14 +72,16 @@ async function main() {
   );
   const oracleDone = new Promise<number | null>((r) => oracle.on('exit', r));
 
-  // Timeline of squad A's mark value, one row per (seq, minute) the bot publishes.
+  // Timeline of squad A's mark value, one row per event (seq), frozen at the moment of the event.
   const events = new Map<number, string>([[0, 'kickoff']]);
   const timeline = new Map<string, { minute: number; event: string; value: number; pnl: number }>();
   let fullTime = false;
   const record = (m: SquadMessage, label?: string, minute = m.minute) => {
-    const key = label ? `x:${label}` : `${m.seq}:${m.minute}`;
+    const key = label ? `x:${label}` : fullTime && m.minute >= 90 ? 'ft' : `seq:${m.seq}`;
     const event =
       label ?? (fullTime && m.minute >= 90 ? 'full time' : (events.get(m.seq) ?? `seq ${m.seq}`));
+    // Freeze each row at the value seen when its event first landed; later drift does not rewrite it.
+    if (!label && timeline.has(key)) return;
     timeline.set(key, { minute, event, value: m.markValue, pnl: m.pnlPct });
   };
   let currentMinute = 0;
