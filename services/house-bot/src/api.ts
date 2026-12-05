@@ -5,6 +5,7 @@ import type { Funder } from './funder.js';
 import type { MatchRuntime } from './runtime.js';
 import type { Treasury } from './treasury.js';
 import { parseOwner, type TxBuilder } from './txs.js';
+import { Throttle } from './throttle.js';
 
 export interface ApiDeps {
   /** The match run currently served (swapped by the director). */
@@ -41,6 +42,14 @@ export function buildApi(deps: ApiDeps) {
 
   // The app runs on another origin (Vercel): allow only that origin when ALLOWED_ORIGINS is set.
   const origins = deps.origins ?? [];
+  const throttle = new Throttle();
+  app.addHook('onRequest', async (req, reply) => {
+    if (req.method !== 'POST') return;
+    if (!throttle.take(req.ip))
+      return reply
+        .code(429)
+        .send({ error: 'Slow down a little — too many requests from your network' });
+  });
   app.addHook('onRequest', async (req, reply) => {
     const origin = req.headers.origin;
     if (originAllowed(origin, origins)) {
