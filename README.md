@@ -33,6 +33,21 @@ No wallet, no install, works on a phone.
 Short on time? **Jump to 60'** in the lobby starts the replay at minute 55. A visitor arriving mid-match joins the
 running game and can still build a squad until 15'. Otherwise the lobby shows "next match starts in Xs".
 
+## Play with friends
+
+Everyone shares one match. Each phone gets its own demo wallet, the lobby shows who's playing and has an
+**Invite a friend** button, and late joiners can build a squad until 30' (`DEMO_JOIN_CUTOFF`). Visitors can't
+restart a running match; only a broken one, or an operator with `DEMO_ADMIN_TOKEN`.
+
+Same Wi-Fi, no deploy needed:
+
+```bash
+pnpm demo:lan             # prints http://<your-laptop-ip>:3000 — open it on any phone on the network
+pnpm check:multiplayer    # two players join, both lock squads, restart is blocked
+```
+
+The faucet allows 10 wallets per IP and 150 a day (a room often shares one IP); POSTs are capped at 300/min per IP.
+
 ## Architecture
 
 ```mermaid
