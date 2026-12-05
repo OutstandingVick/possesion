@@ -67,6 +67,25 @@ export interface DemoMatch {
   fromMinute?: number;
   nextRunAt?: number | null;
   joinCutoff?: number;
+  /** Distinct players polling in the last minute. */
+  watching?: number;
+  /** Squads locked in this run. */
+  squads?: number;
+}
+
+/** Anonymous per-browser id so the bot can count players (not tied to a wallet). */
+function clientId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    let id = localStorage.getItem('possession:client');
+    if (!id) {
+      id = Math.random().toString(36).slice(2, 12);
+      localStorage.setItem('possession:client', id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
 }
 
 export interface LegView {
@@ -127,7 +146,7 @@ export interface LeaderRow {
 }
 
 export const api = {
-  demoMatch: () => call<DemoMatch>('/demo/match'),
+  demoMatch: () => call<DemoMatch>(`/demo/match?client=${clientId()}`),
   startDemoMatch: (force = false, fromMinute = 0) =>
     call<DemoMatch>('/demo/match', { force, fromMinute }),
   fund: (owner: string) =>
