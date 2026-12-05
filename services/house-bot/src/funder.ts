@@ -28,8 +28,8 @@ export interface FundLimits {
 export const DEFAULT_LIMITS: FundLimits = {
   sol: 0.02,
   usdc: 100,
-  perIpPerDay: Number(process.env.DEMO_FUND_PER_IP ?? 3),
-  dailyCap: Number(process.env.DEMO_FUND_DAILY_CAP ?? 15),
+  perIpPerDay: Number(process.env.DEMO_FUND_PER_IP ?? 10),
+  dailyCap: Number(process.env.DEMO_FUND_DAILY_CAP ?? 150),
   reserveSol: Number(process.env.DEMO_FUND_RESERVE_SOL ?? 0.1),
 };
 
