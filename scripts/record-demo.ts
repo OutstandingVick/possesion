@@ -4,11 +4,11 @@
  * screens or a step that never appears. Prints a timing per beat.
  *   APP_URL (default http://localhost:3000), CHROME_PATH (optional local Chromium).
  */
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium, devices, type Page } from 'playwright-core';
 import { ROOT } from './lib/common.js';
+import { chromePath } from './lib/chrome.js';
 
 const APP = process.env.APP_URL ?? 'http://localhost:3000';
 const OUT = resolve(ROOT, 'docs/demo');
@@ -20,24 +20,6 @@ const beat = (label: string) => {
   beats.push(line);
   console.log(line);
 };
-
-function chromePath(): string | undefined {
-  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
-  const cache = resolve(homedir(), 'Library/Caches/ms-playwright');
-  if (!existsSync(cache)) return undefined;
-  const dir = readdirSync(cache)
-    .filter((d) => /^chromium-\d+$/.test(d))
-    .sort()
-    .pop();
-  const app =
-    dir &&
-    resolve(
-      cache,
-      dir,
-      'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',
-    );
-  return app && existsSync(app) ? app : undefined;
-}
 
 async function notBlank(page: Page, where: string) {
   const text = (await page.locator('body').innerText()).trim();
@@ -65,7 +47,10 @@ async function main() {
     const bot = process.env.HOUSE_BOT_URL ?? 'http://127.0.0.1:8788';
     await fetch(`${bot}/demo/match`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        'x-admin-token': process.env.DEMO_ADMIN_TOKEN ?? '',
+      },
       body: JSON.stringify({ force: true }),
     });
   }
