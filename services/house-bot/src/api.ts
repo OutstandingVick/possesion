@@ -201,7 +201,14 @@ export function buildApi(deps: ApiDeps) {
         guard(reply, async () => {
           director.touch();
           const from = Number(req.body?.fromMinute ?? 0);
-          director.start(Boolean(req.body?.force), Number.isFinite(from) ? from : 0);
+          // Many people share one match: a visitor may only replace it if it broke.
+          // Operators can force a restart with the DEMO_ADMIN_TOKEN header.
+          const admin =
+            !!process.env.DEMO_ADMIN_TOKEN &&
+            req.headers['x-admin-token'] === process.env.DEMO_ADMIN_TOKEN;
+          const force =
+            Boolean(req.body?.force) && (admin || director.state().phase === 'error');
+          director.start(force, Number.isFinite(from) ? from : 0);
           return view();
         }),
     );
