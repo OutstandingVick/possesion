@@ -39,6 +39,20 @@ export default function Lobby() {
     }
   };
 
+  const invite = async () => {
+    const url = window.location.origin;
+    const text = 'Join my Possession match — build a squad before the cutoff';
+    try {
+      if (navigator.share) await navigator.share({ title: 'Possession', text, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        useGame.getState().toast({ kind: 'info', text: 'Link copied — send it to a friend' });
+      }
+    } catch {
+      /* share sheet dismissed */
+    }
+  };
+
   if (!hydrated)
     return (
       <Shell back="/" title="Match lobby">
@@ -129,6 +143,23 @@ export default function Lobby() {
             </>
           )}
         </div>
+      </section>
+
+      {/* Who's here + invite */}
+      <section className="mt-3 flex items-center justify-between rounded-2xl bg-white/[0.05] px-4 py-3">
+        <p className="text-sm text-white/75">
+          <span className="font-display text-xl font-extrabold text-lime">
+            {Math.max(1, demo?.watching ?? 1)}
+          </span>{' '}
+          {Math.max(1, demo?.watching ?? 1) === 1 ? 'player here' : 'players here'}
+          {demo?.squads ? ` · ${demo.squads} squad${demo.squads === 1 ? '' : 's'} locked` : ''}
+        </p>
+        <button
+          onClick={invite}
+          className="rounded-full border border-lime/50 px-3 py-1.5 text-xs font-bold text-lime active:scale-95"
+        >
+          Invite a friend
+        </button>
       </section>
 
       {/* Stake picker */}
