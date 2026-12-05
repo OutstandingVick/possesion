@@ -190,9 +190,10 @@ export function buildApi(deps: ApiDeps) {
       now: Date.now(),
       run: rt().cfg.runId ?? null,
       matchState: rt().chain.matchState.toBase58(),
+      squads: rt().squads.leaderboard().length,
     });
-    app.get('/demo/match', async () => {
-      director.touch();
+    app.get<{ Querystring: { client?: string } }>('/demo/match', async (req) => {
+      director.touch(req.query.client ?? req.ip);
       return view();
     });
     app.post<{ Body: { force?: boolean; fromMinute?: number } }>(
@@ -206,8 +207,7 @@ export function buildApi(deps: ApiDeps) {
           const admin =
             !!process.env.DEMO_ADMIN_TOKEN &&
             req.headers['x-admin-token'] === process.env.DEMO_ADMIN_TOKEN;
-          const force =
-            Boolean(req.body?.force) && (admin || director.state().phase === 'error');
+          const force = Boolean(req.body?.force) && (admin || director.state().phase === 'error');
           director.start(force, Number.isFinite(from) ? from : 0);
           return view();
         }),

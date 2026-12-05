@@ -133,3 +133,20 @@ test('adopting a run that was mid-match marks it interrupted', () => {
   d.adopt('demo-done', 'fullTime', 90);
   assert.equal(d.state().phase, 'fullTime');
 });
+
+test('counts distinct visitors in the last minute', () => {
+  const d = new Director({
+    matchName: 'liv-mun-2026-11-22',
+    speed: 25,
+    preKickoffSec: 30,
+    onRun: async () => {},
+    exec: async () => {},
+    spawnOracle: () => fakeChild(),
+    log: () => {},
+    statePath,
+  });
+  d.touch('a');
+  d.touch('b');
+  d.touch('a');
+  assert.equal(d.state().watching, 2);
+});

@@ -39,6 +39,8 @@ export interface DirectorState {
   nextRunAt: number | null;
   /** Squads can be built until this minute. */
   joinCutoff: number;
+  /** Distinct visitors polling in the last minute. */
+  watching: number;
 }
 
 export interface DirectorOptions {
@@ -80,6 +82,7 @@ export class Director {
   private warm?: { runId: string; ready: Promise<void> };
   private queueTimer?: NodeJS.Timeout;
   private lastSeen = 0;
+  private readonly viewers = new Map<string, number>();
   private s: DirectorState;
   private readonly log: (msg: string) => void;
 
@@ -99,12 +102,26 @@ export class Director {
       fromMinute: 0,
       nextRunAt: null,
       joinCutoff: opts.joinCutoff ?? 15,
+      watching: 0,
     };
   }
 
   /** A visitor is looking (drives auto-queue). */
-  touch(): void {
-    this.lastSeen = Date.now();
+  touch(viewer?: string): void {
+    const now = Date.now();
+    this.lastSeen = now;
+    if (viewer) this.viewers.set(viewer.slice(0, 64), now);
+    if (this.viewers.size > 5000) this.viewers.clear();
+  }
+
+  private watching(): number {
+    const since = Date.now() - 60_000;
+    let n = 0;
+    for (const [id, at] of this.viewers) {
+      if (at >= since) n++;
+      else this.viewers.delete(id);
+    }
+    return n;
   }
 
   /** Squads are still open for this run. */
@@ -114,7 +131,7 @@ export class Director {
   }
 
   state(): DirectorState {
-    return { ...this.s, events: [...this.s.events] };
+    return { ...this.s, events: [...this.s.events], watching: this.watching() };
   }
 
   /** Adopt a run that already exists (bot restarted mid-demo). Phase comes from the book. */
