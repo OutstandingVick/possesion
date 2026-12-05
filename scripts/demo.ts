@@ -1,11 +1,23 @@
 // pnpm demo: house bot in demo mode (faucet + director) + the web app. Oracle runs start on demand
 // from the app ("Try the demo" -> POST /demo/match) at DEMO_SPEED (default 25x, 30s lobby).
 import { spawn, type ChildProcess } from 'node:child_process';
+import { networkInterfaces } from 'node:os';
 import { resolve } from 'node:path';
 import { ROOT } from './lib/common.js';
 
 const MATCH = process.env.DEMO_MATCH ?? 'liv-mun-2026-11-22';
 const webMode = process.argv.includes('--prod') ? 'start' : 'dev';
+// --lan: friends on the same Wi-Fi open http://<this laptop>:3000 on their phones.
+const lan = process.argv.includes('--lan');
+const lanIp = Object.values(networkInterfaces())
+  .flat()
+  .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
+if (lan) {
+  if (!lanIp) throw new Error('--lan: no network address found (are you on Wi-Fi?)');
+  process.env.BIND_HOST = '0.0.0.0';
+  // Web app listens on all interfaces too; the app swaps 127.0.0.1 for the page host itself.
+  process.env.HOSTNAME = '0.0.0.0';
+}
 const children: ChildProcess[] = [];
 
 function run(name: string, color: number, cmd: string, args: string[], cwd: string) {
@@ -49,3 +61,4 @@ run(
 );
 run('web', 32, 'pnpm', ['--filter', '@possession/web', webMode], ROOT);
 console.log(`demo: open http://localhost:3000 (phone-sized viewport) — match ${MATCH}`);
+if (lan) console.log(`demo: friends on this Wi-Fi open http://${lanIp}:3000 on their phones`);

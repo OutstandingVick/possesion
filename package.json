@@ -26,6 +26,7 @@
     "resolve:all": "tsx scripts/resolve-all.ts",
     "claim:all": "tsx scripts/claim-all.ts",
     "top-up": "tsx scripts/top-up.ts",
+    "demo:lan": "tsx scripts/demo.ts --lan",
     "record:demo": "tsx scripts/record-demo.ts",
     "e2e:devnet": "tsx scripts/e2e-devnet.ts",
     "alt:create": "tsx scripts/create-alt.ts",
