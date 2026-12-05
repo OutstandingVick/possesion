@@ -32,6 +32,8 @@ export interface BotConfig {
   demo: boolean;
   demoSpeed: number;
   demoPreKickoffSec: number;
+  /** Squads can be built until this match minute. */
+  demoJoinCutoff: number;
 }
 
 const USAGE = `Usage: pnpm housebot --match <replay> [--run <id>] [--b 200] [--spread 0.02]
@@ -92,6 +94,12 @@ export function parseConfig(argv: string[]): BotConfig {
     dbPath: values.db === ':memory:' ? values.db : resolve(ROOT, values.db),
     demo: values.demo,
     demoSpeed: num('DEMO_SPEED', process.env.DEMO_SPEED ?? '25', (n) => n > 0),
+    // Late joiners can build a squad until this match minute (30' ≈ 72s at 25x).
+    demoJoinCutoff: num(
+      'DEMO_JOIN_CUTOFF',
+      process.env.DEMO_JOIN_CUTOFF ?? '30',
+      (n) => n > 0 && n < 90,
+    ),
     demoPreKickoffSec: num(
       'DEMO_PREKICKOFF_SEC',
       process.env.DEMO_PREKICKOFF_SEC ?? '30',

@@ -41,6 +41,7 @@ async function main() {
         matchName: base.matchName,
         speed: base.demoSpeed,
         preKickoffSec: base.demoPreKickoffSec,
+        joinCutoff: base.demoJoinCutoff,
         onRun: switchRun,
       })
     : undefined;
