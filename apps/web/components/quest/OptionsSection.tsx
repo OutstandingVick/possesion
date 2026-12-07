@@ -2,6 +2,7 @@
 /** Options: copy on the left, a floating cabinet with chips that restyle its screen live. */
 import { useState } from 'react';
 import { useTryDemo } from '../Landing';
+import { Glyph } from '../Glyph';
 import { Cabinet } from './Cabinet';
 
 const STICKERS = ['⚽', '🔥', '🦁', '👑', '🐐'];
@@ -49,7 +50,7 @@ export function OptionsSection() {
                 className="scanlines @container absolute inset-0 flex flex-col items-center justify-center gap-[4%] transition-colors"
                 style={{ background: kit }}
               >
-                <span className="text-[26cqi] leading-none">{sticker}</span>
+                <Glyph e={sticker} size="26cqi" stroke={1.6} className={dark ? 'text-black' : 'text-white'} />
                 <span className={`brand-display max-w-[90%] truncate text-[9cqi] ${dark ? 'text-black' : 'text-white'}`}>
                   {name.trim() || 'Your squad'}
                 </span>
@@ -80,7 +81,7 @@ export function OptionsSection() {
               onClick={() => setSticker(s)}
               className={`grid h-8 w-8 place-items-center rounded-full text-base transition ${s === sticker ? 'bg-white/20 ring-1 ring-brand-lime' : 'hover:bg-white/10'}`}
             >
-              {s}
+              <Glyph e={s} size={17} />
             </button>
           ))}
         </div>
