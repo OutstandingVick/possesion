@@ -1,4 +1,12 @@
 'use client';
+import {
+  IconArrowRight,
+  IconBallFootball,
+  IconCheck,
+  IconLock,
+  IconTrophy,
+  IconX,
+} from '@tabler/icons-react';
 /** What the cabinet screen shows for each feature in the carousel. Sized with container units. */
 import type { Feature } from './moments';
 import { useLeaders } from './useLeaders';
@@ -16,8 +24,12 @@ function Pick() {
         <p className="brand-text mt-[4%] text-[4.5cqi] text-brand-lime">Price 0.41</p>
       </div>
       <div className="mt-[6%] flex w-[70%] justify-between">
-        <span className="brand-display text-[5cqi] text-white/50">✕ Fade</span>
-        <span className="brand-display text-[5cqi] text-brand-lime">Back ✓</span>
+        <span className="brand-display flex items-center gap-[1cqi] text-[5cqi] text-white/50">
+          <IconX size="5cqi" stroke={3} aria-hidden /> Fade
+        </span>
+        <span className="brand-display flex items-center gap-[1cqi] text-[5cqi] text-brand-lime">
+          Back <IconCheck size="5cqi" stroke={3} aria-hidden />
+        </span>
       </div>
     </>
   );
@@ -26,7 +38,7 @@ function Pick() {
 function Lock() {
   return (
     <>
-      <span className="text-[16cqi] leading-none">🔒</span>
+      <IconLock size="16cqi" stroke={1.6} className="text-brand-lime" aria-hidden />
       <p className="brand-display mt-[4%] text-[7cqi] text-brand-lime">Squad locked</p>
       <div className="mt-[5%] flex w-[64%] flex-col gap-[3cqi]">
         {[0.9, 0.7, 0.8, 0.55, 0.65].map((w, i) => (
@@ -53,7 +65,9 @@ function Live() {
         />
         <circle cx="52" cy="12" r="2.5" fill="#fff" />
       </svg>
-      <p className="brand-text mt-[3%] text-[4.5cqi] text-white">⚽ 58&apos; Goal, Liverpool</p>
+      <p className="brand-text mt-[3%] flex items-center gap-[1.5cqi] text-[4.5cqi] text-white">
+        <IconBallFootball size="5cqi" aria-hidden /> 58&apos; Goal, Liverpool
+      </p>
     </>
   );
 }
@@ -62,7 +76,9 @@ function Sell() {
   return (
     <>
       <Label>Liverpool score next</Label>
-      <p className="brand-display mt-[4%] text-[10cqi] text-white">0.62 → 0.88</p>
+      <p className="brand-display mt-[4%] flex items-center gap-[2cqi] text-[10cqi] text-white">
+        0.62 <IconArrowRight size="8cqi" stroke={2.5} aria-hidden /> 0.88
+      </p>
       <div className="mt-[6%] rounded-full bg-brand-lime px-[8%] py-[3%]">
         <span className="brand-display text-[6cqi] text-black">Sold +41%</span>
       </div>
@@ -73,7 +89,7 @@ function Sell() {
 function Claim() {
   return (
     <>
-      <span className="text-[18cqi] leading-none">🏆</span>
+      <IconTrophy size="18cqi" stroke={1.6} className="text-brand-lime" aria-hidden />
       <p className="brand-display mt-[4%] text-[7cqi] text-white">Full time</p>
       <p className="brand-display mt-[2%] text-[12cqi] text-brand-lime">+68 pUSDC</p>
     </>
