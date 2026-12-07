@@ -96,21 +96,22 @@ export const BOOT: Sprite = {
   ],
 };
 
-/** Possession's mascot: a pixel ball-head with a grin. */
+/** Possession's mascot: a pixel ball-head in a lime sweatband, grinning. */
 export const MASCOT: Sprite = {
   palette: { k: K, w: W, l: L, p: P, g: G },
   rows: [
     '...kkkkkkk...',
-    '..kwwwwwwwk..',
-    '.kwwwkkkwwwk.',
-    'kwwwwwwwwwwwk',
+    '..kwwkkkwwk..',
+    '.kllllllllllk',
+    'kllllllllllk.',
+    'kwwwwkwwwwwwk',
     'kwwkkwwwkkwwk',
     'kwwkkwwwkkwwk',
-    'kwwwwwwwwwwwk',
-    'kwlwwwwwwwlwk',
-    'kwwkwwwwwkwwk',
-    '.kwwkkkkkwwk.',
-    '..kwwwwwwwk..',
+    'kwwwwwkwwwwwk',
+    'kwpwwwwwwwpwk',
+    'kwwkwwwwwkwgk',
+    '.kwwkkkkkwgk.',
+    '..kwwwwwwgk..',
     '...kkkkkkk...',
   ],
 };
