@@ -43,7 +43,7 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55));
+  background: radial-gradient(120% 90% at 50% 50%, transparent 60%, rgb(10 10 12 / 0.4));
 }
 
 /* ---------- CRT tunnel ---------- */
@@ -51,7 +51,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: radial-gradient(60% 60% at 50% 50%, #1a0d3d 0%, #0a0616 55%, #030206 100%);
+  background: radial-gradient(60% 60% at 50% 50%, #0a0a0c 0%, #2a1366 55%, #6331d8 100%);
 }
 .tunnel-ring {
   position: absolute;
