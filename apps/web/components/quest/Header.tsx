@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTryDemo } from '../Landing';
+import { Mark } from '../Mark';
 
 const LINKS = [
   { href: '#hero', label: 'Press start' },
@@ -29,8 +30,13 @@ export function Header() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),14px)] md:px-8">
-        <a href="#" className="brand-logo text-xl text-brand-lime md:text-2xl" aria-label="Possession home">
-          Possession
+        <a
+          href="#"
+          className="brand-logo flex items-center gap-2 text-xl text-brand-lime md:text-2xl"
+          aria-label="Possession home"
+        >
+          <Mark size={34} />
+          <span className="hidden min-[380px]:inline">Possession</span>
         </a>
         <div className="flex items-center gap-2">
           <button type="button" onClick={tryDemo} disabled={!!busy} className="pill pill-fill min-h-[42px] px-5 text-sm">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/store/game';
 import { shortKey, usd } from '@/lib/format';
 import { Pixel } from './landing/Pixel';
+import { Mark } from './Mark';
 import { TabBar } from './TabBar';
 import { BALL, COIN, MASCOT } from './landing/sprites';
 
@@ -37,8 +38,11 @@ export function Shell({
               ←
             </Link>
           )}
+          <Link href="/" aria-label="Possession home" className="shrink-0 text-brand-lime">
+            <Mark size={30} />
+          </Link>
           {title && (
-            <h1 className="chrome-head truncate whitespace-nowrap text-[22px]">
+            <h1 className="chrome-head min-w-0 truncate whitespace-nowrap text-[16px]">
               {title}
             </h1>
           )}
