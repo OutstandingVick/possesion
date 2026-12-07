@@ -1,16 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Barlow_Condensed, Inter } from 'next/font/google';
+import { brandFontVars } from '@/components/landing/fonts';
 import { Providers } from '@/components/Providers';
 import { config } from '@/lib/config';
 import './globals.css';
 
-const display = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['600', '800'],
-  variable: '--font-display',
-  display: 'swap',
-});
-const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.siteUrl),
@@ -38,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={brandFontVars}>
       <body className="min-h-dvh text-white antialiased">
         <Providers>{children}</Providers>
       </body>
