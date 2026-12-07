@@ -149,21 +149,21 @@ export function SwipeDeck({
         <button
           disabled={disabled}
           onClick={() => commit('fade')}
-          className="font-display h-14 rounded-2xl border border-down/50 bg-down/15 text-xl font-extrabold text-down active:scale-95 disabled:opacity-40"
+          className="font-display h-14 rounded-full bg-down/15 text-sm text-down ring-1 ring-inset ring-down/60 active:scale-95 disabled:opacity-40"
         >
           ✕ Fade
         </button>
         <button
           disabled={disabled}
           onClick={() => commit('skip')}
-          className="font-display h-14 rounded-2xl border border-white/15 bg-white/5 text-xl font-extrabold active:scale-95 disabled:opacity-40"
+          className="font-display h-14 rounded-full bg-white/[0.06] text-sm ring-1 ring-inset ring-white/15 active:scale-95 disabled:opacity-40"
         >
           ↑ Skip
         </button>
         <button
           disabled={disabled}
           onClick={() => commit('back')}
-          className="font-display h-14 rounded-2xl border border-lime/60 bg-lime/15 text-xl font-extrabold text-lime active:scale-95 disabled:opacity-40"
+          className="font-display h-14 rounded-full bg-lime text-sm text-ink shadow-[0_0_22px_rgb(242_255_73/0.35)] active:scale-95 disabled:opacity-40"
         >
           ✓ Back
         </button>
