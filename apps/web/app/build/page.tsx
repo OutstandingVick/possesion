@@ -54,11 +54,18 @@ export default function Build() {
   return (
     <Shell back="/lobby" title="Build your squad">
       <ConnBanner />
-      <div className="mb-2 flex items-center justify-between text-xs text-white/60">
-        <span>
-          {picks.length}/{MAX_LEGS} picks · swipe → back, ← fade, ↑ skip
-        </span>
-        <span className="tabular-nums">{ngn(stake)}</span>
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="tag tag-lime">
+            {picks.length}/{MAX_LEGS} picks
+          </span>
+          <span className="flex gap-1" aria-hidden>
+            {Array.from({ length: MAX_LEGS }, (_, i) => (
+              <span key={i} className={`h-2 w-4 rounded-[2px] ${i < picks.length ? 'bg-lime' : 'bg-white/15'}`} />
+            ))}
+          </span>
+        </div>
+        <span className="tag tag-purple">{ngn(stake)}</span>
       </div>
 
       {full ? (
