@@ -41,6 +41,7 @@
     0 0 22px rgb(198 255 61 / 0.45);
 }
 
+@layer components {
 /* Glass panel with clipped arcade corners and a neon outline (set --edge) */
 .glass-clip {
   --edge: var(--color-brand-lime);
@@ -90,6 +91,8 @@
   background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
   mix-blend-mode: multiply;
 }
+}
+
 @keyframes blink {
   50% {
     opacity: 0;
