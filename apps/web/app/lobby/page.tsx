@@ -64,16 +64,14 @@ export default function Lobby() {
     <Shell back="/" title="Match lobby">
       <ConnBanner />
       {/* Fixture card */}
-      <section className="pitch-bg overflow-hidden rounded-[28px] border border-white/10 p-5">
-        <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-white/60">
-          Premier League · Anfield
-        </p>
+      <section className="glass cut-lg edge-lime overflow-hidden p-5">
+        <p className="mono-label text-center">Premier League · Anfield</p>
         <div className="mt-4 flex items-center justify-between">
           <Crest short={TEAMS.home.short} name={TEAMS.home.name} tone="bg-red-600" />
-          <span className="font-display text-3xl font-extrabold text-white/50">VS</span>
+          <span className="chrome-head text-3xl">VS</span>
           <Crest short={TEAMS.away.short} name={TEAMS.away.name} tone="bg-red-900" />
         </div>
-        <div className="mt-5 rounded-2xl bg-ink/60 p-4 text-center">
+        <div className="mt-5 rounded-2xl bg-black/50 p-4 text-center ring-1 ring-inset ring-white/5">
           {phase === 'preparing' && (
             <>
               <p className="text-xs uppercase tracking-widest text-white/60">
