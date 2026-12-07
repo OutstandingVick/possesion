@@ -1,13 +1,32 @@
 'use client';
 /** The arcade title screen: isometric logo, pixel props, blinking PRESS START. */
+import { useState } from 'react';
 import { Pixel } from './Pixel';
-import { BALL, STAR } from './sprites';
+import { burst } from './PixelBurst';
+import { BALL, COIN, STAR } from './sprites';
 
 export function CrtScreen({ progress }: { progress: number }) {
+  // Tap the screen to "insert a coin": purely for fun, the demo is free.
+  const [credits, setCredits] = useState(0);
   // Logo drifts up and the prompt fades as the camera pulls back.
   const lift = progress * -24;
   return (
-    <div className="crt flex h-full w-full flex-col items-center justify-center rounded-[18px] px-4">
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Insert coin (credits: ${credits})`}
+      onClick={(e) => {
+        setCredits((c) => Math.min(99, c + 1));
+        burst(e.clientX, e.clientY);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setCredits((c) => Math.min(99, c + 1));
+        }
+      }}
+      className="crt flex h-full w-full cursor-pointer flex-col items-center justify-center rounded-[18px] px-4"
+    >
       {/* perspective tunnel rings */}
       <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
         {[0, 1, 2, 3, 4].map((i) => (
@@ -30,7 +49,7 @@ export function CrtScreen({ progress }: { progress: number }) {
         <div className="mb-3 flex items-center gap-3">
           <Pixel sprite={STAR} size={18} className="float-y" />
           <span className="brand-text text-[10px] font-bold uppercase tracking-[0.35em] text-brand-purple-soft">
-            Insert coin
+            {credits ? 'Coin accepted' : 'Insert coin'}
           </span>
           <Pixel sprite={STAR} size={18} className="float-y" />
         </div>
@@ -43,6 +62,12 @@ export function CrtScreen({ progress }: { progress: number }) {
             Press start · scroll
           </span>
         </div>
+      </div>
+      <div className="absolute bottom-2 right-3 flex items-center gap-1.5">
+        <Pixel sprite={COIN} size={12} />
+        <span className="brand-text text-[10px] font-bold tracking-widest text-brand-lime">
+          CREDIT {String(credits).padStart(2, '0')}
+        </span>
       </div>
     </div>
   );
