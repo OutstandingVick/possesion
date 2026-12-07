@@ -15,7 +15,7 @@ export function ArcadeIntro() {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const p = useScrollProgress(ref);
-  const zoom = reduced ? 1 : 1 + (1 - seg(p, 0, 0.55)) * 1.6;
+  const zoom = reduced ? 1 : 1 + (1 - seg(p, 0, 0.55)) * 0.85;
   const tagline = reduced ? 1 : seg(p, 0.55, 0.85);
   const [ball, setBall] = useState({ x: 0, y: 0 });
 
