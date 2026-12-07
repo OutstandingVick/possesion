@@ -40,6 +40,24 @@ export default function Leaderboard() {
       {error && !rows && <Empty title="Can’t reach the match server">{error}</Empty>}
       {!rows && !error && <Spinner label="Loading rankings…" />}
       {rows && !rows.length && <Empty title="No squads yet">Be the first to lock one in.</Empty>}
+      {rows && rows.length >= 3 && (
+        <section aria-label="Top three" className="mb-4 grid grid-cols-3 items-end gap-2">
+          {[1, 0, 2].map((i) => {
+            const r = rows[i]!;
+            const h = ['h-28', 'h-20', 'h-16'][i];
+            return (
+              <div key={r.squad} className="flex flex-col items-center">
+                <span className="text-2xl">{['🥇', '🥈', '🥉'][i]}</span>
+                <span className="font-display mt-1 text-[11px]">{r.squad === squad ? 'You' : shortKey(r.owner)}</span>
+                <span className={`pixel-num mb-1 text-sm ${r.pnlPct >= 0 ? 'text-up' : 'text-down'}`}>{pct(r.pnlPct)}</span>
+                <div className={`glass cut-sm w-full ${h} ${i === 0 ? 'edge-lime !bg-lime/15' : 'edge-purple'} grid place-items-center`}>
+                  <span className="pixel-num text-2xl text-white/80">{i + 1}</span>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
       {rows && rows.length > 0 && (
         <ol className="flex flex-col gap-2">
           {rows.map((r) => {
