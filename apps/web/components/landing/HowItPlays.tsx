@@ -33,16 +33,16 @@ export function HowItPlays() {
   const ref = useRef<HTMLElement>(null);
   const seen = useInView(ref, 0.15);
   return (
-    <section ref={ref} aria-label="How to play" className="mx-auto w-full max-w-[440px] px-5 py-14">
+    <section ref={ref} aria-label="How to play" className="mx-auto w-full max-w-[440px] px-5 py-14 lg:max-w-5xl">
       <p className="brand-text text-xs font-bold uppercase tracking-[0.3em] text-brand-purple-soft">
         How to play
       </p>
       <h2 className="brand-display chrome-text mt-2 text-[34px]">Three levels. One match.</h2>
-      <ol className="mt-6 flex flex-col gap-3">
+      <ol className="mt-6 flex flex-col gap-3 lg:grid lg:grid-cols-3">
         {LEVELS.map((l, i) => (
           <li
             key={l.n}
-            className="glass-clip flex items-center gap-4 p-4 transition-all duration-500"
+            className="glass-clip flex items-center gap-4 p-4 transition-all duration-500 lg:flex-col lg:items-start lg:p-6"
             style={{
               ['--edge' as string]: l.edge,
               opacity: seen ? 1 : 0,

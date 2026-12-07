@@ -33,10 +33,15 @@ export default function Landing() {
         <ArcadeIntro />
         <Marquee />
         <HowItPlays />
-        <LiveScoreboard />
-        <SwipeToy />
-        <WhySolana />
-        <LiveLeaders />
+        {/* Desktop: pairs side by side; phones stack them. */}
+        <div className="mx-auto lg:grid lg:max-w-5xl lg:grid-cols-2 lg:items-start">
+          <LiveScoreboard />
+          <SwipeToy />
+        </div>
+        <div className="mx-auto lg:grid lg:max-w-5xl lg:grid-cols-2 lg:items-start">
+          <WhySolana />
+          <LiveLeaders />
+        </div>
         <PressStart />
       </main>
       <div className="relative z-10">
