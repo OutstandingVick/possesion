@@ -137,11 +137,11 @@ export default function Live() {
 
       {confirmLeg && (
         <div
-          className="fixed inset-0 z-40 flex items-end bg-black/60"
+          className="fixed inset-0 z-40 flex items-end bg-black/70 backdrop-blur-sm"
           onClick={() => setConfirm(null)}
         >
           <div
-            className="mx-auto w-full max-w-[440px] rounded-t-3xl border-t border-white/10 bg-pitch-900 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
+            className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#120f1c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-xs uppercase tracking-widest text-white/50">
