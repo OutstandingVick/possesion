@@ -1,4 +1,5 @@
 'use client';
+import { IconBrandX, IconDownload, IconShare3 } from '@tabler/icons-react';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { Button, Shell, Spinner } from '@/components/ui';
@@ -54,12 +55,13 @@ function ShareInner() {
           rel="noreferrer"
           className="font-display flex h-14 items-center justify-center gap-2 rounded-full bg-lime text-[15px] text-ink shadow-[0_0_28px_rgb(242_255_73/0.35)]"
         >
-          Share to 𝕏
+          <IconBrandX size={20} aria-hidden /> Share to X
         </a>
         <Button variant="ghost" onClick={nativeShare}>
-          More options
+          <IconShare3 size={18} aria-hidden /> More options
         </Button>
         <a href={img} download="possession-squad.png" className="mono-label text-center">
+          <IconDownload size={14} className="mr-1 inline align-[-0.15em]" aria-hidden />
           Download image
         </a>
       </div>
