@@ -2,8 +2,13 @@
 
 /* ---------- room ---------- */
 .room {
-  background-color: #050407;
-  background-image: radial-gradient(120% 80% at 50% 0%, rgb(99 49 216 / 0.12), transparent 60%);
+  background-color: #6331d8;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px),
+    radial-gradient(120% 70% at 50% 0%, rgb(10 10 12 / 0.35), transparent 60%);
+  background-size:
+    14px 14px,
+    100% 100%;
 }
 
 /* Soft colour blobs that sit behind cabinets */
