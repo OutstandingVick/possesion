@@ -72,8 +72,9 @@ export function Button({
   const styles = {
     primary:
       'bg-lime text-ink shadow-[0_0_28px_rgb(242_255_73/0.35)] disabled:bg-white/12 disabled:text-white/45 disabled:shadow-none',
-    ghost: 'bg-white/8 text-white border border-white/12 disabled:opacity-50',
-    danger: 'bg-down/90 text-white disabled:opacity-50',
+    ghost:
+      'bg-white/[0.06] text-white ring-1 ring-inset ring-brand-purple-soft/50 backdrop-blur disabled:opacity-50',
+    danger: 'bg-down/15 text-down ring-1 ring-inset ring-down/60 disabled:opacity-50',
   }[variant];
   return (
     <button
