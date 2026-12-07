@@ -31,7 +31,7 @@ export function ArcadeIntro() {
     <section ref={ref} aria-label="Possession arcade" className={reduced ? '' : 'h-[260vh]'}>
       <div className="sticky top-0 flex h-dvh flex-col items-center justify-center overflow-hidden">
         <div
-          className="relative w-[min(92vw,420px)] will-change-transform"
+          className="relative w-[min(92vw,420px)] will-change-transform lg:w-[520px]"
           style={{ transform: `scale(${zoom})`, transformOrigin: '50% 34%' }}
         >
           {/* marquee */}
