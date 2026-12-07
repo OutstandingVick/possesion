@@ -9,10 +9,10 @@ import { Cabinet } from './Cabinet';
 import { Tunnel } from './Tunnel';
 
 // Screen box inside the cabinet, as fractions of the cabinet (see .cab-bezel in quest.css).
-const SCREEN_W = 0.88 * 0.9;
-const SCREEN_H = 0.4 * 0.9;
-const SCREEN_CY = 0.13 + 0.2;
-const RATIO = 640 / 300;
+const SCREEN_W = 0.76;
+const SCREEN_H = 0.4;
+const SCREEN_CY = 0.09 + 0.23;
+const RATIO = 500 / 300;
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 

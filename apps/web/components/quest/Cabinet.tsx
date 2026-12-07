@@ -1,7 +1,7 @@
 'use client';
 /**
- * A dimensional arcade cabinet built from CSS 3D faces: lacquered body, blue neon side trims,
- * recessed CRT, a lit control deck (joystick, colour buttons, glowing start button) and coin door.
+ * A dimensional handheld console built from CSS 3D faces: rounded shell with neon side trims,
+ * a screen bezel with power LED, d-pad, A/B buttons, select/start pills and a speaker grille.
  * `screen` is rendered inside the CRT; `yaw`/`pitch` angle the whole machine.
  */
 import type { CSSProperties, ReactNode } from 'react';
@@ -40,7 +40,7 @@ export function Cabinet({
         <div className="cab-face cab-front" aria-hidden />
         <div className="cab-front-wrap">
           <div className="cab-marquee">
-            <span className="brand-logo text-brand-lime" style={{ fontSize: `calc(${w} * 0.075)` }}>
+            <span className="brand-logo text-brand-lime" style={{ fontSize: `calc(${w} * 0.06)` }}>
               {marquee}
             </span>
           </div>
@@ -51,15 +51,19 @@ export function Cabinet({
             </div>
           </div>
           <div className="cab-deck">
-            <span className="cab-stick" aria-hidden />
-            <span className="cab-btn" style={{ '--c': '#e8364f' } as CSSProperties} aria-hidden />
-            <span className="cab-btn" style={{ '--c': '#3b8bff' } as CSSProperties} aria-hidden />
-            {onStart ? (
-              <button type="button" className="cab-big" aria-label="Start" onClick={onStart} />
-            ) : (
-              <span className="cab-big" aria-hidden />
-            )}
-            <span className="cab-btn" style={{ '--c': '#f2ff49' } as CSSProperties} aria-hidden />
+            <span className="cab-dpad" aria-hidden />
+            <div className="cab-ab" aria-hidden>
+              <span className="cab-btn" style={{ '--c': '#e8364f' } as CSSProperties} />
+              <span className="cab-btn" style={{ '--c': '#f2ff49' } as CSSProperties} />
+            </div>
+            <div className="cab-pills">
+              <span className="cab-pill" aria-hidden />
+              {onStart ? (
+                <button type="button" className="cab-big" aria-label="Start" onClick={onStart} />
+              ) : (
+                <span className="cab-big" aria-hidden />
+              )}
+            </div>
           </div>
           <div className="cab-coin" aria-hidden>
             <span />
