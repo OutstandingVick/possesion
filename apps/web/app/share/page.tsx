@@ -31,7 +31,7 @@ function ShareInner() {
   return (
     <Shell back="/result" title="Share">
       <div
-        className="relative overflow-hidden rounded-2xl border border-white/10 bg-pitch-900"
+        className="glass cut-lg edge-lime relative overflow-hidden"
         style={{ aspectRatio: '1200 / 630' }}
       >
         {!loaded && (
@@ -52,14 +52,14 @@ function ShareInner() {
           href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
           target="_blank"
           rel="noreferrer"
-          className="font-display glow-lime flex h-14 items-center justify-center gap-2 rounded-2xl bg-lime text-xl font-extrabold text-ink"
+          className="font-display flex h-14 items-center justify-center gap-2 rounded-full bg-lime text-[15px] text-ink shadow-[0_0_28px_rgb(242_255_73/0.35)]"
         >
           Share to 𝕏
         </a>
         <Button variant="ghost" onClick={nativeShare}>
           More options
         </Button>
-        <a href={img} download="possession-squad.png" className="text-center text-sm text-white/60">
+        <a href={img} download="possession-squad.png" className="mono-label text-center">
           Download image
         </a>
       </div>
