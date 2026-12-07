@@ -135,27 +135,27 @@ export default function Build() {
               const m = markets.find((x) => x.market === editPick.market)!;
               return (
                 <>
-                  <p className="text-xs uppercase tracking-widest text-white/50">
+                  <p className="mono-label">
                     {editPick.side === 'yes' ? 'Backing' : 'Fading'} ·{' '}
                     {implied(sidePrice(m, editPick.side))} chance
                   </p>
-                  <h3 className="font-display text-3xl font-extrabold">{marketCopy(m).title}</h3>
+                  <h3 className="chrome-head mt-1 text-2xl">{marketCopy(m).title}</h3>
                   <div className="mt-4 flex items-center justify-between">
                     <button
-                      className="h-12 w-12 rounded-full bg-white/10 text-2xl"
+                      className="h-12 w-12 rounded-full bg-white/10 text-2xl ring-1 ring-inset ring-white/15"
                       aria-label="Less"
                       onClick={() => setPickStake(editPick.market, editPick.stake - 1)}
                     >
                       −
                     </button>
                     <div className="text-center">
-                      <p className="font-display text-4xl font-extrabold tabular-nums">
+                      <p className="pixel-num text-3xl text-lime">
                         {ngn(editPick.stake)}
                       </p>
                       <p className="text-sm text-white/55">{usd(editPick.stake)}</p>
                     </div>
                     <button
-                      className="h-12 w-12 rounded-full bg-white/10 text-2xl"
+                      className="h-12 w-12 rounded-full bg-white/10 text-2xl ring-1 ring-inset ring-white/15"
                       aria-label="More"
                       onClick={() => setPickStake(editPick.market, editPick.stake + 1)}
                     >
