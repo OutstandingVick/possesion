@@ -23,7 +23,10 @@ export function CrtScreen({ progress }: { progress: number }) {
           />
         ))}
       </div>
-      <div className="relative flex flex-col items-center" style={{ transform: `translateY(${lift}px)` }}>
+      <div
+        className="relative flex flex-col items-center"
+        style={{ transform: `translateY(${lift}px)` }}
+      >
         <div className="mb-3 flex items-center gap-3">
           <Pixel sprite={STAR} size={18} className="float-y" />
           <span className="brand-text text-[10px] font-bold uppercase tracking-[0.35em] text-brand-purple-soft">

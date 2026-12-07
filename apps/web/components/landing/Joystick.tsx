@@ -51,7 +51,9 @@ export function Joystick({ onMove }: { onMove?: (dx: number, dy: number) => void
     >
       <div
         className="absolute bottom-1/2 left-1/2 h-9 w-2.5 origin-bottom -translate-x-1/2 rounded-full bg-gradient-to-b from-zinc-300 to-zinc-600 transition-transform duration-150"
-        style={{ transform: `translateX(-50%) rotate(${tilt.x * 28}deg) scaleY(${1 - Math.abs(tilt.y) * 0.25})` }}
+        style={{
+          transform: `translateX(-50%) rotate(${tilt.x * 28}deg) scaleY(${1 - Math.abs(tilt.y) * 0.25})`,
+        }}
       />
       <div
         className="absolute h-9 w-9 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#b98cff_35%,#4b1a9e)] shadow-[0_6px_14px_rgb(0_0_0/0.6)] transition-transform duration-150"

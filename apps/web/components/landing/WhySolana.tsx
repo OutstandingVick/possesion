@@ -19,7 +19,10 @@ export function WhySolana() {
       <div className="crt mt-6 rounded-[20px] p-5">
         <ol className="relative flex flex-col gap-3">
           {ROWS.map((r, i) => (
-            <li key={r.label} className="flex items-baseline gap-3 border-b border-dashed border-white/10 pb-3 last:border-0 last:pb-0">
+            <li
+              key={r.label}
+              className="flex items-baseline gap-3 border-b border-dashed border-white/10 pb-3 last:border-0 last:pb-0"
+            >
               <span className="brand-logo text-lg text-brand-purple-soft">{i + 1}</span>
               <span className="brand-text flex-1 text-sm text-white/80">{r.label}</span>
               <span className="brand-display lime-text text-2xl">{r.node}</span>

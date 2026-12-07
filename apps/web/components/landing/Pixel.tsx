@@ -23,7 +23,8 @@ export function Pixel({
       let end = x + 1;
       while (end < row.length && row[end] === c) end++;
       const fill = sprite.palette[c];
-      if (c !== '.' && fill) rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={end - x} height={1} fill={fill} />);
+      if (c !== '.' && fill)
+        rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={end - x} height={1} fill={fill} />);
       x = end;
     }
   });

@@ -1,10 +1,22 @@
 /** Scrolling arcade ticker between sections. */
-const ITEMS = ['Own the match', '★', 'Back · Fade · Cash out', '★', 'Live on Solana', '★', 'No signup demo', '★'];
+const ITEMS = [
+  'Own the match',
+  '★',
+  'Back · Fade · Cash out',
+  '★',
+  'Live on Solana',
+  '★',
+  'No signup demo',
+  '★',
+];
 
 export function Marquee() {
   const row = [...ITEMS, ...ITEMS];
   return (
-    <div aria-hidden className="overflow-hidden border-y-2 border-brand-purple bg-brand-purple py-2.5">
+    <div
+      aria-hidden
+      className="overflow-hidden border-y-2 border-brand-purple bg-brand-purple py-2.5"
+    >
       <div className="marquee-track">
         {row.map((t, i) => (
           <span

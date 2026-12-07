@@ -24,7 +24,8 @@ export function ArcadeIntro() {
       x: Math.max(-110, Math.min(110, b.x + dx * 18)),
       y: Math.max(-50, Math.min(50, b.y + dy * 14)),
     }));
-  const start = () => document.getElementById('press-start')?.scrollIntoView({ behavior: 'smooth' });
+  const start = () =>
+    document.getElementById('press-start')?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <section ref={ref} aria-label="Possession arcade" className={reduced ? '' : 'h-[260vh]'}>
@@ -35,7 +36,9 @@ export function ArcadeIntro() {
         >
           {/* marquee */}
           <div className="mx-3 rounded-t-[22px] bg-gradient-to-b from-brand-purple to-brand-purple-deep px-4 py-2 text-center shadow-[0_0_40px_rgb(139_61_255/0.6)]">
-            <span className="brand-display text-sm tracking-[0.25em] text-white">Possession arcade</span>
+            <span className="brand-display text-sm tracking-[0.25em] text-white">
+              Possession arcade
+            </span>
           </div>
           {/* cabinet body */}
           <div className="rounded-[26px] border-2 border-brand-purple/50 bg-gradient-to-b from-[#1a0f30] to-[#0d0818] p-3 shadow-[0_30px_80px_rgb(0_0_0/0.8)]">
@@ -44,7 +47,9 @@ export function ArcadeIntro() {
               <div
                 aria-hidden
                 className="pointer-events-none absolute left-1/2 top-[78%] transition-transform duration-150"
-                style={{ transform: `translate(calc(-50% + ${ball.x}px), calc(-50% + ${ball.y}px))` }}
+                style={{
+                  transform: `translate(calc(-50% + ${ball.x}px), calc(-50% + ${ball.y}px))`,
+                }}
               >
                 <Pixel sprite={BALL} size={26} />
               </div>
@@ -53,9 +58,24 @@ export function ArcadeIntro() {
             <div className="mt-3 flex items-center justify-between rounded-[18px] bg-gradient-to-b from-[#24163f] to-[#120a22] px-5 py-4">
               <Joystick onMove={nudge} />
               <div className="flex items-end gap-2">
-                <ArcadeButton color="purple" label="Kick left" size={34} onPress={() => nudge(-2, -1)} />
-                <ArcadeButton color="purple" label="Kick right" size={34} onPress={() => nudge(2, -1)} />
-                <ArcadeButton color="lime" label="Start: jump to the demo" size={48} onPress={start} />
+                <ArcadeButton
+                  color="purple"
+                  label="Kick left"
+                  size={34}
+                  onPress={() => nudge(-2, -1)}
+                />
+                <ArcadeButton
+                  color="purple"
+                  label="Kick right"
+                  size={34}
+                  onPress={() => nudge(2, -1)}
+                />
+                <ArcadeButton
+                  color="lime"
+                  label="Start: jump to the demo"
+                  size={48}
+                  onPress={start}
+                />
               </div>
             </div>
           </div>
@@ -65,7 +85,9 @@ export function ArcadeIntro() {
           className="mt-8 px-6 text-center"
           style={{ opacity: tagline, transform: `translateY(${(1 - tagline) * 24}px)` }}
         >
-          <p className="brand-display chrome-text text-[clamp(28px,8vw,56px)]">Don&apos;t bet on the match.</p>
+          <p className="brand-display chrome-text text-[clamp(28px,8vw,56px)]">
+            Don&apos;t bet on the match.
+          </p>
           <p className="brand-display lime-text mt-1 text-[clamp(32px,9vw,64px)]">Own it.</p>
         </div>
       </div>

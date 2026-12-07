@@ -36,7 +36,9 @@ export function SwipeToy() {
       <div className="relative mt-6 h-[210px] select-none" style={{ touchAction: 'pan-y' }}>
         {top ? (
           <>
-            {deck[1] && <div className="glass-clip absolute inset-0 translate-y-3 scale-95 opacity-50" />}
+            {deck[1] && (
+              <div className="glass-clip absolute inset-0 translate-y-3 scale-95 opacity-50" />
+            )}
             <div
               role="group"
               aria-label={`${top.label}. Drag right to back, left to fade.`}
@@ -53,7 +55,12 @@ export function SwipeToy() {
               }}
               className="glass-clip absolute inset-0 flex cursor-grab flex-col items-center justify-center gap-2 bg-gradient-to-b from-brand-purple/30 to-black/40"
               style={{
-                ['--edge' as string]: dx > 30 ? 'var(--color-brand-lime)' : dx < -30 ? '#ff5470' : 'var(--color-brand-purple)',
+                ['--edge' as string]:
+                  dx > 30
+                    ? 'var(--color-brand-lime)'
+                    : dx < -30
+                      ? '#ff5470'
+                      : 'var(--color-brand-purple)',
                 transform: `translateX(${dx}px) rotate(${dx / 16}deg)`,
                 transition: start.current === null ? 'transform 0.2s ease-out' : 'none',
               }}

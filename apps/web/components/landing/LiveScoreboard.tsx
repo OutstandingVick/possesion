@@ -7,7 +7,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from './hooks';
 
 type Moment = { id: string; label: string; yes: number };
-type Beat = { minute: number; text: string; score?: [number, number]; move: Record<string, number> };
+type Beat = {
+  minute: number;
+  text: string;
+  score?: [number, number];
+  move: Record<string, number>;
+};
 
 const START: Moment[] = [
   { id: 'goals', label: '3+ goals', yes: 42 },
@@ -42,7 +47,9 @@ export function LiveScoreboard() {
         setFlash([]);
       } else {
         const b = BEATS[next]!;
-        setMoments((ms) => ms.map((m) => (b.move[m.id] !== undefined ? { ...m, yes: b.move[m.id]! } : m)));
+        setMoments((ms) =>
+          ms.map((m) => (b.move[m.id] !== undefined ? { ...m, yes: b.move[m.id]! } : m)),
+        );
         setFlash(Object.keys(b.move));
       }
       return next;
@@ -56,7 +63,11 @@ export function LiveScoreboard() {
   }, [seen, reduced, fire]);
 
   return (
-    <section ref={ref} aria-label="How a live match feels" className="mx-auto w-full max-w-[440px] px-5 py-14">
+    <section
+      ref={ref}
+      aria-label="How a live match feels"
+      className="mx-auto w-full max-w-[440px] px-5 py-14"
+    >
       <p className="brand-text text-xs font-bold uppercase tracking-[0.3em] text-brand-purple-soft">
         Level 0 · Watch it move
       </p>
@@ -71,7 +82,10 @@ export function LiveScoreboard() {
           </span>
           <span className="brand-display text-lg text-white">MUN</span>
         </div>
-        <p className="brand-text relative mt-2 h-5 text-center text-sm font-bold text-brand-lime" aria-live="polite">
+        <p
+          className="brand-text relative mt-2 h-5 text-center text-sm font-bold text-brand-lime"
+          aria-live="polite"
+        >
           {beat ? beat.text : 'Kick-off'}
         </p>
       </div>
@@ -81,7 +95,11 @@ export function LiveScoreboard() {
           <li
             key={m.id}
             className="glass-clip px-4 py-3"
-            style={{ ['--edge' as string]: flash.includes(m.id) ? 'var(--color-brand-lime)' : 'var(--color-brand-purple)' }}
+            style={{
+              ['--edge' as string]: flash.includes(m.id)
+                ? 'var(--color-brand-lime)'
+                : 'var(--color-brand-purple)',
+            }}
           >
             <div className="flex items-baseline justify-between">
               <span className="brand-text font-bold">{m.label}</span>

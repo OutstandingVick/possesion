@@ -13,7 +13,8 @@ export function ArcadeButton({
 }) {
   const tone = {
     lime: 'from-[#eaffb0] via-brand-lime to-[#6f9a12] shadow-[0_0_24px_rgb(198_255_61/0.55)]',
-    purple: 'from-[#e3d0ff] via-brand-purple to-brand-purple-deep shadow-[0_0_20px_rgb(139_61_255/0.55)]',
+    purple:
+      'from-[#e3d0ff] via-brand-purple to-brand-purple-deep shadow-[0_0_20px_rgb(139_61_255/0.55)]',
     white: 'from-white via-zinc-200 to-zinc-500',
   }[color];
   return (
