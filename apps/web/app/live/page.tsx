@@ -42,7 +42,7 @@ export default function Live() {
   const confirmLeg = confirm !== null ? legs[confirm] : undefined;
 
   return (
-    <Shell className="gap-3">
+    <Shell className="gap-3" tabs={status !== 'fullTime'}>
       <ConnBanner />
       <Scoreboard />
       <Ticker max={3} />
