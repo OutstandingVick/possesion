@@ -16,13 +16,15 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
         hint === 'back' ? 'edge-lime' : hint === 'fade' ? 'edge-down' : 'edge-purple'
       }`}
     >
-      <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-white/60">
-        <span>Moment #{m.marketId}</span>
-        <span>{m.count > 0 ? `${m.count} so far` : 'Live market'}</span>
+      <div className="flex items-center justify-between">
+        <span className="mono-label">Moment #{m.marketId}</span>
+        <span className={`tag ${m.count > 0 ? 'tag-lime' : 'tag-purple'}`}>
+          {m.count > 0 ? `${m.count} so far` : 'Live market'}
+        </span>
       </div>
       <div>
         <div className="text-6xl">{c.emoji}</div>
-        <h2 className="font-display mt-3 text-[44px] font-extrabold leading-[0.95]">{c.title}</h2>
+        <h2 className="chrome-head mt-3 text-[30px]">{c.title}</h2>
       </div>
       <div>
         <div className="mb-2 flex justify-between font-display text-2xl font-extrabold">
