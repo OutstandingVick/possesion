@@ -71,14 +71,14 @@ export function Button({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' }) {
   const styles = {
     primary:
-      'bg-lime text-ink glow-lime disabled:bg-white/15 disabled:text-white/50 disabled:shadow-none',
+      'bg-lime text-ink shadow-[0_0_28px_rgb(242_255_73/0.35)] disabled:bg-white/12 disabled:text-white/45 disabled:shadow-none',
     ghost: 'bg-white/8 text-white border border-white/12 disabled:opacity-50',
     danger: 'bg-down/90 text-white disabled:opacity-50',
   }[variant];
   return (
     <button
       {...props}
-      className={`font-display flex h-14 items-center justify-center gap-2 rounded-2xl px-6 text-xl font-extrabold tracking-wide transition active:scale-[0.97] ${styles} ${className}`}
+      className={`font-display flex h-14 items-center justify-center gap-2 rounded-full px-6 text-[15px] tracking-wide transition active:scale-[0.97] ${styles} ${className}`}
     >
       {children}
     </button>
