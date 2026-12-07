@@ -44,3 +44,37 @@ export const COIN: Sprite = {
     '...kkkkk...',
   ],
 };
+
+export const TROPHY: Sprite = {
+  palette: { k: K, l: L, d: '#7fa81c', w: W, p: P },
+  rows: [
+    'kkkkkkkkkkkkk',
+    'kllwlllllllkk',
+    'kklwllllllkk.',
+    'k.klllllldk.k',
+    'k.kllllllld.k',
+    '.kklllllldkk.',
+    '...klllldk...',
+    '....kllkk....',
+    '.....kdk.....',
+    '....kkkkk....',
+    '...kpppppk...',
+    '..kpppppppk..',
+    '..kkkkkkkkk..',
+  ],
+};
+
+export const WHISTLE: Sprite = {
+  palette: { k: K, s: S, p: P, w: W, g: G },
+  rows: [
+    '.......kkk..',
+    '......kgggk.',
+    '..kkkkkgwgk.',
+    '.kssssskggk.',
+    'kswssssskk..',
+    'kssssskkpk..',
+    'ksssssk.k...',
+    '.kssssk.....',
+    '..kkkk......',
+  ],
+};
