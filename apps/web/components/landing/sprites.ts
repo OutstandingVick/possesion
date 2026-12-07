@@ -78,3 +78,67 @@ export const WHISTLE: Sprite = {
     '..kkkk......',
   ],
 };
+
+export const BOOT: Sprite = {
+  palette: { k: K, l: L, p: P, w: W, d: D },
+  rows: [
+    '..kkkk.......',
+    '..kppk.......',
+    '..kppk.......',
+    '..kpwk.......',
+    '..kppkkkk....',
+    '.kpppppppkk..',
+    '.kpllllllppk.',
+    'kppppppppppk.',
+    'kkkkkkkkkkkkk',
+    '.w..w..w..w..',
+  ],
+};
+
+/** Possession's mascot: a pixel ball-head with a grin. */
+export const MASCOT: Sprite = {
+  palette: { k: K, w: W, l: L, p: P, g: G },
+  rows: [
+    '...kkkkkkk...',
+    '..kwwwwwwwk..',
+    '.kwwwkkkwwwk.',
+    'kwwwwwwwwwwwk',
+    'kwwkkwwwkkwwk',
+    'kwwkkwwwkkwwk',
+    'kwwwwwwwwwwwk',
+    'kwlwwwwwwwlwk',
+    'kwwkwwwwwkwwk',
+    '.kwwkkkkkwwk.',
+    '..kwwwwwwwk..',
+    '...kkkkkkk...',
+  ],
+};
+
+export const STAR: Sprite = {
+  palette: { k: K, l: L },
+  rows: [
+    '....k....',
+    '...klk...',
+    'kkkklkkkk',
+    'klllllllk',
+    '.klllllk.',
+    '..klllk..',
+    '.klkkklk.',
+    'kk.....kk',
+  ],
+};
+
+export const ARROW_UP: Sprite = {
+  palette: { k: K, s: S, p: P },
+  rows: [
+    '....kk....',
+    '...kssk...',
+    '..ksssskk.',
+    '.kssssssk.',
+    'kkkpssskkk',
+    '...kssk...',
+    '...kssk...',
+    '...kppk...',
+    '...kkkk...',
+  ],
+};
