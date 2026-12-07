@@ -9,7 +9,7 @@ import { requestWallet } from './Providers';
 import { Button } from './ui';
 
 /** "Try the demo": burner wallet -> faucet -> fresh match -> lobby. */
-export function LandingCtas() {
+export function LandingCtas({ brand = false }: { brand?: boolean } = {}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const walletKind = useGame((s) => s.walletKind);
@@ -57,12 +57,18 @@ export function LandingCtas() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Button onClick={tryDemo} disabled={!!busy} aria-busy={busy === 'demo'}>
+      <Button
+        onClick={tryDemo}
+        disabled={!!busy}
+        aria-busy={busy === 'demo'}
+        className={brand ? 'brand-cta' : ''}
+      >
         {busy === 'demo' ? <span className="animate-spin-slow">⚽</span> : null}
         {busy === 'demo' ? 'Setting you up…' : 'Try the demo'}
       </Button>
       <Button
         variant="ghost"
+        className={brand ? 'brand-cta brand-cta-ghost' : ''}
         disabled={!!busy}
         onClick={() => {
           setBusy('wallet');

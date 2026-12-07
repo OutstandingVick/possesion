@@ -132,3 +132,16 @@
     animation: none;
   }
 }
+
+/* Landing CTAs: brand type, clipped corners, chunky drop shadow */
+.brand-cta {
+  font-family: var(--font-brand-display), system-ui, sans-serif !important;
+  font-size: 16px !important;
+  letter-spacing: 0.08em;
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+.brand-cta-ghost {
+  background: rgb(139 61 255 / 0.22) !important;
+  border-color: var(--color-brand-purple) !important;
+}

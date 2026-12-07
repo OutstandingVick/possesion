@@ -30,7 +30,7 @@ export function PressStart() {
         <div className="my-4 flex justify-center">
           <Pixel sprite={TROPHY} size={56} />
         </div>
-        <LandingCtas />
+        <LandingCtas brand />
       </div>
     </section>
   );
