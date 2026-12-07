@@ -6,6 +6,7 @@ import { Footer } from '@/components/landing/Footer';
 import { HowItPlays } from '@/components/landing/HowItPlays';
 import { LiveScoreboard } from '@/components/landing/LiveScoreboard';
 import { Marquee } from '@/components/landing/Marquee';
+import { PixelBurst } from '@/components/landing/PixelBurst';
 import { PressStart } from '@/components/landing/PressStart';
 import { SwipeToy } from '@/components/landing/SwipeToy';
 import { WhySolana } from '@/components/landing/WhySolana';
@@ -24,6 +25,7 @@ export default function Landing() {
       </nav>
 
       <FloatingSprites />
+      <PixelBurst />
       <main className="relative z-10">
         <ArcadeIntro />
         <Marquee />

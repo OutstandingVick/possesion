@@ -1,4 +1,5 @@
 'use client';
+import { burst } from './PixelBurst';
 /** Chunky round arcade button that visibly sinks when pressed. */
 export function ArcadeButton({
   color,
@@ -21,8 +22,10 @@ export function ArcadeButton({
     <button
       type="button"
       aria-label={label}
-      onClick={() => {
+      onClick={(e) => {
         navigator.vibrate?.(10);
+        const r = e.currentTarget.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2);
         onPress?.();
       }}
       className="group relative rounded-full bg-black/70 p-1.5 ring-2 ring-white/10"
