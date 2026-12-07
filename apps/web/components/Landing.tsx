@@ -8,8 +8,8 @@ import { useGame } from '@/store/game';
 import { requestWallet } from './Providers';
 import { Button } from './ui';
 
-/** "Try the demo": burner wallet -> faucet -> fresh match -> lobby. */
-export function LandingCtas({ brand = false }: { brand?: boolean } = {}) {
+/** "Try the demo": burner wallet -> faucet -> fresh match -> lobby. Shared by every landing CTA. */
+export function useTryDemo() {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const walletKind = useGame((s) => s.walletKind);
@@ -55,6 +55,15 @@ export function LandingCtas({ brand = false }: { brand?: boolean } = {}) {
     }
   };
 
+  const connect = () => {
+    setBusy('wallet');
+    requestWallet();
+  };
+  return { busy, tryDemo, connect };
+}
+
+export function LandingCtas({ brand = false }: { brand?: boolean } = {}) {
+  const { busy, tryDemo, connect } = useTryDemo();
   return (
     <div className="flex flex-col gap-3">
       <Button
@@ -70,10 +79,7 @@ export function LandingCtas({ brand = false }: { brand?: boolean } = {}) {
         variant="ghost"
         className={brand ? 'brand-cta brand-cta-ghost' : ''}
         disabled={!!busy}
-        onClick={() => {
-          setBusy('wallet');
-          requestWallet();
-        }}
+        onClick={connect}
       >
         Connect wallet
       </Button>
