@@ -31,7 +31,7 @@ export function LegBubbles({
       {bubbles.map((b, i) => {
         const d = 64 + 54 * Math.sqrt(b.stake / max);
         const open = !b.status || b.status === 'open';
-        const tone = open ? COLOR[b.side] : COLOR[b.status!];
+        const tone = open ? COLOR[b.side] : COLOR[b.status as 'won' | 'lost' | 'sold'];
         const dark = open && b.side === 'yes';
         return (
           <button
