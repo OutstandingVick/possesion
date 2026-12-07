@@ -1,4 +1,5 @@
 'use client';
+import { IconFlame, IconTrophy } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Glyph } from '@/components/Glyph';
@@ -126,7 +127,7 @@ export default function Result() {
             href="/leaderboard"
             className="tag tag-purple mt-3 !py-1.5"
           >
-            🏆 #{rank.rank} of {board?.length} on the leaderboard
+            <IconTrophy size={13} aria-hidden /> #{rank.rank} of {board?.length} on the leaderboard
           </Link>
         )}
       </section>
@@ -148,7 +149,7 @@ export default function Result() {
           </div>
         </div>
         <div className="glass cut-sm edge-pink flex flex-col items-center justify-center px-4">
-          <span className="text-xl leading-none">🔥</span>
+          <IconFlame size={22} className="text-[#ff5cbe]" aria-hidden />
           <span className="pixel-num mt-1 text-xl text-white">{progress.streak}</span>
           <span className="mono-label !text-[9px]">streak</span>
         </div>
