@@ -6,11 +6,11 @@ import { useTryDemo } from '../Landing';
 import { Mark } from '../Mark';
 
 const LINKS = [
-  { href: '#hero', label: 'Press start' },
-  { href: '#join', label: 'Play with friends' },
-  { href: '#feature-pick', label: 'How it plays' },
-  { href: '#options', label: 'Your squad' },
-  { href: '/leaderboard', label: 'Leaderboard' },
+  { href: '#hero', label: 'Start' },
+  { href: '#join', label: 'Friends' },
+  { href: '#feature-pick', label: 'Gameplay' },
+  { href: '#options', label: 'Squad' },
+  { href: '/leaderboard', label: 'Board' },
 ];
 
 export function Header() {
@@ -40,7 +40,7 @@ export function Header() {
         </a>
         <div className="flex items-center gap-2">
           <button type="button" onClick={tryDemo} disabled={!!busy} className="pill pill-fill min-h-[42px] px-5 text-sm">
-            {busy === 'demo' ? 'Loading…' : 'Try the demo'}
+            {busy === 'demo' ? 'Loading…' : 'Kick off'}
           </button>
           <button
             type="button"
@@ -61,21 +61,35 @@ export function Header() {
       {open && (
         <nav
           aria-label="Menu"
-          className="room fixed inset-0 z-40 flex flex-col justify-center gap-2 px-8"
+          className="menu-room fixed inset-0 z-40 grid place-items-center overflow-hidden px-6"
           onClick={() => setOpen(false)}
         >
-          <div aria-hidden className="glow-blob glow-purple left-[10%] top-[20%] h-[50vmin] w-[50vmin]" />
-          {LINKS.map((l, k) =>
-            l.href.startsWith('/') ? (
-              <Link key={l.href} href={l.href} className="q-h1 screen-in relative text-[clamp(32px,7vw,72px)] text-white hover:text-brand-lime" style={{ animationDelay: `${k * 40}ms` }}>
-                {l.label}
-              </Link>
-            ) : (
-              <a key={l.href} href={l.href} className="q-h1 screen-in relative text-[clamp(32px,7vw,72px)] text-white hover:text-brand-lime" style={{ animationDelay: `${k * 40}ms` }}>
-                {l.label}
-              </a>
-            ),
-          )}
+          <div aria-hidden className="menu-floor" />
+          <div aria-hidden className="menu-glow" />
+          <ol className="menu-list relative">
+            {LINKS.map((l, k) => {
+              const cls = 'menu-link screen-in';
+              const body = (
+                <>
+                  <span className="menu-num">{String(k + 1).padStart(2, '0')}</span>
+                  {l.label}
+                </>
+              );
+              return (
+                <li key={l.href} style={{ animationDelay: `${k * 50}ms` }} className="screen-in">
+                  {l.href.startsWith('/') ? (
+                    <Link href={l.href} className={cls}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <a href={l.href} className={cls}>
+                      {body}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
         </nav>
       )}
     </>
