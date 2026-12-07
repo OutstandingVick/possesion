@@ -99,7 +99,7 @@ export default function Build() {
         />
       </div>
 
-      <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-[#08070b] via-[#08070b] to-transparent pb-1 pt-3">
+      <div className="sticky bottom-[calc(max(env(safe-area-inset-bottom),12px)+64px)] mt-4 bg-gradient-to-t from-[#08070b] via-[#08070b] to-transparent pb-1 pt-3">
         <Button
           className="w-full"
           disabled={!picks.length || !live || locked || buying || total > usdc + 0.001}

@@ -43,7 +43,7 @@ export default function Live() {
   const confirmLeg = confirm !== null ? legs[confirm] : undefined;
 
   return (
-    <Shell className="gap-3" tabs={status !== 'fullTime'}>
+    <Shell className="gap-3">
       <ConnBanner />
       <Scoreboard />
       <Ticker max={3} />
@@ -142,7 +142,7 @@ export default function Live() {
       </ul>
 
       {status === 'fullTime' && (
-        <Button className="sticky bottom-2 mt-2" onClick={() => router.push('/result')}>
+        <Button className="sticky bottom-[calc(max(env(safe-area-inset-bottom),12px)+64px)] mt-2" onClick={() => router.push('/result')}>
           Full time — see your result
         </Button>
       )}

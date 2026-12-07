@@ -64,7 +64,7 @@ export default function Lobby() {
     );
 
   return (
-    <Shell back="/" title="Match lobby" tabs>
+    <Shell back="/" title="Match lobby">
       <ConnBanner />
       {/* Fixture card */}
       <section className="glass cut-lg edge-lime overflow-hidden p-5">

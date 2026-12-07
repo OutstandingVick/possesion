@@ -36,7 +36,7 @@ export default function Leaderboard() {
   }, []);
 
   return (
-    <Shell back="/lobby" title="Leaderboard" tabs>
+    <Shell back="/lobby" title="Leaderboard">
       <p className="mono-label mb-3">
         Liverpool vs Manchester United ·{' '}
         {status === 'live' ? `${minute}'` : status === 'fullTime' ? 'Full time' : 'Pre-match'}

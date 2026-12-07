@@ -14,13 +14,13 @@ export function Shell({
   children,
   back,
   title,
-  tabs = false,
+  tabs = true,
   className = '',
 }: {
   children: React.ReactNode;
   back?: string;
   title?: string;
-  /** Show the bottom tab bar (and leave room for it). */
+  /** Show the bottom tab bar (and leave room for it). On by default. */
   tabs?: boolean;
   className?: string;
 }) {
