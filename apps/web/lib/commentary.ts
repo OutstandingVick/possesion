@@ -47,8 +47,8 @@ export function impactLine(moves: LegMove[]): string | undefined {
     Math.abs(b.after - b.before) > Math.abs(a.after - a.before) ? b : a,
   );
   const d = top.after - top.before;
-  if (top.status === 'won') return `your '${top.title}' is in the bag ✅`;
-  if (top.status === 'lost') return `your '${top.title}' is gone ❌`;
+  if (top.status === 'won') return `your '${top.title}' is in the bag`;
+  if (top.status === 'lost') return `your '${top.title}' is gone`;
   if (Math.abs(d) < 0.01) return undefined;
   if (d > 0) return `your '${top.title}' just got a boost`;
   return `your '${top.title}' just took a hit`;

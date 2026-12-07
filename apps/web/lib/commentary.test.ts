@@ -31,7 +31,7 @@ test('impact picks the biggest mover', () => {
   );
   assert.equal(
     impactLine([{ title: 'United get a card', before: 10, after: 30, status: 'won' }]),
-    "your 'United get a card' is in the bag ✅",
+    "your 'United get a card' is in the bag",
   );
   assert.equal(impactLine([]), undefined);
 });
