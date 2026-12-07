@@ -208,11 +208,11 @@ function Crest({ short, name, tone }: { short: string; name: string; tone: strin
   return (
     <div className="flex w-28 flex-col items-center gap-2 text-center">
       <span
-        className={`grid h-16 w-16 place-items-center rounded-full ${tone} font-display text-xl font-extrabold ring-4 ring-white/15`}
+        className={`grid h-16 w-16 place-items-center ${tone} font-display text-lg shadow-[0_0_24px_rgb(232_54_79/0.45)] ring-2 ring-white/20 [clip-path:polygon(50%_0,100%_18%,92%_80%,50%_100%,8%_80%,0_18%)]`}
       >
         {short}
       </span>
-      <span className="font-display text-lg font-extrabold leading-tight">{name}</span>
+      <span className="font-display text-sm leading-tight">{name}</span>
     </div>
   );
 }
