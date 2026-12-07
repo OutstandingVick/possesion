@@ -3,7 +3,7 @@
  * Pinned feature carousel: the cabinet stays put on the left while scrolling steps through the
  * features. Right: "MOMENT n/6", title, subtitle, body and note. Bottom: tabs. Side: progress.
  */
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useScrollProgress } from '../landing/hooks';
 import { Cabinet } from './Cabinet';
 import { FeatureScreen } from './FeatureScreen';
@@ -15,6 +15,14 @@ export function FeatureCarousel() {
   const n = FEATURES.length;
   const i = Math.min(n - 1, Math.floor(p * n));
   const f = FEATURES[i]!;
+  const tabs = useRef<HTMLDivElement>(null);
+
+  // Phones: keep the active tab in view inside the scrolling tab bar.
+  useEffect(() => {
+    const bar = tabs.current;
+    const tab = bar?.children[i] as HTMLElement | undefined;
+    if (bar && tab) bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+  }, [i]);
 
   const jump = (k: number) => {
     const el = ref.current;
@@ -64,7 +72,7 @@ export function FeatureCarousel() {
         </div>
 
         {/* tabs */}
-        <div role="tablist" aria-label="Features" className="relative mx-auto mb-[max(env(safe-area-inset-bottom),20px)] flex max-w-full gap-1 overflow-x-auto px-4">
+        <div ref={tabs} role="tablist" aria-label="Features" className="relative mx-auto mb-[max(env(safe-area-inset-bottom),20px)] flex max-w-full gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
           {FEATURES.map((g, k) => (
             <button
               key={g.key}
