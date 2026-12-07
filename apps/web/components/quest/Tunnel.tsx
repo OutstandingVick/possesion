@@ -36,11 +36,11 @@ export function Tunnel({
       {showLogo && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-[3cqi]">
           <div className="flex items-center gap-[3cqi]">
-            <Pixel sprite={BALL} size={18} className="h-[6cqi] w-[6cqi] min-h-3 min-w-3" />
-            <span className="brand-logo lime-text text-[clamp(18px,13cqi,120px)] leading-none">
+            <Pixel sprite={BALL} size={18} className="h-[6cqi] w-[6cqi]" />
+            <span className="brand-logo lime-text text-[clamp(6px,12cqi,120px)] leading-none">
               Possession
             </span>
-            <Pixel sprite={BALL} size={18} className="h-[6cqi] w-[6cqi] min-h-3 min-w-3" />
+            <Pixel sprite={BALL} size={18} className="h-[6cqi] w-[6cqi]" />
           </div>
           {children}
         </div>
