@@ -1,6 +1,7 @@
 import type { Viewport } from 'next';
 import { brandFontVars } from '@/components/landing/fonts';
 import { Footer } from '@/components/landing/Footer';
+import { ContinueScene } from '@/components/quest/ContinueScene';
 import { FeatureCarousel } from '@/components/quest/FeatureCarousel';
 import { Header } from '@/components/quest/Header';
 import { Hero } from '@/components/quest/Hero';
@@ -24,6 +25,7 @@ export default function Landing() {
         <MenuScene />
         <FeatureCarousel />
         <OptionsSection />
+        <ContinueScene />
       </main>
       <div className="relative z-10">
         <Footer />
