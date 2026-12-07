@@ -90,17 +90,17 @@ export default function Live() {
         {legs.map((l) => (
           <li
             key={l.index}
-            className="flex items-center gap-3 rounded-2xl bg-white/[0.05] px-3 py-2.5"
+            className={`glass cut-sm flex items-center gap-3 px-3 py-2.5 ${l.side === 'yes' ? 'edge-lime' : 'edge-purple'}`}
           >
             <span
-              className={`grid h-8 w-8 place-items-center rounded-lg text-sm font-black text-ink ${l.side === 'yes' ? 'bg-lime' : 'bg-white'}`}
+              className={`pixel-num grid h-8 w-8 place-items-center rounded-full text-sm ${l.side === 'yes' ? 'bg-lime text-ink' : 'bg-brand-purple text-white'}`}
             >
               {l.index + 1}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{l.title}</p>
-              <p className="text-xs text-white/50">
-                {l.side === 'yes' ? 'Back' : 'Fade'} · cost {usd(l.costUsdc)}
+              <p className="font-mono text-[10.5px] text-white/50">
+                {l.side === 'yes' ? 'BACK' : 'FADE'} · cost {usd(l.costUsdc)}
                 {l.status === 'open' && ` · ${Math.round(l.price * 100)}%`}
               </p>
             </div>
@@ -108,18 +108,18 @@ export default function Live() {
               <button
                 onClick={() => setConfirm(l.index)}
                 disabled={selling[l.index] || status !== 'live' || l.cashOut <= 0}
-                className="font-display flex flex-col items-end rounded-xl bg-lime px-3 py-1.5 text-ink active:scale-95 disabled:bg-white/15 disabled:text-white/50"
+                className="font-display flex flex-col items-center rounded-full bg-lime px-4 py-1.5 text-ink shadow-[0_0_16px_rgb(242_255_73/0.35)] active:scale-95 disabled:bg-white/12 disabled:text-white/45 disabled:shadow-none"
               >
-                <span className="text-sm font-extrabold leading-none">
+                <span className="text-[12px] leading-none">
                   {selling[l.index] ? 'Selling…' : 'Sell'}
                 </span>
-                <span className="text-xs font-semibold tabular-nums leading-tight">
+                <span className="font-mono text-[10px] font-bold tabular-nums leading-tight">
                   {usd(l.cashOut)}
                 </span>
               </button>
             ) : (
               <span
-                className={`font-display text-sm font-extrabold ${l.status === 'won' ? 'text-up' : l.status === 'lost' ? 'text-down' : 'text-white/70'}`}
+                className={`tag ${l.status === 'won' ? 'tag-up' : l.status === 'lost' ? 'tag-down' : ''}`}
               >
                 {l.status === 'won'
                   ? `✅ ${usd(l.value)}`
