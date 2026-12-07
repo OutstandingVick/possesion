@@ -4,8 +4,8 @@ import { CountUp } from './CountUp';
 
 const ROWS = [
   { label: 'Legs per squad, one transaction', node: <CountUp to={5} /> },
-  { label: 'Seconds to confirm', node: <CountUp to={0.4} decimals={1} suffix="s" /> },
-  { label: 'Fee per squad', node: <CountUp to={0.001} decimals={3} prefix="$" /> },
+  { label: 'Seconds per Solana slot', node: <CountUp to={0.4} decimals={1} suffix="s" /> },
+  { label: 'Network fee per squad, about', node: <CountUp to={0.001} decimals={3} prefix="$" /> },
   { label: 'Oracle events signed on-chain', node: <CountUp to={100} suffix="%" /> },
 ];
 
