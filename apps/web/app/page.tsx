@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArcadeIntro } from '@/components/landing/ArcadeIntro';
 import { brandFontVars } from '@/components/landing/fonts';
+import { FloatingSprites } from '@/components/landing/FloatingSprites';
 import { Footer } from '@/components/landing/Footer';
 import { HowItPlays } from '@/components/landing/HowItPlays';
 import { LiveScoreboard } from '@/components/landing/LiveScoreboard';
@@ -22,7 +23,8 @@ export default function Landing() {
         </Link>
       </nav>
 
-      <main>
+      <FloatingSprites />
+      <main className="relative z-10">
         <ArcadeIntro />
         <Marquee />
         <HowItPlays />
@@ -31,7 +33,9 @@ export default function Landing() {
         <WhySolana />
         <PressStart />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }
