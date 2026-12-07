@@ -3,6 +3,7 @@ import { brandFontVars } from '@/components/landing/fonts';
 import { Providers } from '@/components/Providers';
 import { config } from '@/lib/config';
 import './globals.css';
+import './fundie.css';
 
 
 export const metadata: Metadata = {
@@ -26,13 +27,13 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#070d0a',
+  themeColor: '#08070b',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={brandFontVars}>
-      <body className="min-h-dvh text-white antialiased">
+      <body className="app-bg min-h-dvh text-white antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -25,7 +25,7 @@
 
 html,
 body {
-  background: var(--color-ink);
+  background: #08070b;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
