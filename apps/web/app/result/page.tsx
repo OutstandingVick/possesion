@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { Glyph } from '@/components/Glyph';
 import { LegBubbles } from '@/components/LegBubbles';
 import { RingGauge } from '@/components/RingGauge';
 import { Button, Empty, Shell, Spinner } from '@/components/ui';
@@ -160,7 +161,9 @@ export default function Result() {
               key={b.id}
               className="glass cut-sm edge-lime drop-in flex items-center gap-3 p-3"
             >
-              <span className="text-3xl">{b.emoji}</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-lime/15 text-brand-lime">
+                <Glyph e={b.emoji} size={22} />
+              </span>
               <div>
                 <p className="font-display text-[13px] leading-none text-brand-lime">{b.name}</p>
                 <p className="mt-1 font-mono text-[10px] text-white/55">{b.why}</p>
