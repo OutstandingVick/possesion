@@ -74,9 +74,7 @@ export default function Lobby() {
         <div className="mt-5 rounded-2xl bg-black/50 p-4 text-center ring-1 ring-inset ring-white/5">
           {phase === 'preparing' && (
             <>
-              <p className="text-xs uppercase tracking-widest text-white/60">
-                Setting up a fresh match
-              </p>
+              <p className="mono-label">Setting up a fresh match</p>
               <p className="font-display mt-1 text-2xl font-extrabold">
                 <span className="animate-spin-slow mr-2">⚽</span>
                 {demo?.step || 'Preparing…'}
@@ -85,8 +83,8 @@ export default function Lobby() {
           )}
           {phase === 'lobby' && toKickoff !== null && (
             <>
-              <p className="text-xs uppercase tracking-widest text-white/60">Kick-off in</p>
-              <p className="font-display text-6xl font-extrabold tabular-nums text-lime">
+              <p className="mono-label">Kick-off in</p>
+              <p className="pixel-num mt-2 text-6xl text-lime">
                 {clock(toKickoff)}
               </p>
               <p className="text-xs text-white/50">
@@ -99,8 +97,8 @@ export default function Lobby() {
           )}
           {phase === 'live' && (
             <>
-              <p className="text-xs uppercase tracking-widest text-white/60">Match is</p>
-              <p className="font-display flex items-center justify-center gap-2 text-5xl font-extrabold text-down">
+              <p className="mono-label">Match is</p>
+              <p className="pixel-num mt-2 flex items-center justify-center gap-2 text-5xl text-down">
                 <span className="live-dot h-3 w-3 rounded-full bg-down" /> LIVE {demo?.minute}&apos;
               </p>
               <p className="mt-1 text-xs text-white/60">
@@ -113,8 +111,8 @@ export default function Lobby() {
           {(phase === 'idle' || phase === 'fullTime' || phase === 'error') && (
             <>
               {toNext !== null && phase === 'fullTime' && (
-                <p className="font-display text-2xl font-extrabold text-lime">
-                  Next match starts in {Math.ceil(toNext / 1000)}s
+                <p className="pixel-num text-2xl text-lime">
+                  Next match in {Math.ceil(toNext / 1000)}s
                 </p>
               )}
               <p className="text-sm text-white/70">
