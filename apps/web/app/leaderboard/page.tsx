@@ -32,8 +32,8 @@ export default function Leaderboard() {
   }, []);
 
   return (
-    <Shell back="/lobby" title="Leaderboard">
-      <p className="mb-3 text-sm text-white/55">
+    <Shell back="/lobby" title="Leaderboard" tabs>
+      <p className="mono-label mb-3">
         Liverpool vs Manchester United ·{' '}
         {status === 'live' ? `${minute}'` : status === 'fullTime' ? 'Full time' : 'Pre-match'}
       </p>
@@ -65,26 +65,26 @@ export default function Leaderboard() {
             return (
               <li
                 key={r.squad}
-                className={`flex items-center gap-3 rounded-2xl px-4 py-3 ${mine ? 'bg-lime/15 ring-1 ring-lime/50' : 'bg-white/[0.05]'}`}
+                className={`glass cut-sm flex items-center gap-3 px-4 py-3 ${mine ? 'edge-lime !bg-lime/10' : ''}`}
               >
                 <span
-                  className={`font-display w-8 text-2xl font-extrabold ${r.rank <= 3 ? 'text-lime' : 'text-white/50'}`}
+                  className={`pixel-num w-8 text-xl ${r.rank <= 3 ? 'text-lime' : 'text-white/50'}`}
                 >
                   {r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}
                 </span>
                 <div className="flex-1">
-                  <p className="font-semibold">{mine ? 'You' : shortKey(r.owner)}</p>
-                  <p className="text-xs text-white/50">
+                  <p className="font-display text-[13px]">{mine ? 'You' : shortKey(r.owner)}</p>
+                  <p className="font-mono text-[10.5px] text-white/50">
                     stake {usd(r.totalStake)} · {r.status === 'settled' ? 'claimed' : 'live'}
                   </p>
                 </div>
                 <div className="text-right">
                   <p
-                    className={`font-display text-xl font-extrabold tabular-nums ${r.pnlPct >= 0 ? 'text-up' : 'text-down'}`}
+                    className={`pixel-num text-lg ${r.pnlPct >= 0 ? 'text-up' : 'text-down'}`}
                   >
                     {pct(r.pnlPct)}
                   </p>
-                  <p className="text-xs tabular-nums text-white/55">{usd(r.value)}</p>
+                  <p className="font-mono text-[10.5px] tabular-nums text-white/55">{usd(r.value)}</p>
                 </div>
               </li>
             );
