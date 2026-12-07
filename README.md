@@ -33,6 +33,17 @@ No wallet, no install, works on a phone.
 Short on time? **Jump to 60'** in the lobby starts the replay at minute 55. A visitor arriving mid-match joins the
 running game and can still build a squad until 15'. Otherwise the lobby shows "next match starts in Xs".
 
+## Landing page
+
+A retro arcade landing in the Possession brand: purple, lime and black, set in Special Gothic Expanded One,
+Special Gothic and Rubik Iso. You start inside the arcade screen and scroll to pull back to the cabinet. The joystick
+and buttons work, and tapping the screen inserts coins. Below that: a live scoreboard you can fire moments on, a
+practice swipe deck, Solana stats and real high scores from the match server. It respects reduced motion.
+
+| Title                         | Cabinet                         | Scoreboard                         | Press start                         |
+| ----------------------------- | ------------------------------- | ---------------------------------- | ----------------------------------- |
+| ![](docs/landing/1-title.png) | ![](docs/landing/2-cabinet.png) | ![](docs/landing/3-scoreboard.png) | ![](docs/landing/4-press-start.png) |
+
 ## Play with friends
 
 Everyone shares one match. Each phone gets its own demo wallet, the lobby shows who's playing and has an
