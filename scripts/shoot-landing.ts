@@ -16,12 +16,12 @@ async function main() {
   await page.waitForTimeout(2500);
   const shots: [string, string][] = [
     ['1-title', 'window.scrollTo(0, 0)'],
-    ['2-cabinet', 'window.scrollTo(0, innerHeight * 1.6)'],
-    [
-      '3-scoreboard',
-      `document.querySelector('[aria-label="How a live match feels"]').scrollIntoView()`,
-    ],
-    ['4-press-start', `document.getElementById('press-start').scrollIntoView()`],
+    ['2-cabinet', 'window.scrollTo(0, innerHeight * 1.9)'],
+    ['3-press-start', `document.getElementById('hero').scrollIntoView()`],
+    ['4-join', `document.getElementById('join').scrollIntoView()`],
+    ['5-menu', `document.querySelector('[aria-label="Main menu"]').scrollIntoView()`],
+    ['6-carousel', `document.getElementById('feature-live').scrollIntoView({ block: 'center' })`],
+    ['7-options', `document.getElementById('options').scrollIntoView(); window.scrollBy(0, 420)`],
   ];
   for (const [name, js] of shots) {
     await page.evaluate(js);

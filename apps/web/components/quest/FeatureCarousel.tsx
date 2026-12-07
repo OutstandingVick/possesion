@@ -45,7 +45,7 @@ export function FeatureCarousel() {
         <div className="relative mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-4 px-6 pt-20 md:grid-cols-[1fr_1.1fr] md:gap-12">
           <div className="grid place-items-center">
             <Cabinet
-              width="clamp(150px, 24vw, 300px)"
+              width="clamp(120px, min(24vw, 34vh), 300px)"
               yaw={18}
               pitch={4}
               screen={<FeatureScreen feature={f} />}

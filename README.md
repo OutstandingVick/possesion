@@ -35,14 +35,19 @@ running game and can still build a squad until 15'. Otherwise the lobby shows "n
 
 ## Landing page
 
-A retro arcade landing in the Possession brand: purple, lime and black, set in Special Gothic Expanded One,
-Special Gothic and Rubik Iso. You start inside the arcade screen and scroll to pull back to the cabinet. The joystick
-and buttons work, and tapping the screen inserts coins. Below that: a live scoreboard you can fire moments on, a
-practice swipe deck, Solana stats and real high scores from the match server. It respects reduced motion.
+A cinematic arcade room in the Possession brand: purple, lime and black, set in Special Gothic Expanded One,
+Special Gothic and Rubik Iso. You start inside a glowing CRT tunnel and scroll to pull back to a 3D cabinet. Then:
+a giant PRESS START hero, a QR cabinet to join the shared match, a main menu of moments (arrow keys work), a pinned
+carousel that steps through pick, lock, live, sell, claim and high scores (live from the match server), and a
+squad customiser with floating chips. It respects reduced motion.
 
-| Title                         | Cabinet                         | Scoreboard                         | Press start                         |
-| ----------------------------- | ------------------------------- | ---------------------------------- | ----------------------------------- |
-| ![](docs/landing/1-title.png) | ![](docs/landing/2-cabinet.png) | ![](docs/landing/3-scoreboard.png) | ![](docs/landing/4-press-start.png) |
+| Title                         | Cabinet                         | Press start                         | Join                         |
+| ----------------------------- | ------------------------------- | ----------------------------------- | ---------------------------- |
+| ![](docs/landing/1-title.png) | ![](docs/landing/2-cabinet.png) | ![](docs/landing/3-press-start.png) | ![](docs/landing/4-join.png) |
+
+| Main menu                    | Carousel                         | Options                         |
+| ---------------------------- | -------------------------------- | ------------------------------- |
+| ![](docs/landing/5-menu.png) | ![](docs/landing/6-carousel.png) | ![](docs/landing/7-options.png) |
 
 ## Play with friends
 
