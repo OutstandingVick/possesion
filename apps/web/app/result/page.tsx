@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Pitch } from '@/components/Pitch';
+import { LegBubbles } from '@/components/LegBubbles';
 import { RingGauge } from '@/components/RingGauge';
 import { Button, Empty, Shell, Spinner } from '@/components/ui';
 import { api, type LeaderRow } from '@/lib/api';
@@ -167,12 +167,13 @@ export default function Result() {
       )}
 
       <section className="mt-4">
-        <Pitch
-          height={210}
-          players={legs.map((l) => ({
+        <LegBubbles
+          height={170}
+          bubbles={legs.map((l) => ({
+            key: l.index,
             label: l.jersey,
             side: l.side,
-            number: l.index + 1,
+            stake: l.costUsdc,
             status: l.status,
             value: l.status === 'sold' ? (l.soldUsdc ?? l.value) : l.value,
           }))}
