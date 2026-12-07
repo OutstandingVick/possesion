@@ -1,6 +1,7 @@
 'use client';
 /** What the cabinet screen shows for each feature in the carousel. Sized with container units. */
 import type { Feature } from './moments';
+import { useLeaders } from './useLeaders';
 
 const Label = ({ children }: { children: React.ReactNode }) => (
   <p className="brand-text text-[4.5cqi] font-bold uppercase tracking-[0.2em] text-white/55">{children}</p>
@@ -79,19 +80,25 @@ function Claim() {
   );
 }
 
+const SAMPLE = [
+  ['AAA', '+212%'],
+  ['VIC', '+148%'],
+  ['OGB', '+96%'],
+  ['YOU', '+41%'],
+];
+
+/** Real high scores when the match server has squads, a sample table otherwise. */
 function Board() {
-  const rows = [
-    ['AAA', '+212'],
-    ['VIC', '+148'],
-    ['OGB', '+96'],
-    ['YOU', '+41'],
-  ];
+  const live = useLeaders(4);
+  const rows = live?.length
+    ? live.map((r) => [r.owner.slice(0, 3).toUpperCase(), `${r.pnlPct >= 0 ? '+' : ''}${r.pnlPct.toFixed(0)}%`])
+    : SAMPLE;
   return (
     <>
       <p className="brand-display text-[7cqi] text-brand-lime">High scores</p>
       <ol className="mt-[5%] w-[70%]">
         {rows.map(([n, s], i) => (
-          <li key={n} className={`brand-display flex justify-between py-[1.5%] text-[6cqi] ${n === 'YOU' ? 'text-brand-lime' : 'text-white'}`}>
+          <li key={`${n}${i}`} className={`brand-display flex justify-between py-[1.5%] text-[6cqi] ${n === 'YOU' ? 'text-brand-lime' : 'text-white'}`}>
             <span>
               {i + 1}. {n}
             </span>
