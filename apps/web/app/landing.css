@@ -1,0 +1,15 @@
+/* Landing page only: retro arcade look in Possession brand colours. */
+
+.brand-display {
+  font-family: var(--font-brand-display), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  line-height: 0.92;
+}
+.brand-text {
+  font-family: var(--font-brand-text), system-ui, sans-serif;
+}
+.brand-logo {
+  font-family: var(--font-brand-logo), system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
