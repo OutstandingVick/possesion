@@ -93,6 +93,8 @@ interface State {
   selling: Record<number, boolean>;
   buying: boolean;
   claim: { sig: string; payout: number } | null;
+  /** The finished match an unclaimed squad belongs to, kept when a new run starts. */
+  lastMatch: { run: string; home: Counts; away: Counts; markets: Market[] } | null;
   claiming: boolean;
   toasts: Toast[];
 }
@@ -177,6 +179,7 @@ export const useGame = create<State & Actions>()(
       selling: {},
       buying: false,
       claim: null,
+      lastMatch: null,
       claiming: false,
       toasts: [],
 
@@ -203,12 +206,20 @@ export const useGame = create<State & Actions>()(
         const s = get();
         // A new run means a new match: clear everything bound to the old one.
         if (run && s.run && run !== s.run) {
+          // An unclaimed squad from the finished match survives, so its result and Claim stay
+          // reachable. Everything else about the old match is cleared.
+          const keep = !!s.squad && s.view?.status !== 'settled';
           set({
-            squad: null,
-            view: null,
-            timeline: [],
-            sold: {},
-            claim: null,
+            ...(keep
+              ? {
+                  lastMatch: {
+                    run: s.run,
+                    home: s.home,
+                    away: s.away,
+                    markets: s.markets.length ? s.markets : (s.lastMatch?.markets ?? []),
+                  },
+                }
+              : { squad: null, view: null, timeline: [], sold: {}, claim: null, lastMatch: null }),
             picks: [],
             skipped: [],
             feed: [],
@@ -312,9 +323,14 @@ export const useGame = create<State & Actions>()(
         }
       },
 
-      onSquad: (view) => {
+      onSquad: (incoming) => {
         const s = get();
-        if (s.squad && view.squad !== s.squad) return;
+        if (s.squad && incoming.squad !== s.squad) return;
+        // A claimed squad comes back with its legs zeroed out: keep the resolved legs we showed.
+        const view =
+          incoming.status === 'settled' && s.view?.legs.length
+            ? { ...incoming, legs: s.view.legs }
+            : incoming;
         const now = Date.now();
         const deltas = { ...s.deltas };
         view.legs.forEach((l, i) => {
@@ -434,7 +450,7 @@ export const useGame = create<State & Actions>()(
               status: 'open',
             })),
           };
-          set({ squad: res.squad, view: optimistic, timeline: [], sold: {}, claim: null });
+          set({ squad: res.squad, view: optimistic, timeline: [], sold: {}, claim: null, lastMatch: null });
           get().updateToast(
             t,
             {
@@ -557,6 +573,7 @@ export const useGame = create<State & Actions>()(
         timeline: s.timeline,
         sold: s.sold,
         claim: s.claim,
+        lastMatch: s.lastMatch,
       }),
     },
   ),

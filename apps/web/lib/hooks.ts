@@ -23,7 +23,10 @@ export function useHydrated() {
 /** Squad legs joined with market copy. */
 export function useSquadLegs() {
   const view = useGame((s) => s.view);
-  const markets = useGame((s) => s.markets);
+  const live = useGame((s) => s.markets);
+  const last = useGame((s) => s.lastMatch);
+  // A squad kept from a finished match looks its moments up in that match's markets.
+  const markets = useMemo(() => (last ? [...last.markets, ...live] : live), [last, live]);
   const sold = useGame((s) => s.sold);
   return useMemo(
     () =>
