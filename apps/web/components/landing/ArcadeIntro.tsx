@@ -3,7 +3,7 @@
  * Scroll-driven intro: you start inside the arcade screen; scrolling pulls the camera back to reveal
  * the whole Possession cabinet, then the tagline. The joystick moves the ball on screen.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArcadeButton } from './ArcadeButton';
 import { CrtScreen } from './CrtScreen';
 import { Joystick } from './Joystick';
@@ -26,6 +26,25 @@ export function ArcadeIntro() {
     }));
   const start = () =>
     document.getElementById('press-start')?.scrollIntoView({ behavior: 'smooth' });
+
+  // Keyboard players: arrows move the ball, Enter jumps to PRESS START (while the intro is on screen).
+  const live = useRef({ p, nudge, start });
+  live.current = { p, nudge, start };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (
+        live.current.p >= 1 ||
+        t?.closest('input,textarea,button,a,[role="slider"],[role="button"]')
+      )
+        return;
+      if (e.key === 'Enter') live.current.start();
+      if (e.key === 'ArrowLeft') live.current.nudge(-1, 0);
+      if (e.key === 'ArrowRight') live.current.nudge(1, 0);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <section ref={ref} aria-label="Possession arcade" className={reduced ? '' : 'h-[260vh]'}>
