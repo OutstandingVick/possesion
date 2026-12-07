@@ -1,4 +1,5 @@
 'use client';
+import { IconArrowLeft } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/store/game';
@@ -35,7 +36,7 @@ export function Shell({
               aria-label="Back"
               className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.07] text-lg ring-1 ring-inset ring-white/10 backdrop-blur"
             >
-              ←
+              <IconArrowLeft size={20} stroke={2.2} aria-hidden />
             </Link>
           )}
           <Link href="/" aria-label="Possession home" className="shrink-0 text-brand-lime">
