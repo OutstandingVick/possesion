@@ -1,5 +1,7 @@
 'use client';
 import { explorerTx } from '@/lib/config';
+import { IconExternalLink } from '@tabler/icons-react';
+import { Glyph } from './Glyph';
 import { MascotSays } from './Mascot';
 import { TEAMS } from '@/lib/markets';
 import { useGame } from '@/store/game';
@@ -83,7 +85,7 @@ export function Ticker({ max = 4 }: { max?: number }) {
         className="tag tag-lime ml-1 !px-1.5 !py-0"
         aria-label="Oracle transaction"
       >
-        tx ↗
+        tx <IconExternalLink size={11} aria-hidden />
       </a>
     ) : null;
   return (
@@ -91,7 +93,7 @@ export function Ticker({ max = 4 }: { max?: number }) {
       <ul className="flex flex-col gap-1.5">
         <li key={first!.id} className="ticker-in">
           <MascotSays>
-            <span className="mr-1">{first!.emoji}</span>
+            <Glyph e={first!.emoji} size={16} className="mr-1 text-brand-lime" />
             <span className="font-semibold">{first!.text}</span>
             {first!.impact && <span className="text-white/75"> — {first!.impact}</span>}
             {link(first!.txSig)}
@@ -99,7 +101,7 @@ export function Ticker({ max = 4 }: { max?: number }) {
         </li>
         {rest.map((f) => (
           <li key={f.id} className="ticker-in flex items-start gap-2 pl-[52px] text-[13px] text-white/60">
-            <span>{f.emoji}</span>
+            <Glyph e={f.emoji} size={15} className="mt-0.5" />
             <span className="flex-1">{f.text}</span>
             {link(f.txSig)}
           </li>
