@@ -10,21 +10,22 @@ const D = '#4b1a9e';
 const S = '#b98cff';
 
 export const BALL: Sprite = {
-  palette: { k: K, w: W, g: G, p: P },
+  palette: { k: K, w: W, g: G },
   rows: [
-    '....kkkkk....',
-    '..kkwwwwwkk..',
-    '.kwwwkkkwwwk.',
-    '.kwwkkkkkwwk.',
-    'kwwwkkkkkwwwk',
-    'kkwwwkkkwwwkk',
-    'kkkwwwwwwwkkk',
-    'kwwwwgwgwwwwk',
-    'kwwkkwwwkkwwk',
-    '.kwkkkwkkkwk.',
-    '.kwwkkwkkwwk.',
-    '..kkwwwwwkk..',
-    '....kkkkk....',
+    '....kkkkkk....',
+    '..kkwwkkwwkk..',
+    '.kwwwkkkkwwwk.',
+    '.kwwwwkkwwwwk.',
+    'kkwwwwwwwwwwkk',
+    'kkkwwwwwwwwkkk',
+    'kkwwwwkkwwwwkk',
+    'kwwwwkkkkwwwwk',
+    'kwwwwkkkkwwwgk',
+    'kkwwwwkkwwwgkk',
+    '.kkwwwwwwwgkk.',
+    '.kwkkwwwwkkwk.',
+    '..kkwwwwwgkk..',
+    '....kkkkkk....',
   ],
 };
 
