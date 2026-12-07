@@ -37,3 +37,36 @@ export function badgesFor(legs: BadgeLeg[]): Badge[] {
     });
   return out;
 }
+
+/** Game-style progress for the result screen. */
+export interface Progress {
+  xp: number;
+  level: number;
+  /** 0..1 progress to the next level. */
+  toNext: number;
+  /** Longest run of winning legs, in pick order. */
+  streak: number;
+}
+
+const XP_PER_LEVEL = 250;
+
+export function progressFor(legs: BadgeLeg[], pnlPct: number, badges: number): Progress {
+  let streak = 0;
+  let run = 0;
+  for (const l of legs) {
+    run = l.status === 'won' ? run + 1 : 0;
+    streak = Math.max(streak, run);
+  }
+  const won = legs.filter((l) => l.status === 'won').length;
+  const sold = legs.filter((l) => l.status === 'sold').length;
+  // Playing always earns something; wins, smart sells, badges and profit earn more.
+  const xp = Math.round(
+    50 + legs.length * 20 + won * 60 + sold * 25 + badges * 80 + Math.max(0, pnlPct) * 2,
+  );
+  return {
+    xp,
+    level: Math.floor(xp / XP_PER_LEVEL) + 1,
+    toNext: (xp % XP_PER_LEVEL) / XP_PER_LEVEL,
+    streak,
+  };
+}

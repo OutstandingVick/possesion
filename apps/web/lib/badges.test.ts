@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { badgesFor } from './badges';
+import { badgesFor, progressFor } from './badges';
 
 test('hat-trick, clean sheet, super sub, giant killer', () => {
   const ids = (legs: Parameters<typeof badgesFor>[0]) => badgesFor(legs).map((b) => b.id);
@@ -22,4 +22,21 @@ test('hat-trick, clean sheet, super sub, giant killer', () => {
     [],
   );
   assert.deepEqual(ids([]), []);
+});
+
+test('progressFor counts the longest winning streak and levels up', () => {
+  const p = progressFor(
+    [
+      { status: 'won', costUsdc: 2, shares: 4 },
+      { status: 'won', costUsdc: 2, shares: 4 },
+      { status: 'lost', costUsdc: 2, shares: 4 },
+      { status: 'won', costUsdc: 2, shares: 4 },
+    ],
+    50,
+    1,
+  );
+  assert.equal(p.streak, 2);
+  assert.ok(p.xp > 250);
+  assert.equal(p.level, Math.floor(p.xp / 250) + 1);
+  assert.ok(p.toNext >= 0 && p.toNext < 1);
 });
