@@ -1,5 +1,12 @@
 'use client';
-import { IconFlame, IconTrophy } from '@tabler/icons-react';
+import {
+  IconCircleCheck,
+  IconCircleX,
+  IconFlame,
+  IconHourglass,
+  IconRepeat,
+  IconTrophy,
+} from '@tabler/icons-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Glyph } from '@/components/Glyph';
@@ -204,13 +211,21 @@ export default function Result() {
                   <span
                     className={`tag ${l.status === 'won' ? 'tag-up' : l.status === 'lost' ? 'tag-down' : ''}`}
                   >
-                    {l.status === 'won'
-                      ? '✅ Won'
-                      : l.status === 'lost'
-                        ? '❌ Lost'
-                        : l.status === 'sold'
-                          ? '🔁 Sold'
-                          : '⏳ Open'}
+                    {(() => {
+                      const [I, word] =
+                        l.status === 'won'
+                          ? [IconCircleCheck, 'Won']
+                          : l.status === 'lost'
+                            ? [IconCircleX, 'Lost']
+                            : l.status === 'sold'
+                              ? [IconRepeat, 'Sold']
+                              : [IconHourglass, 'Open'];
+                      return (
+                        <>
+                          <I size={12} aria-hidden /> {word}
+                        </>
+                      );
+                    })()}
                   </span>
                   <p className="pixel-num mt-1 text-sm">
                     {usd(
