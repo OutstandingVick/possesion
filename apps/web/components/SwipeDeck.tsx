@@ -44,9 +44,15 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
           ))}
         </div>
         <div className="mono-label mt-4 grid grid-cols-3 text-center !text-[10px]">
-          <span>← Fade (No)</span>
-          <span>↑ Skip</span>
-          <span>Back (Yes) →</span>
+          <span className="flex items-center justify-center gap-1">
+            <IconArrowLeft size={12} aria-hidden /> Fade (No)
+          </span>
+          <span className="flex items-center justify-center gap-1">
+            <IconArrowUp size={12} aria-hidden /> Skip
+          </span>
+          <span className="flex items-center justify-center gap-1">
+            Back (Yes) <IconArrowRight size={12} aria-hidden />
+          </span>
         </div>
       </div>
       {hint && (
