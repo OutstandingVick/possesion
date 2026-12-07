@@ -14,6 +14,7 @@ import { PressStart } from '@/components/landing/PressStart';
 import { SwipeToy } from '@/components/landing/SwipeToy';
 import { WhySolana } from '@/components/landing/WhySolana';
 import './landing.css';
+import './quest.css';
 
 export const viewport: Viewport = { themeColor: '#0a0a0c', viewportFit: 'cover' };
 
