@@ -29,6 +29,7 @@
     "demo:lan": "tsx scripts/demo.ts --lan",
     "record:demo": "tsx scripts/record-demo.ts",
     "check:multiplayer": "tsx scripts/multiplayer-check.ts",
+    "shots:landing": "tsx scripts/shoot-landing.ts",
     "e2e:devnet": "tsx scripts/e2e-devnet.ts",
     "alt:create": "tsx scripts/create-alt.ts",
     "squad": "tsx scripts/squad.ts",
