@@ -1,4 +1,5 @@
 'use client';
+import { IconArrowRight, IconArrowUpRight } from '@tabler/icons-react';
 /** Options: copy on the left, a floating cabinet with chips that restyle its screen live. */
 import { useState } from 'react';
 import { useTryDemo } from '../Landing';
@@ -32,7 +33,7 @@ export function OptionsSection() {
             {busy === 'demo' ? 'Setting you up…' : 'Build your squad'}
           </button>
           <a href="/leaderboard" className="brand-text text-sm font-bold text-white underline-offset-4 hover:underline">
-            See the leaderboard ↗
+            See the leaderboard <IconArrowUpRight size={15} className="inline align-[-0.15em]" aria-hidden />
           </a>
         </div>
       </div>
@@ -105,7 +106,7 @@ export function OptionsSection() {
           rel="noreferrer"
           className="chip brand-text absolute -bottom-2 right-0 px-5 py-3 text-sm font-bold text-white"
         >
-          A private league…? Just ask →
+          A private league…? Just ask <IconArrowRight size={15} className="inline align-[-0.15em]" aria-hidden />
         </a>
       </div>
     </section>
