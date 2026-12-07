@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Pitch } from '@/components/Pitch';
+import { RingGauge } from '@/components/RingGauge';
 import { Scoreboard, Ticker } from '@/components/Scoreboard';
 import { AnimatedNumber, Button, ConnBanner, Empty, Shell, Spinner } from '@/components/ui';
 import { pct, usd } from '@/lib/format';
@@ -47,23 +48,26 @@ export default function Live() {
       <Scoreboard />
       <Ticker max={3} />
 
-      <section className="flex items-end justify-between px-1">
-        <div>
-          <p className="text-xs uppercase tracking-widest text-white/55">Squad value</p>
+      {/* squad value: full ring = double your stake */}
+      <section className="flex flex-col items-center">
+        <RingGauge
+          size={230}
+          value={(view?.markValue ?? 0) / Math.max(0.01, 2 * (view?.totalStake ?? 0))}
+          down={pnl < 0}
+        >
+          <p className="mono-label">Squad value</p>
           <AnimatedNumber
             value={view?.markValue ?? 0}
             format={(n) => usd(n)}
-            className="font-display block text-5xl font-extrabold leading-none"
+            className="pixel-num mt-2 block text-[34px] text-white"
           />
-        </div>
-        <div className="text-right">
-          <p className="text-xs text-white/55">Stake {usd(view?.totalStake ?? 0)}</p>
-          <AnimatedNumber
-            value={pnl}
-            format={(n) => pct(n, 2)}
-            className={`font-display block text-3xl font-extrabold ${pnl >= 0 ? 'text-up' : 'text-down'}`}
-          />
-        </div>
+          <span className={`tag mt-2 ${pnl >= 0 ? 'tag-up' : 'tag-down'}`}>
+            <AnimatedNumber value={pnl} format={(n) => pct(n, 2)} />
+          </span>
+          <p className="mt-1.5 font-mono text-[10px] text-white/45">
+            stake {usd(view?.totalStake ?? 0)}
+          </p>
+        </RingGauge>
       </section>
 
       {view ? (
