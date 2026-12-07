@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Pitch } from '@/components/Pitch';
+import { LegBubbles } from '@/components/LegBubbles';
 import { RingGauge } from '@/components/RingGauge';
 import { Scoreboard, Ticker } from '@/components/Scoreboard';
 import { AnimatedNumber, Button, ConnBanner, Empty, Shell, Spinner } from '@/components/ui';
@@ -16,7 +16,6 @@ export default function Live() {
   const view = useGame((s) => s.view);
   const squad = useGame((s) => s.squad);
   const status = useGame((s) => s.status);
-  const deltas = useGame((s) => s.deltas);
   const selling = useGame((s) => s.selling);
   const sellLeg = useGame((s) => s.sellLeg);
   const legs = useSquadLegs();
@@ -71,15 +70,15 @@ export default function Live() {
       </section>
 
       {view ? (
-        <Pitch
-          height={290}
-          players={legs.map((l) => ({
+        <LegBubbles
+          height={200}
+          bubbles={legs.map((l) => ({
+            key: l.index,
             label: l.jersey,
             side: l.side,
-            number: l.index + 1,
-            value: l.status === 'sold' ? (l.soldUsdc ?? l.value) : l.value,
-            delta: deltas[l.index],
+            stake: l.costUsdc,
             status: l.status,
+            value: l.status === 'sold' ? (l.soldUsdc ?? l.value) : l.value,
             onClick: l.status === 'open' ? () => setConfirm(l.index) : undefined,
           }))}
         />
