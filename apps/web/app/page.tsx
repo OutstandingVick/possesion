@@ -12,7 +12,7 @@ import { OptionsSection } from '@/components/quest/OptionsSection';
 import './landing.css';
 import './quest.css';
 
-export const viewport: Viewport = { themeColor: '#050407', viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#6331d8', viewportFit: 'cover' };
 
 export default function Landing() {
   return (
