@@ -67,8 +67,8 @@ export function MenuScene() {
       onKeyDown={onKey}
       className="relative grid place-items-center overflow-hidden px-4 py-24"
     >
-      <div aria-hidden className="glow-blob glow-purple blob-drift h-[70vmin] w-[90vmin]" />
-      <div aria-hidden className="glow-blob glow-blue left-[60%] top-[20%] h-[40vmin] w-[40vmin]" />
+      <div aria-hidden className="glow-blob glow-black blob-drift h-[70vmin] w-[90vmin]" />
+      <div aria-hidden className="glow-blob glow-black left-[60%] top-[20%] h-[40vmin] w-[40vmin]" />
       {/* close-up: only the top of the cabinet, fading into the dark */}
       <div className="h-[clamp(440px,62vw,740px)] overflow-hidden [mask-image:linear-gradient(black_72%,transparent)]">
       <Cabinet

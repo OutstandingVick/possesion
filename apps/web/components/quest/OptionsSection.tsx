@@ -39,7 +39,7 @@ export function OptionsSection() {
       </div>
 
       <div className="relative grid min-h-[560px] place-items-center">
-        <div aria-hidden className="glow-blob glow-purple blob-drift h-[70%] w-[80%]" />
+        <div aria-hidden className="glow-blob glow-black blob-drift h-[70%] w-[80%]" />
         <div aria-hidden className="glow-blob glow-lime left-[55%] top-[55%] h-[30%] w-[30%]" />
         <div className="chip-float">
           <Cabinet

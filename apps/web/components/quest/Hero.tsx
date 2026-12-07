@@ -8,7 +8,7 @@ export function Hero() {
   const { busy, tryDemo, connect } = useTryDemo();
   return (
     <section id="hero" className="relative overflow-hidden px-5 pb-24 pt-28 text-center">
-      <div aria-hidden className="glow-blob glow-purple left-1/2 top-[38%] h-[60vmin] w-[90vmin] -translate-x-1/2" />
+      <div aria-hidden className="glow-blob glow-black left-1/2 top-[38%] h-[60vmin] w-[90vmin] -translate-x-1/2" />
       <h2 className="q-h1 mx-auto max-w-[14ch] text-[clamp(34px,6.4vw,88px)] text-white">
         The football game that makes every minute count.
       </h2>

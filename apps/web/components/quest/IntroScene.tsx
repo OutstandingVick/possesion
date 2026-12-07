@@ -43,9 +43,9 @@ export function IntroScene() {
       <div className="sticky top-0 h-dvh overflow-hidden">
         {/* room glow, revealed as we pull back */}
         <div aria-hidden className="absolute inset-0" style={{ opacity: t }}>
-          <div className="glow-blob glow-purple blob-drift left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-[80%] -translate-y-[60%]" />
-          <div className="glow-blob glow-magenta blob-drift left-1/2 top-1/2 h-[60vmin] w-[60vmin] -translate-x-[10%] -translate-y-[30%] [animation-delay:-4s]" />
-          <div className="glow-blob glow-blue left-1/2 top-1/2 h-[50vmin] w-[50vmin] -translate-x-[40%] translate-y-[10%]" />
+          <div className="glow-blob glow-black blob-drift left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-[80%] -translate-y-[60%]" />
+          <div className="glow-blob glow-lime blob-drift left-1/2 top-1/2 h-[60vmin] w-[60vmin] -translate-x-[10%] -translate-y-[30%] [animation-delay:-4s]" />
+          <div className="glow-blob glow-black left-1/2 top-1/2 h-[50vmin] w-[50vmin] -translate-x-[40%] translate-y-[10%]" />
         </div>
         <div
           className="absolute left-1/2 top-1/2 will-change-transform"

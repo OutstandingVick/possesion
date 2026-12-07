@@ -41,8 +41,8 @@ export function JoinSection() {
       </div>
 
       <div className="relative grid place-items-center py-6">
-        <div aria-hidden className="glow-blob glow-magenta blob-drift h-[60%] w-[70%]" />
-        <div aria-hidden className="glow-blob glow-blue left-[10%] top-[30%] h-[40%] w-[40%]" />
+        <div aria-hidden className="glow-blob glow-lime blob-drift h-[60%] w-[70%]" />
+        <div aria-hidden className="glow-blob glow-black left-[10%] top-[30%] h-[40%] w-[40%]" />
         <Cabinet
           width="clamp(220px, 26vw, 330px)"
           yaw={-26}
