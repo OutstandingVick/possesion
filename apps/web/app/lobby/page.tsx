@@ -161,8 +161,8 @@ export default function Lobby() {
       {/* Stake picker */}
       <section className="mt-5">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-2xl font-extrabold">Your stake</h2>
-          {pubkey && <span className="text-xs text-white/50">Balance {usd(usdc)}</span>}
+          <h2 className="chrome-head text-xl">Your stake</h2>
+          {pubkey && <span className="mono-label">Balance {usd(usdc)}</span>}
         </div>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {STAKES.map((s) => (
@@ -170,16 +170,16 @@ export default function Lobby() {
               key={s}
               onClick={() => setStake(s)}
               aria-pressed={stake === s}
-              className={`flex flex-col items-center rounded-2xl border py-3 transition active:scale-95 ${
-                stake === s ? 'border-lime bg-lime/15 text-lime' : 'border-white/10 bg-white/[0.04]'
+              className={`glass cut-sm flex flex-col items-center py-3 transition active:scale-95 ${
+                stake === s ? 'edge-lime !bg-lime/15 text-lime' : ''
               }`}
             >
-              <span className="font-display text-lg font-extrabold leading-none">{ngn(s)}</span>
-              <span className="mt-1 text-[11px] text-white/55">{usd(s, 0)}</span>
+              <span className="pixel-num text-lg">{ngn(s)}</span>
+              <span className="mt-1 font-mono text-[10px] text-white/55">{usd(s, 0)}</span>
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-white/45">
+        <p className="mt-2 font-mono text-[11px] text-white/45">
           Demo rate {ngn(1)} = $1. Split evenly across your picks; tweak each later.
         </p>
       </section>
