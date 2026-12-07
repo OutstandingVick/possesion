@@ -14,6 +14,9 @@ export function useTryDemo() {
   const walletKind = useGame((s) => s.walletKind);
   const pubkey = useGame((s) => s.pubkey);
 
+  // Warm the lobby route so the redirect is instant.
+  useEffect(() => router.prefetch('/lobby'), [router]);
+
   // Real wallet connected from the modal -> go to the lobby.
   useEffect(() => {
     if (walletKind === 'wallet' && pubkey && busy === 'wallet') router.push('/lobby');
@@ -45,10 +48,11 @@ export function useTryDemo() {
         g.updateToast(t, { kind: 'error', text: errorText(err) }, 10000);
         if (!g.funded) return;
       }
-      // Join the running match, or have the director start a fresh one.
-      await api.startDemoMatch().catch(() => null);
-      void g.refreshBalances();
+      // Go straight to the lobby: it polls the match and shows setup progress. Starting the match
+      // and reading balances happen in the background so a slow call can't strand you here.
       router.push('/lobby');
+      void api.startDemoMatch().catch(() => null);
+      void g.refreshBalances();
     } finally {
       setBusy(null);
     }
