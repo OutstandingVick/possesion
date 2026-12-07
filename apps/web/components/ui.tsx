@@ -26,13 +26,13 @@ export function Shell({
             <Link
               href={back}
               aria-label="Back"
-              className="grid h-9 w-9 place-items-center rounded-full bg-white/5 text-lg"
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.07] text-lg ring-1 ring-inset ring-white/10 backdrop-blur"
             >
               ←
             </Link>
           )}
           {title && (
-            <h1 className="font-display truncate whitespace-nowrap text-2xl font-extrabold">
+            <h1 className="chrome-head truncate whitespace-nowrap text-[22px]">
               {title}
             </h1>
           )}
