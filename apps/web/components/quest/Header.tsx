@@ -64,7 +64,7 @@ export function Header() {
           className="room fixed inset-0 z-40 flex flex-col justify-center gap-2 px-8"
           onClick={() => setOpen(false)}
         >
-          <div aria-hidden className="glow-blob glow-black left-[10%] top-[20%] h-[50vmin] w-[50vmin]" />
+          <div aria-hidden className="glow-blob glow-purple left-[10%] top-[20%] h-[50vmin] w-[50vmin]" />
           {LINKS.map((l, k) =>
             l.href.startsWith('/') ? (
               <Link key={l.href} href={l.href} className="q-h1 screen-in relative text-[clamp(32px,7vw,72px)] text-white hover:text-brand-lime" style={{ animationDelay: `${k * 40}ms` }}>

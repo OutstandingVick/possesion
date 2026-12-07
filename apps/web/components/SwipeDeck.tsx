@@ -14,7 +14,7 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
   const hint = dx > 30 ? 'back' : dx < -30 ? 'fade' : dy < -30 ? 'skip' : null;
   return (
     <div
-      className={`glass cut-lg relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0a0a0c]/90 p-6 shadow-2xl ${
+      className={`glass cut-lg relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#120f1c]/90 p-6 shadow-2xl ${
         hint === 'back' ? 'edge-lime' : hint === 'fade' ? 'edge-down' : 'edge-purple'
       }`}
     >

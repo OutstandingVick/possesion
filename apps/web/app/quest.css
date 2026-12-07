@@ -2,13 +2,8 @@
 
 /* ---------- room ---------- */
 .room {
-  background-color: #6331d8;
-  background-image:
-    radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px),
-    radial-gradient(120% 70% at 50% 0%, rgb(10 10 12 / 0.35), transparent 60%);
-  background-size:
-    14px 14px,
-    100% 100%;
+  background-color: #050407;
+  background-image: radial-gradient(120% 80% at 50% 0%, rgb(99 49 216 / 0.12), transparent 60%);
 }
 
 /* Soft colour blobs that sit behind cabinets */
@@ -17,12 +12,19 @@
   border-radius: 9999px;
   filter: blur(60px);
   pointer-events: none;
+  mix-blend-mode: screen;
+}
+.glow-purple {
+  background: radial-gradient(circle, rgb(99 49 216 / 0.85), rgb(99 49 216 / 0) 70%);
+}
+.glow-magenta {
+  background: radial-gradient(circle, rgb(196 60 255 / 0.85), rgb(196 60 255 / 0) 70%);
 }
 .glow-lime {
-  background: radial-gradient(circle, rgb(242 255 73 / 0.55), rgb(242 255 73 / 0) 70%);
+  background: radial-gradient(circle, rgb(242 255 73 / 0.35), rgb(242 255 73 / 0) 70%);
 }
-.glow-black {
-  background: radial-gradient(circle, rgb(10 10 12 / 0.75), rgb(10 10 12 / 0) 70%);
+.glow-blue {
+  background: radial-gradient(circle, rgb(70 90 255 / 0.8), rgb(70 90 255 / 0) 70%);
 }
 @keyframes blob-drift {
   0%,
@@ -43,7 +45,7 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: radial-gradient(120% 90% at 50% 50%, transparent 60%, rgb(10 10 12 / 0.4));
+  background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55));
 }
 
 /* ---------- CRT tunnel ---------- */
@@ -51,7 +53,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: radial-gradient(60% 60% at 50% 50%, #0a0a0c 0%, #2a1366 55%, #6331d8 100%);
+  background: radial-gradient(60% 60% at 50% 50%, #1a0d3d 0%, #0a0616 55%, #030206 100%);
 }
 .tunnel-ring {
   position: absolute;
@@ -330,7 +332,7 @@
   font-size: 13px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-brand-lime);
+  color: var(--color-brand-purple-soft);
 }
 .q-h1 {
   font-family: var(--font-brand-display), system-ui, sans-serif;
@@ -382,16 +384,16 @@
   opacity: 0.6;
 }
 .pill-fill {
-  background: #0a0a0c;
+  background: var(--color-brand-purple);
   color: #fff;
   box-shadow:
-    0 0 0 1px rgb(242 255 73 / 0.35) inset,
-    0 10px 30px rgb(10 10 12 / 0.45);
+    0 0 0 1px rgb(166 140 245 / 0.5) inset,
+    0 0 28px rgb(99 49 216 / 0.6);
 }
 .pill-fill:hover {
   box-shadow:
-    0 0 0 1px rgb(242 255 73 / 0.8) inset,
-    0 10px 36px rgb(10 10 12 / 0.6);
+    0 0 0 1px rgb(166 140 245 / 0.8) inset,
+    0 0 40px rgb(99 49 216 / 0.9);
 }
 .pill-lime {
   background: var(--color-brand-lime);
@@ -399,11 +401,11 @@
   box-shadow: 0 0 28px rgb(242 255 73 / 0.35);
 }
 .pill-line {
-  color: #fff;
-  border: 1.5px solid rgb(255 255 255 / 0.85);
+  color: var(--color-brand-purple-soft);
+  border: 1.5px solid var(--color-brand-purple-soft);
 }
 .pill-line:hover {
-  background: rgb(10 10 12 / 0.25);
+  background: rgb(99 49 216 / 0.18);
   color: #fff;
 }
 

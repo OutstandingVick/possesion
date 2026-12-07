@@ -35,7 +35,7 @@ export function Toasts() {
         <div
           key={t.id}
           role="status"
-          className={`glass cut-sm toast-in pointer-events-auto flex items-center gap-3 bg-[#0a0a0c]/90 px-4 py-3 text-sm shadow-xl ${
+          className={`glass cut-sm toast-in pointer-events-auto flex items-center gap-3 bg-[#110f18]/90 px-4 py-3 text-sm shadow-xl ${
             t.kind === 'error' ? 'edge-down' : t.kind === 'success' ? 'edge-lime' : 'edge-purple'
           }`}
         >

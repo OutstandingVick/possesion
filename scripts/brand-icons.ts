@@ -7,7 +7,7 @@ import { ROOT } from './lib/common.js';
 
 const PUB = resolve(ROOT, 'apps/web/public');
 const svg = readFileSync(resolve(PUB, 'brand/mark.svg'), 'utf8');
-const BG = '#6331d8';
+const BG = '#0a0a0c';
 
 // [file, size, share of the canvas the mark fills]. Maskable icons keep the mark in the safe zone.
 const ICONS: [string, number, number][] = [

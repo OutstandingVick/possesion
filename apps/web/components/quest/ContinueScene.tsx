@@ -18,8 +18,8 @@ export function ContinueScene() {
 
   return (
     <section ref={ref} id="continue" className="relative overflow-hidden px-6 pb-28 pt-24 text-center">
-      <div aria-hidden className="glow-blob glow-black blob-drift left-1/2 top-[20%] h-[70vmin] w-[90vmin] -translate-x-1/2" />
-      <div aria-hidden className="glow-blob glow-black left-[60%] top-[40%] h-[40vmin] w-[40vmin]" />
+      <div aria-hidden className="glow-blob glow-purple blob-drift left-1/2 top-[20%] h-[70vmin] w-[90vmin] -translate-x-1/2" />
+      <div aria-hidden className="glow-blob glow-blue left-[60%] top-[40%] h-[40vmin] w-[40vmin]" />
       <div className="relative grid place-items-center">
         <Cabinet
           width="clamp(170px, 18vw, 230px)"

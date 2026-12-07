@@ -39,8 +39,8 @@ export function FeatureCarousel() {
         <span key={g.key} id={`feature-${g.key}`} className="absolute left-0" style={{ top: `${((k + 0.5) / n) * 100}%` }} />
       ))}
       <div className="sticky top-0 flex h-dvh flex-col overflow-hidden">
-        <div aria-hidden className="glow-blob glow-black blob-drift left-[5%] top-[15%] h-[60vmin] w-[60vmin]" />
-        <div aria-hidden className="glow-blob glow-lime left-[20%] top-[40%] h-[40vmin] w-[40vmin]" />
+        <div aria-hidden className="glow-blob glow-purple blob-drift left-[5%] top-[15%] h-[60vmin] w-[60vmin]" />
+        <div aria-hidden className="glow-blob glow-magenta left-[20%] top-[40%] h-[40vmin] w-[40vmin]" />
 
         <div className="relative mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-4 px-6 pt-20 md:grid-cols-[1fr_1.1fr] md:gap-12">
           <div className="grid place-items-center">
@@ -81,7 +81,7 @@ export function FeatureCarousel() {
               aria-selected={k === i}
               onClick={() => jump(k)}
               className={`brand-text shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${
-                k === i ? 'bg-[#0a0a0c] text-brand-lime' : 'text-white/45 hover:text-white'
+                k === i ? 'bg-brand-purple text-white' : 'text-white/45 hover:text-white'
               }`}
             >
               {g.tab}

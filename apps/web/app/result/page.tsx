@@ -270,7 +270,7 @@ export default function Result() {
         </section>
       )}
 
-      <div className="sticky bottom-[calc(max(env(safe-area-inset-bottom),12px)+64px)] mt-4 flex flex-col gap-2 bg-gradient-to-t from-[#6331d8] via-[#6331d8] to-transparent pb-1 pt-3">
+      <div className="sticky bottom-[calc(max(env(safe-area-inset-bottom),12px)+64px)] mt-4 flex flex-col gap-2 bg-gradient-to-t from-[#08070b] via-[#08070b] to-transparent pb-1 pt-3">
         {claim ? (
           <a
             href={explorerTx(claim.sig)}

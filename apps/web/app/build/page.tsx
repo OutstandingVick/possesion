@@ -99,7 +99,7 @@ export default function Build() {
         />
       </div>
 
-      <div className="sticky bottom-[calc(max(env(safe-area-inset-bottom),12px)+64px)] mt-4 bg-gradient-to-t from-[#6331d8] via-[#6331d8] to-transparent pb-1 pt-3">
+      <div className="sticky bottom-[calc(max(env(safe-area-inset-bottom),12px)+64px)] mt-4 bg-gradient-to-t from-[#08070b] via-[#08070b] to-transparent pb-1 pt-3">
         <Button
           className="w-full"
           disabled={!picks.length || !live || locked || buying || total > usdc + 0.001}
@@ -128,7 +128,7 @@ export default function Build() {
           onClick={() => setEditing(null)}
         >
           <div
-            className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#0a0a0c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
+            className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#120f1c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
             onClick={(e) => e.stopPropagation()}
           >
             {(() => {

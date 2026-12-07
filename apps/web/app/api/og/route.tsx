@@ -97,7 +97,7 @@ export async function GET(req: Request) {
         width: '100%',
         height: '100%',
         display: 'flex',
-        background: '#6331d8',
+        background: '#070d0a',
         color: 'white',
         fontFamily: loaded.length ? 'Inter, "Barlow Condensed"' : 'sans-serif',
       }}

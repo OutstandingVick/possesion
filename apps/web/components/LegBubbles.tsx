@@ -10,7 +10,7 @@ export interface Bubble {
   onClick?: () => void;
 }
 
-const COLOR = { yes: '#c9d900', no: '#0a0a0c', won: '#3dffa0', lost: '#5a1424', sold: '#4a4658' };
+const COLOR = { yes: '#c9d900', no: '#6331d8', won: '#3dffa0', lost: '#5a1424', sold: '#4a4658' };
 
 export function LegBubbles({
   bubbles,

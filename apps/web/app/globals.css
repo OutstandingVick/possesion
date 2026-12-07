@@ -17,8 +17,6 @@
   --color-brand-purple: #6331d8;
   --color-brand-purple-deep: #3b1b8f;
   --color-brand-purple-soft: #a68cf5;
-  /* Page background: brand purple, lit by lime and black glows */
-  --color-bg: #6331d8;
   --color-brand-lime: #f2ff49;
   --font-display: var(--font-brand-display), system-ui, sans-serif;
   --font-sans: var(--font-brand-text), system-ui, sans-serif;
@@ -27,7 +25,7 @@
 
 html,
 body {
-  background: #6331d8;
+  background: #08070b;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -49,6 +47,11 @@ body {
     radial-gradient(120% 80% at 50% 0%, var(--color-pitch-600), var(--color-pitch-800) 70%);
 }
 
+.glow-lime {
+  box-shadow:
+    0 0 0 1px rgb(242 255 73 / 0.5),
+    0 10px 40px -8px rgb(242 255 73 / 0.45);
+}
 
 @keyframes toast-in {
   from {

@@ -94,7 +94,7 @@ export default function Live() {
             className={`glass cut-sm flex items-center gap-3 px-3 py-2.5 ${l.side === 'yes' ? 'edge-lime' : 'edge-purple'}`}
           >
             <span
-              className={`pixel-num grid h-8 w-8 place-items-center rounded-full text-sm ${l.side === 'yes' ? 'bg-lime text-ink' : 'bg-ink text-white'}`}
+              className={`pixel-num grid h-8 w-8 place-items-center rounded-full text-sm ${l.side === 'yes' ? 'bg-lime text-ink' : 'bg-brand-purple text-white'}`}
             >
               {l.index + 1}
             </span>
@@ -153,7 +153,7 @@ export default function Live() {
           onClick={() => setConfirm(null)}
         >
           <div
-            className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#0a0a0c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
+            className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#120f1c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="mono-label">Sell player #{confirmLeg.index + 1}</p>
