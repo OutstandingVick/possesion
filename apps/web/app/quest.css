@@ -330,7 +330,7 @@
   font-size: 13px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-brand-purple-soft);
+  color: var(--color-brand-lime);
 }
 .q-h1 {
   font-family: var(--font-brand-display), system-ui, sans-serif;
