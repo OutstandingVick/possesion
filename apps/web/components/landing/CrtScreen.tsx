@@ -25,7 +25,7 @@ export function CrtScreen({ progress }: { progress: number }) {
           setCredits((c) => Math.min(99, c + 1));
         }
       }}
-      className="crt flex h-full w-full cursor-pointer flex-col items-center justify-center rounded-[18px] px-4"
+      className="crt @container flex h-full w-full cursor-pointer flex-col items-center justify-center rounded-[18px] px-4"
     >
       {/* perspective tunnel rings */}
       <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -53,7 +53,7 @@ export function CrtScreen({ progress }: { progress: number }) {
           </span>
           <Pixel sprite={STAR} size={18} className="float-y" />
         </div>
-        <h1 className="brand-logo lime-text text-center text-[clamp(40px,12vw,104px)] leading-none">
+        <h1 className="brand-logo lime-text text-center text-[clamp(26px,14cqi,72px)] leading-none">
           Possession
         </h1>
         <div className="mt-4 flex items-center gap-3" style={{ opacity: 1 - progress * 2 }}>
