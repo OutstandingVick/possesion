@@ -3,6 +3,7 @@ import { IconArrowLeft, IconArrowRight, IconArrowUp, IconCheck, IconX } from '@t
 /** TikTok-style vertical card feed: swipe right = Back (YES), left = Fade (NO), up = skip. */
 import { useRef, useState } from 'react';
 import { implied } from '@/lib/format';
+import { Glyph } from './Glyph';
 import { marketCopy, type Market, type Side } from '@/lib/markets';
 
 const THRESHOLD = 90;
@@ -24,7 +25,9 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
         </span>
       </div>
       <div>
-        <div className="text-6xl">{c.emoji}</div>
+        <div className="grid h-16 w-16 place-items-center rounded-2xl bg-white/[0.07] text-brand-lime ring-1 ring-inset ring-white/10">
+          <Glyph e={c.emoji} size={36} stroke={1.8} />
+        </div>
         <h2 className="chrome-head mt-3 text-[30px]">{c.title}</h2>
       </div>
       <div>
