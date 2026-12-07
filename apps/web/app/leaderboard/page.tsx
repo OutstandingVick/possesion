@@ -1,9 +1,13 @@
 'use client';
+import { IconMedal } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { Empty, Shell, Spinner } from '@/components/ui';
 import { api, type LeaderRow } from '@/lib/api';
 import { pct, shortKey, usd } from '@/lib/format';
 import { useGame } from '@/store/game';
+
+/** Gold, silver, bronze. */
+const MEDAL = ['#f2ff49', '#d6d3e0', '#e0925a'];
 
 export default function Leaderboard() {
   const [rows, setRows] = useState<LeaderRow[] | null>(null);
@@ -47,7 +51,7 @@ export default function Leaderboard() {
             const h = ['h-28', 'h-20', 'h-16'][i];
             return (
               <div key={r.squad} className="flex flex-col items-center">
-                <span className="text-2xl">{['🥇', '🥈', '🥉'][i]}</span>
+                <IconMedal size={26} stroke={1.8} style={{ color: MEDAL[i] }} aria-hidden />
                 <span className="font-display mt-1 text-[11px]">{r.squad === squad ? 'You' : shortKey(r.owner)}</span>
                 <span className={`pixel-num mb-1 text-sm ${r.pnlPct >= 0 ? 'text-up' : 'text-down'}`}>{pct(r.pnlPct)}</span>
                 <div className={`glass cut-sm w-full ${h} ${i === 0 ? 'edge-lime !bg-lime/15' : 'edge-purple'} grid place-items-center`}>
@@ -70,7 +74,11 @@ export default function Leaderboard() {
                 <span
                   className={`pixel-num w-8 text-xl ${r.rank <= 3 ? 'text-lime' : 'text-white/50'}`}
                 >
-                  {r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}
+                  {r.rank <= 3 ? (
+                    <IconMedal size={22} stroke={2} style={{ color: MEDAL[r.rank - 1] }} aria-label={`Rank ${r.rank}`} />
+                  ) : (
+                    r.rank
+                  )}
                 </span>
                 <div className="flex-1">
                   <p className="font-display text-[13px]">{mine ? 'You' : shortKey(r.owner)}</p>
