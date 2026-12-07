@@ -16,12 +16,8 @@ export function Toasts() {
         <div
           key={t.id}
           role="status"
-          className={`toast-in pointer-events-auto flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm shadow-xl backdrop-blur ${
-            t.kind === 'error'
-              ? 'border-red-400/40 bg-red-950/90'
-              : t.kind === 'success'
-                ? 'border-lime/40 bg-pitch-900/95'
-                : 'border-white/10 bg-ink/95'
+          className={`glass cut-sm toast-in pointer-events-auto flex items-center gap-3 bg-[#110f18]/90 px-4 py-3 text-sm shadow-xl ${
+            t.kind === 'error' ? 'edge-down' : t.kind === 'success' ? 'edge-lime' : 'edge-purple'
           }`}
         >
           <span className={t.kind === 'pending' ? 'animate-spin-slow' : ''}>{ICON[t.kind]}</span>
