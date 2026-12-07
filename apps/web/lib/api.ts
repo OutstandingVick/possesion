@@ -26,6 +26,8 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
         headers: get ? undefined : { 'content-type': 'application/json' },
         body: get ? undefined : JSON.stringify(body),
         cache: 'no-store',
+        // Never hang forever: the faucet waits for a devnet confirmation, so allow it 45s.
+        signal: AbortSignal.timeout(get ? 15_000 : 45_000),
       });
       if (get && res.status >= 502 && res.status <= 504 && i < tries - 1) continue;
       break;
