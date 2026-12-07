@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/store/game';
 import { shortKey, usd } from '@/lib/format';
 import { Pixel } from './landing/Pixel';
+import { TabBar } from './TabBar';
 import { BALL, COIN, MASCOT } from './landing/sprites';
 
 /** 390px-first page frame. */
@@ -11,16 +12,19 @@ export function Shell({
   children,
   back,
   title,
+  tabs = false,
   className = '',
 }: {
   children: React.ReactNode;
   back?: string;
   title?: string;
+  /** Show the bottom tab bar (and leave room for it). */
+  tabs?: boolean;
   className?: string;
 }) {
   return (
     <main
-      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-[max(env(safe-area-inset-top),12px)] ${className}`}
+      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 ${tabs ? 'pb-28' : 'pb-[max(env(safe-area-inset-bottom),16px)]'} pt-[max(env(safe-area-inset-top),12px)] ${className}`}
     >
       {(back || title) && (
         <header className="mb-3 flex h-10 items-center gap-3">
@@ -44,6 +48,7 @@ export function Shell({
         </header>
       )}
       {children}
+      {tabs && <TabBar />}
     </main>
   );
 }
