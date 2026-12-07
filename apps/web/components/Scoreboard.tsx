@@ -9,15 +9,15 @@ export function Scoreboard() {
   const minute = useGame((s) => s.minute);
   const status = useGame((s) => s.status);
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-pitch-900/90 px-4 py-3 ring-1 ring-white/10">
+    <div className="glass cut-sm edge-cyan flex items-center justify-between px-4 py-3">
       <Team short={TEAMS.home.short} name={TEAMS.home.name} color="bg-red-600" reds={0} />
       <div className="flex flex-col items-center">
-        <div className="font-display text-4xl font-extrabold tabular-nums leading-none">
+        <div className="pixel-num text-4xl text-white">
           {home.goals}
           <span className="mx-1.5 text-white/40">–</span>
           {away.goals}
         </div>
-        <div className="mt-1 flex items-center gap-1.5 text-xs font-bold">
+        <div className="mt-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-widest">
           {status === 'live' ? (
             <>
               <span className="live-dot h-2 w-2 rounded-full bg-down" />
@@ -56,11 +56,11 @@ function Team({
   return (
     <div className={`flex w-24 items-center gap-2 ${right ? 'flex-row-reverse text-right' : ''}`}>
       <span
-        className={`grid h-9 w-9 place-items-center rounded-full ${color} text-[11px] font-black ring-2 ring-white/20`}
+        className={`grid h-9 w-9 place-items-center ${color} font-display text-[9px] ring-1 ring-white/25 [clip-path:polygon(50%_0,100%_18%,92%_80%,50%_100%,8%_80%,0_18%)]`}
       >
         {short}
       </span>
-      <span className="font-display text-lg font-extrabold leading-tight">
+      <span className="font-display text-[11px] leading-tight">
         {name.split(' ').slice(-1)[0]}
       </span>
     </div>
