@@ -4,6 +4,7 @@ import { Hero } from '@/components/quest/Hero';
 import { JoinSection } from '@/components/quest/JoinSection';
 import { MenuScene } from '@/components/quest/MenuScene';
 import { FeatureCarousel } from '@/components/quest/FeatureCarousel';
+import { OptionsSection } from '@/components/quest/OptionsSection';
 import { IntroScene } from '@/components/quest/IntroScene';
 import { brandFontVars } from '@/components/landing/fonts';
 import { FloatingSprites } from '@/components/landing/FloatingSprites';
@@ -43,6 +44,7 @@ export default function Landing() {
         <JoinSection />
         <MenuScene />
         <FeatureCarousel />
+        <OptionsSection />
         <Marquee />
         <HowItPlays />
         {/* Desktop: pairs side by side; phones stack them. */}
