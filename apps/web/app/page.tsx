@@ -8,6 +8,7 @@ import { LiveLeaders } from '@/components/landing/LiveLeaders';
 import { LiveScoreboard } from '@/components/landing/LiveScoreboard';
 import { Marquee } from '@/components/landing/Marquee';
 import { PixelBurst } from '@/components/landing/PixelBurst';
+import { PowerBar } from '@/components/landing/PowerBar';
 import { PressStart } from '@/components/landing/PressStart';
 import { SwipeToy } from '@/components/landing/SwipeToy';
 import { WhySolana } from '@/components/landing/WhySolana';
@@ -27,6 +28,7 @@ export default function Landing() {
 
       <FloatingSprites />
       <PixelBurst />
+      <PowerBar />
       <main className="relative z-10">
         <ArcadeIntro />
         <Marquee />
