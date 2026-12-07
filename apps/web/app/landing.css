@@ -13,3 +13,14 @@
   font-family: var(--font-brand-logo), system-ui, sans-serif;
   letter-spacing: 0.02em;
 }
+
+/* Dotted pixel grid on black, with a purple glow at the top */
+.pixel-backdrop {
+  background-color: var(--color-brand-black);
+  background-image:
+    radial-gradient(rgb(185 140 255 / 0.13) 1px, transparent 1.4px),
+    radial-gradient(90% 60% at 50% -10%, rgb(139 61 255 / 0.35), transparent 70%);
+  background-size:
+    14px 14px,
+    100% 100%;
+}
