@@ -50,12 +50,12 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
       </div>
       {hint && (
         <div
-          className={`font-display pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -rotate-12 rounded-xl border-4 px-4 py-1 text-5xl font-black ${
+          className={`pixel-num pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -rotate-12 rounded-full px-6 py-2 text-4xl ${
             hint === 'back'
-              ? 'border-lime text-lime'
+              ? 'bg-lime text-ink'
               : hint === 'fade'
-                ? 'border-down text-down'
-                : 'border-white text-white'
+                ? 'bg-down text-white'
+                : 'bg-white text-ink'
           }`}
         >
           {hint === 'back' ? 'BACK' : hint === 'fade' ? 'FADE' : 'SKIP'}
