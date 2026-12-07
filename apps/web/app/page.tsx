@@ -1,5 +1,6 @@
 import type { Viewport } from 'next';
 import Link from 'next/link';
+import { Hero } from '@/components/quest/Hero';
 import { IntroScene } from '@/components/quest/IntroScene';
 import { brandFontVars } from '@/components/landing/fonts';
 import { FloatingSprites } from '@/components/landing/FloatingSprites';
@@ -35,6 +36,7 @@ export default function Landing() {
       <PowerBar />
       <main className="relative z-10">
         <IntroScene />
+        <Hero />
         <Marquee />
         <HowItPlays />
         {/* Desktop: pairs side by side; phones stack them. */}
