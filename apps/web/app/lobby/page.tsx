@@ -1,4 +1,5 @@
 'use client';
+import { IconArrowRight, IconBallFootball, IconUserPlus } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -78,7 +79,7 @@ export default function Lobby() {
             <>
               <p className="mono-label">Setting up a fresh match</p>
               <p className="font-display mt-1 text-2xl font-extrabold">
-                <span className="animate-spin-slow mr-2">⚽</span>
+                <IconBallFootball size={26} className="animate-spin-slow mr-2 inline align-[-0.1em]" aria-hidden />
                 {demo?.step || 'Preparing…'}
               </p>
             </>
@@ -136,7 +137,7 @@ export default function Lobby() {
                 onClick={() => fresh(phase === 'error', 55)}
                 disabled={starting}
               >
-                Short on time? Jump to 60&apos; →
+                Short on time? Jump to 60&apos; <IconArrowRight size={14} className="inline align-[-0.15em]" aria-hidden />
               </button>
             </>
           )}
@@ -156,7 +157,7 @@ export default function Lobby() {
           onClick={invite}
           className="tag tag-lime !py-1.5 active:scale-95"
         >
-          Invite a friend
+          <IconUserPlus size={13} aria-hidden /> Invite a friend
         </button>
       </section>
 
@@ -197,7 +198,7 @@ export default function Lobby() {
       <div className="mt-auto flex flex-col gap-3 pt-6">
         {!pubkey && (
           <Link href="/" className="text-center text-sm text-lime">
-            Get a demo wallet first →
+            Get a demo wallet first <IconArrowRight size={14} className="inline align-[-0.15em]" aria-hidden />
           </Link>
         )}
         {squad && lastMatch && (
@@ -205,7 +206,7 @@ export default function Lobby() {
             href="/result"
             className="glass cut-sm edge-lime py-3 text-center text-sm font-semibold text-lime"
           >
-            Your last match has a result to claim →
+            Your last match has a result to claim <IconArrowRight size={14} className="inline align-[-0.15em]" aria-hidden />
           </Link>
         )}
         {squad && !lastMatch && (phase === 'live' || phase === 'fullTime') ? (
