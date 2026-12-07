@@ -2,6 +2,7 @@
 /** Cabinet close-up: a "Welcome / Main menu" grid of moments, selectable by arrow keys or tap. */
 import { useEffect, useRef, useState } from 'react';
 import { useInView } from '../landing/hooks';
+import { Glyph } from '../Glyph';
 import { Cabinet } from './Cabinet';
 import { FEATURES } from './moments';
 
@@ -28,7 +29,7 @@ export function MenuScreen({ active, onPick }: { active: number; onPick?: (i: nu
                 : 'border-white/10 bg-white/5'
             }`}
           >
-            <span className="text-[9cqi] leading-none">{f.icon}</span>
+            <Glyph e={f.icon} size="9cqi" stroke={1.8} className={i === active ? 'text-brand-lime' : 'text-white'} />
             <span className="brand-display text-[3.6cqi] text-white">{f.tab}</span>
           </button>
         ))}
