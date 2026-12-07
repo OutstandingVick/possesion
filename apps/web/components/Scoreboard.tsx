@@ -1,5 +1,6 @@
 'use client';
 import { explorerTx } from '@/lib/config';
+import { MascotSays } from './Mascot';
 import { TEAMS } from '@/lib/markets';
 import { useGame } from '@/store/game';
 
@@ -67,36 +68,43 @@ function Team({
   );
 }
 
-/** Live event ticker with commentary lines. */
+/** Live commentary: the newest line comes from the pixel mascot, older lines stack under it. */
 export function Ticker({ max = 4 }: { max?: number }) {
   const feed = useGame((s) => s.feed);
   if (!feed.length)
-    return <p className="px-1 py-2 text-sm text-white/50">Waiting for the first moment…</p>;
+    return <MascotSays>Waiting for the first moment…</MascotSays>;
+  const [first, ...rest] = feed.slice(0, max);
+  const link = (sig?: string) =>
+    sig ? (
+      <a
+        href={explorerTx(sig)}
+        target="_blank"
+        rel="noreferrer"
+        className="tag tag-lime ml-1 !px-1.5 !py-0"
+        aria-label="Oracle transaction"
+      >
+        tx ↗
+      </a>
+    ) : null;
   return (
-    <ul className="flex flex-col gap-1.5" aria-live="polite">
-      {feed.slice(0, max).map((f, i) => (
-        <li
-          key={f.id}
-          className={`ticker-in flex items-start gap-2 rounded-xl px-3 py-2 text-sm ${i === 0 ? 'bg-white/10' : 'bg-white/[0.04] text-white/70'}`}
-        >
-          <span className="text-base leading-5">{f.emoji}</span>
-          <span className="flex-1">
-            <span className="font-semibold">{f.text}</span>
-            {f.impact && <span className="text-white/80"> — {f.impact}</span>}
-          </span>
-          {f.txSig && (
-            <a
-              href={explorerTx(f.txSig)}
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs text-lime/80"
-              aria-label="Oracle transaction"
-            >
-              ↗
-            </a>
-          )}
+    <div aria-live="polite">
+      <ul className="flex flex-col gap-1.5">
+        <li key={first!.id} className="ticker-in">
+          <MascotSays>
+            <span className="mr-1">{first!.emoji}</span>
+            <span className="font-semibold">{first!.text}</span>
+            {first!.impact && <span className="text-white/75"> — {first!.impact}</span>}
+            {link(first!.txSig)}
+          </MascotSays>
         </li>
-      ))}
-    </ul>
+        {rest.map((f) => (
+          <li key={f.id} className="ticker-in flex items-start gap-2 pl-[52px] text-[13px] text-white/60">
+            <span>{f.emoji}</span>
+            <span className="flex-1">{f.text}</span>
+            {link(f.txSig)}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
