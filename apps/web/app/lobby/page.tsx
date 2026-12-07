@@ -142,9 +142,9 @@ export default function Lobby() {
       </section>
 
       {/* Who's here + invite */}
-      <section className="mt-3 flex items-center justify-between rounded-2xl bg-white/[0.05] px-4 py-3">
+      <section className="glass cut-sm edge-cyan mt-3 flex items-center justify-between px-4 py-3">
         <p className="text-sm text-white/75">
-          <span className="font-display text-xl font-extrabold text-lime">
+          <span className="pixel-num mr-1 text-xl text-lime">
             {Math.max(1, demo?.watching ?? 1)}
           </span>{' '}
           {Math.max(1, demo?.watching ?? 1) === 1 ? 'player here' : 'players here'}
@@ -152,7 +152,7 @@ export default function Lobby() {
         </p>
         <button
           onClick={invite}
-          className="rounded-full border border-lime/50 px-3 py-1.5 text-xs font-bold text-lime active:scale-95"
+          className="tag tag-lime !py-1.5 active:scale-95"
         >
           Invite a friend
         </button>
