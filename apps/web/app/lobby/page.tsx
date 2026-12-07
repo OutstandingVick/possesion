@@ -70,9 +70,9 @@ export default function Lobby() {
       <section className="glass cut-lg edge-lime overflow-hidden p-5">
         <p className="mono-label text-center">Premier League · Anfield</p>
         <div className="mt-4 flex items-center justify-between">
-          <Crest short={TEAMS.home.short} name={TEAMS.home.name} tone="bg-red-600" />
+          <Crest short={TEAMS.home.short} name={TEAMS.home.name} src={TEAMS.home.crest} />
           <span className="chrome-head text-3xl">VS</span>
-          <Crest short={TEAMS.away.short} name={TEAMS.away.name} tone="bg-red-900" />
+          <Crest short={TEAMS.away.short} name={TEAMS.away.name} src={TEAMS.away.crest} />
         </div>
         <div className="mt-5 rounded-2xl bg-black/50 p-4 text-center ring-1 ring-inset ring-white/5">
           {phase === 'preparing' && (
@@ -223,14 +223,18 @@ export default function Lobby() {
   );
 }
 
-function Crest({ short, name, tone }: { short: string; name: string; tone: string }) {
+function Crest({ short, name, src }: { short: string; name: string; src: string }) {
   return (
     <div className="flex w-28 flex-col items-center gap-2 text-center">
-      <span
-        className={`grid h-16 w-16 place-items-center ${tone} font-display text-lg shadow-[0_0_24px_rgb(232_54_79/0.45)] ring-2 ring-white/20 [clip-path:polygon(50%_0,100%_18%,92%_80%,50%_100%,8%_80%,0_18%)]`}
-      >
-        {short}
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={`${name} crest`}
+        title={short}
+        width={64}
+        height={64}
+        className="h-16 w-16 object-contain drop-shadow-[0_0_16px_rgb(232_54_79/0.45)]"
+      />
       <span className="font-display text-sm leading-tight">{name}</span>
     </div>
   );

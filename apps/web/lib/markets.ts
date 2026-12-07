@@ -20,8 +20,9 @@ export interface Market {
 }
 
 export const TEAMS = {
-  home: { name: 'Liverpool', short: 'LIV', nick: 'Liverpool' },
-  away: { name: 'Manchester United', short: 'MUN', nick: 'United' },
+  // Crest images served by football-data.org (team ids 64 and 66).
+  home: { name: 'Liverpool', short: 'LIV', nick: 'Liverpool', crest: 'https://crests.football-data.org/64.svg' },
+  away: { name: 'Manchester United', short: 'MUN', nick: 'United', crest: 'https://crests.football-data.org/66.svg' },
 };
 
 const EMOJI: Record<Stat, string> = {

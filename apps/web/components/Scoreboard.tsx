@@ -13,7 +13,7 @@ export function Scoreboard() {
   const status = useGame((s) => s.status);
   return (
     <div className="glass cut-sm edge-cyan flex items-center justify-between px-4 py-3">
-      <Team short={TEAMS.home.short} name={TEAMS.home.name} color="bg-red-600" reds={0} />
+      <Team short={TEAMS.home.short} name={TEAMS.home.name} crest={TEAMS.home.crest} reds={0} />
       <div className="flex flex-col items-center">
         <div className="pixel-num text-4xl text-white">
           {home.goals}
@@ -36,7 +36,7 @@ export function Scoreboard() {
       <Team
         short={TEAMS.away.short}
         name={TEAMS.away.name}
-        color="bg-red-800"
+        crest={TEAMS.away.crest}
         reds={away.cards > 0 ? 1 : 0}
         right
       />
@@ -47,22 +47,19 @@ export function Scoreboard() {
 function Team({
   short,
   name,
-  color,
+  crest,
   right,
 }: {
   short: string;
   name: string;
-  color: string;
+  crest: string;
   reds: number;
   right?: boolean;
 }) {
   return (
     <div className={`flex w-24 items-center gap-2 ${right ? 'flex-row-reverse text-right' : ''}`}>
-      <span
-        className={`grid h-9 w-9 place-items-center ${color} font-display text-[9px] ring-1 ring-white/25 [clip-path:polygon(50%_0,100%_18%,92%_80%,50%_100%,8%_80%,0_18%)]`}
-      >
-        {short}
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={crest} alt={`${name} crest`} title={short} width={36} height={36} className="h-9 w-9 object-contain" />
       <span className="font-display text-[11px] leading-tight">
         {name.split(' ').slice(-1)[0]}
       </span>
