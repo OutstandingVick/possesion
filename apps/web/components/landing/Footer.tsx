@@ -38,7 +38,9 @@ const COLS: { title: string; links: { label: string; href: string; ext?: boolean
 
 export function Footer() {
   return (
-    <footer className="relative mx-auto w-full max-w-6xl overflow-hidden px-6 pt-20">
+    <footer className="foot-sky relative overflow-hidden">
+      <div aria-hidden className="foot-stars" />
+      <div className="relative mx-auto w-full max-w-6xl px-6 pt-20">
       <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
         {COLS.map((c) => (
           <div key={c.title}>
@@ -64,6 +66,8 @@ export function Footer() {
       <p aria-hidden className="foot-word brand-display mt-16 select-none leading-[0.8]">
         POSSESSION
       </p>
+      </div>
+      <div aria-hidden className="foot-sea" />
     </footer>
   );
 }
