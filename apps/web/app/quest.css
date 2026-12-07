@@ -10,7 +10,7 @@
 .glow-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(70px);
+  filter: blur(60px);
   pointer-events: none;
   mix-blend-mode: screen;
 }
@@ -18,13 +18,13 @@
   background: radial-gradient(circle, rgb(99 49 216 / 0.85), rgb(99 49 216 / 0) 70%);
 }
 .glow-magenta {
-  background: radial-gradient(circle, rgb(196 60 255 / 0.7), rgb(196 60 255 / 0) 70%);
+  background: radial-gradient(circle, rgb(196 60 255 / 0.85), rgb(196 60 255 / 0) 70%);
 }
 .glow-lime {
   background: radial-gradient(circle, rgb(242 255 73 / 0.35), rgb(242 255 73 / 0) 70%);
 }
 .glow-blue {
-  background: radial-gradient(circle, rgb(70 90 255 / 0.65), rgb(70 90 255 / 0) 70%);
+  background: radial-gradient(circle, rgb(70 90 255 / 0.8), rgb(70 90 255 / 0) 70%);
 }
 @keyframes blob-drift {
   0%,
