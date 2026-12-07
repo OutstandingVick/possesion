@@ -99,7 +99,7 @@ export default function Build() {
         />
       </div>
 
-      <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-ink via-ink to-transparent pb-1 pt-3">
+      <div className="sticky bottom-0 mt-4 bg-gradient-to-t from-[#08070b] via-[#08070b] to-transparent pb-1 pt-3">
         <Button
           className="w-full"
           disabled={!picks.length || !live || locked || buying || total > usdc + 0.001}
@@ -117,7 +117,7 @@ export default function Build() {
                   ? 'Not enough balance'
                   : `Lock squad · ${usd(total)} · before ${cutoff}'`}
         </Button>
-        <p className="mt-1.5 text-center text-[11px] text-white/45">
+        <p className="mono-label mt-2 text-center !text-[10px]">
           All legs in one Solana transaction
         </p>
       </div>
