@@ -5,7 +5,7 @@ import { Pitch } from '@/components/Pitch';
 import { RingGauge } from '@/components/RingGauge';
 import { Button, Empty, Shell, Spinner } from '@/components/ui';
 import { api, type LeaderRow } from '@/lib/api';
-import { badgesFor } from '@/lib/badges';
+import { badgesFor, progressFor } from '@/lib/badges';
 import { explorerTx } from '@/lib/config';
 import { ngn, pct, usd } from '@/lib/format';
 import { useHydrated, useSquadLegs } from '@/lib/hooks';
@@ -62,6 +62,15 @@ export default function Result() {
       ),
     [legs],
   );
+  const progress = useMemo(
+    () =>
+      progressFor(
+        legs.map((l) => ({ status: l.status, costUsdc: l.costUsdc, shares: l.shares, soldUsdc: l.soldUsdc })),
+        pnlPct,
+        badges.length,
+      ),
+    [legs, pnlPct, badges.length],
+  );
   const rank = board?.find((r) => r.squad === squad);
   const shareQs = new URLSearchParams({
     score: `${home.goals}-${away.goals}`,
@@ -115,6 +124,29 @@ export default function Result() {
             🏆 #{rank.rank} of {board?.length} on the leaderboard
           </Link>
         )}
+      </section>
+
+      {/* XP + streak */}
+      <section className="mt-4 grid grid-cols-[1fr_auto] gap-2">
+        <div className="glass cut-sm edge-purple p-3">
+          <div className="flex items-baseline justify-between">
+            <span className="tag tag-purple">Lvl {progress.level}</span>
+            <span className="pixel-num text-lg text-brand-lime">+{progress.xp} XP</span>
+          </div>
+          <div className="mt-2.5 flex gap-[3px]" aria-label={`${Math.round(progress.toNext * 100)}% to level ${progress.level + 1}`}>
+            {Array.from({ length: 16 }, (_, i) => (
+              <span
+                key={i}
+                className={`h-2.5 flex-1 rounded-[2px] ${i < Math.round(progress.toNext * 16) ? 'bg-brand-lime shadow-[0_0_6px_rgb(242_255_73/0.6)]' : 'bg-white/10'}`}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="glass cut-sm edge-pink flex flex-col items-center justify-center px-4">
+          <span className="text-xl leading-none">🔥</span>
+          <span className="pixel-num mt-1 text-xl text-white">{progress.streak}</span>
+          <span className="mono-label !text-[9px]">streak</span>
+        </div>
       </section>
 
       {badges.length > 0 && (
