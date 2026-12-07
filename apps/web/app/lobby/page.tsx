@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { MascotSays } from '@/components/Mascot';
 import { Button, ConnBanner, Shell, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { clock, ngn, usd } from '@/lib/format';
@@ -183,6 +184,14 @@ export default function Lobby() {
           Demo rate {ngn(1)} = $1. Split evenly across your picks; tweak each later.
         </p>
       </section>
+
+      <div className="mt-5">
+        <MascotSays>
+          {canJoin
+            ? 'Back a moment you believe in, fade one you don’t. Five picks max.'
+            : 'Squads are locked for this one. Watch along, the next match is on its way.'}
+        </MascotSays>
+      </div>
 
       <div className="mt-auto flex flex-col gap-3 pt-6">
         {!pubkey && (
