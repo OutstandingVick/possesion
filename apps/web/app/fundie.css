@@ -1,13 +1,17 @@
-/* In-app look: near-black with a dotted pixel grid, frosted glass panels with clipped
+/* In-app look: brand purple with lime and black glows and a dotted pixel grid, frosted glass panels with clipped
    corners and neon outlines, chrome headlines, mono labels and gamified data pieces. */
 
 .app-bg {
-  background-color: #08070b;
+  background-color: #6331d8;
   background-image:
-    radial-gradient(rgb(166 140 245 / 0.12) 1px, transparent 1.4px),
-    radial-gradient(100% 50% at 50% -5%, rgb(99 49 216 / 0.32), transparent 70%);
+    radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.4px),
+    radial-gradient(70% 45% at 85% -5%, rgb(242 255 73 / 0.28), transparent 70%),
+    radial-gradient(80% 55% at 0% 105%, rgb(10 10 12 / 0.55), transparent 70%),
+    radial-gradient(60% 40% at 100% 70%, rgb(10 10 12 / 0.35), transparent 70%);
   background-size:
     14px 14px,
+    100% 100%,
+    100% 100%,
     100% 100%;
   background-attachment: fixed;
 }
