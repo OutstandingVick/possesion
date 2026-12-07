@@ -17,6 +17,8 @@
   --color-brand-purple: #6331d8;
   --color-brand-purple-deep: #3b1b8f;
   --color-brand-purple-soft: #a68cf5;
+  /* Page background: brand purple, lit by lime and black glows */
+  --color-bg: #6331d8;
   --color-brand-lime: #f2ff49;
   --font-display: var(--font-brand-display), system-ui, sans-serif;
   --font-sans: var(--font-brand-text), system-ui, sans-serif;
@@ -25,7 +27,7 @@
 
 html,
 body {
-  background: #08070b;
+  background: #6331d8;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
