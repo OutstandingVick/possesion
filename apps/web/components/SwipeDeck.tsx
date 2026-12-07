@@ -11,7 +11,11 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
   const yes = Math.round(m.yesPrice * 100);
   const hint = dx > 30 ? 'back' : dx < -30 ? 'fade' : dy < -30 ? 'skip' : null;
   return (
-    <div className="pitch-bg relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[28px] border border-white/15 p-6 shadow-2xl">
+    <div
+      className={`glass cut-lg relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#120f1c]/90 p-6 shadow-2xl ${
+        hint === 'back' ? 'edge-lime' : hint === 'fade' ? 'edge-down' : 'edge-purple'
+      }`}
+    >
       <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-white/60">
         <span>Moment #{m.marketId}</span>
         <span>{m.count > 0 ? `${m.count} so far` : 'Live market'}</span>
