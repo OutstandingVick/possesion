@@ -219,7 +219,7 @@ pnpm demo          # house bot in demo mode (faucet + director) + the web app on
 pnpm demo --prod   # same, serving a `pnpm --filter @possession/web build`
 ```
 
-**Flow.** Landing → _Try the demo_ → lobby (fixture, kick-off countdown, ₦ stake picker) → swipe to
+**Flow.** Landing → _Kick off_ → lobby (fixture, kick-off countdown, ₦ stake picker) → swipe to
 build a squad → _Lock squad_ (one v0 tx) → live pitch → sell a leg → full time → claim → share card.
 Screens: `/`, `/lobby`, `/build`, `/live`, `/result`, `/share`, `/leaderboard`.
 

@@ -57,7 +57,7 @@ async function main() {
   await page.goto(APP);
   await notBlank(page, 'landing');
   beat('landing');
-  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await page.getByRole('button', { name: 'Kick off' }).click();
   await page.waitForURL('**/lobby', { timeout: 60_000 });
   beat('lobby (burner wallet funded)');
 

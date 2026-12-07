@@ -22,11 +22,11 @@ Possession prices each moment of the match as its own small market. Your squad i
    so your squad value moves live.
 4. **Sell or claim.** Cash out a leg at the live price, or wait for full time and claim winnings from the vault.
 
-## Try the demo in 3 clicks
+## Kick off in 3 clicks
 
 No wallet, no install, works on a phone.
 
-1. Open the live URL and tap **Try the demo**. A throwaway devnet wallet is created and funded (100 pUSDC + gas).
+1. Open the live URL and tap **Kick off**. A throwaway devnet wallet is created and funded (100 pUSDC + gas).
 2. Tap **Build your squad**, swipe 2–5 moments, tap **Lock squad**.
 3. Watch the match (90 minutes in about 3.6 at 25×), sell a leg if you like, then **Claim**.
 

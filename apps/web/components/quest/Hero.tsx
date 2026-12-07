@@ -36,7 +36,7 @@ export function Hero() {
       </p>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <button type="button" className="pill pill-fill w-full max-w-[280px] sm:w-auto" onClick={tryDemo} disabled={!!busy}>
-          {busy === 'demo' ? 'Setting you up…' : 'Try the demo'}
+          {busy === 'demo' ? 'Setting you up…' : 'Kick off'}
         </button>
         <button type="button" className="pill pill-line w-full max-w-[280px] sm:w-auto" onClick={connect} disabled={!!busy}>
           Connect wallet

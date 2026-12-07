@@ -17,7 +17,7 @@ full time. It's a portfolio, not a ticket."
 
 ## 0:35–1:40 Demo beats
 
-1. **0:35** Tap **Try the demo**. "No wallet, no app store. A devnet wallet is created and funded in a couple of
+1. **0:35** Tap **Kick off**. "No wallet, no app store. A devnet wallet is created and funded in a couple of
    seconds."
 2. **0:45** Lobby, kick-off countdown. "Every visitor gets a fresh match. Join late and you can still pick until
    fifteen minutes."

@@ -26,7 +26,7 @@ async function player(browser: Browser, name: string): Promise<Page> {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => log(name, `page error: ${e.message}`));
   await page.goto(APP);
-  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await page.getByRole('button', { name: 'Kick off' }).click();
   await page.waitForURL('**/lobby', { timeout: 60_000 });
   log(name, 'funded, in lobby');
   return page;

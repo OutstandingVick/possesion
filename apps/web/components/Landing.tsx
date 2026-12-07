@@ -7,7 +7,7 @@ import { errorText } from '@/lib/errors';
 import { useGame } from '@/store/game';
 import { requestWallet } from './Providers';
 
-/** "Try the demo": burner wallet -> faucet -> fresh match -> lobby. Shared by every landing CTA. */
+/** "Kick off": burner wallet -> faucet -> fresh match -> lobby. Shared by every landing CTA. */
 export function useTryDemo() {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);

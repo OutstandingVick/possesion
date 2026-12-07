@@ -1,5 +1,5 @@
 // pnpm demo: house bot in demo mode (faucet + director) + the web app. Oracle runs start on demand
-// from the app ("Try the demo" -> POST /demo/match) at DEMO_SPEED (default 25x, 30s lobby).
+// from the app ("Kick off" -> POST /demo/match) at DEMO_SPEED (default 25x, 30s lobby).
 import { spawn, type ChildProcess } from 'node:child_process';
 import { networkInterfaces } from 'node:os';
 import { resolve } from 'node:path';

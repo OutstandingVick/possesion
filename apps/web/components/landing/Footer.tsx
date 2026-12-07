@@ -6,7 +6,7 @@ const COLS: { title: string; links: { label: string; href: string; ext?: boolean
   {
     title: 'Play',
     links: [
-      { label: 'Try the demo', href: '/lobby' },
+      { label: 'Kick off', href: '/lobby' },
       { label: 'Build a squad', href: '/build' },
       { label: 'Leaderboard', href: '/leaderboard' },
     ],
