@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/store/game';
 import { shortKey, usd } from '@/lib/format';
 import { Pixel } from './landing/Pixel';
-import { BALL, COIN } from './landing/sprites';
+import { BALL, COIN, MASCOT } from './landing/sprites';
 
 /** 390px-first page frame. */
 export function Shell({
@@ -144,8 +144,9 @@ export function Spinner({ label }: { label?: string }) {
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-white/15 px-6 py-10 text-center">
-      <p className="font-display text-2xl font-extrabold">{title}</p>
+    <div className="glass cut-lg flex flex-col items-center gap-3 px-6 py-10 text-center">
+      <Pixel sprite={MASCOT} size={56} className="bob" />
+      <p className="chrome-head text-xl">{title}</p>
       {children && <div className="text-sm text-white/60">{children}</div>}
     </div>
   );
@@ -155,7 +156,8 @@ export function ConnBanner() {
   const conn = useGame((s) => s.conn);
   if (conn.bot && conn.oracle) return null;
   return (
-    <div className="mb-2 rounded-xl bg-amber-500/15 px-3 py-2 text-center text-xs text-amber-200">
+    <div className="tag tag-down mb-2 self-center">
+      <span className="live-dot h-1.5 w-1.5 rounded-full bg-current" />
       Reconnecting to the {conn.bot ? 'match feed' : 'market'}…
     </div>
   );
