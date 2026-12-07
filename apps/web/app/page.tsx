@@ -1,6 +1,6 @@
 import type { Viewport } from 'next';
 import Link from 'next/link';
-import { ArcadeIntro } from '@/components/landing/ArcadeIntro';
+import { IntroScene } from '@/components/quest/IntroScene';
 import { brandFontVars } from '@/components/landing/fonts';
 import { FloatingSprites } from '@/components/landing/FloatingSprites';
 import { Footer } from '@/components/landing/Footer';
@@ -34,7 +34,7 @@ export default function Landing() {
       <PixelBurst />
       <PowerBar />
       <main className="relative z-10">
-        <ArcadeIntro />
+        <IntroScene />
         <Marquee />
         <HowItPlays />
         {/* Desktop: pairs side by side; phones stack them. */}
