@@ -244,13 +244,13 @@ export default function Result() {
         </section>
       )}
 
-      <div className="sticky bottom-0 mt-4 flex flex-col gap-2 bg-gradient-to-t from-ink via-ink to-transparent pb-1 pt-3">
+      <div className="sticky bottom-0 mt-4 flex flex-col gap-2 bg-gradient-to-t from-[#08070b] via-[#08070b] to-transparent pb-1 pt-3">
         {claim ? (
           <a
             href={explorerTx(claim.sig)}
             target="_blank"
             rel="noreferrer"
-            className="rounded-2xl border border-lime/40 bg-pitch-900 py-3 text-center text-sm font-semibold text-lime"
+            className="glass cut-sm edge-lime py-3 text-center text-sm font-semibold text-lime"
           >
             Claimed {usd(claim.payout)} ✓ View on Explorer ↗
           </a>
@@ -270,7 +270,7 @@ export default function Result() {
         )}
         <Link
           href={`/share?${shareQs}`}
-          className="font-display flex h-12 items-center justify-center rounded-2xl border border-white/15 text-lg font-extrabold"
+          className="font-display flex h-12 items-center justify-center rounded-full bg-white/[0.06] text-sm ring-1 ring-inset ring-brand-purple-soft/50"
         >
           Share your squad
         </Link>
