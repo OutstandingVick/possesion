@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Pitch } from '@/components/Pitch';
+import { RingGauge } from '@/components/RingGauge';
 import { Button, Empty, Shell, Spinner } from '@/components/ui';
 import { api, type LeaderRow } from '@/lib/api';
 import { badgesFor } from '@/lib/badges';
@@ -89,25 +90,27 @@ export default function Result() {
 
   return (
     <Shell back="/live" title="Full time">
-      <section className="pitch-bg rounded-[28px] border border-white/10 p-5 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/60">
+      <section className="glass cut-lg edge-lime flex flex-col items-center p-5 text-center">
+        <p className="mono-label">
           {status === 'fullTime' ? 'Full time' : 'In play'} · LIV {home.goals}–{away.goals} MUN
         </p>
-        <p className="font-display mt-3 text-[64px] font-extrabold leading-none tabular-nums">
-          <span className={pnlPct >= 0 ? 'text-up' : 'text-down'}>{pct(pnlPct)}</span>
-        </p>
-        <div className="mt-3 flex items-center justify-center gap-3 text-lg">
-          <span className="tabular-nums text-white/70">{usd(stake)}</span>
-          <span className="text-white/40">→</span>
-          <span className="font-bold tabular-nums">{usd(returned)}</span>
+        <div className="mt-3">
+          <RingGauge size={200} value={stake > 0 ? returned / (2 * stake) : 0} down={pnlPct < 0}>
+            <p className={`pixel-num text-[40px] ${pnlPct >= 0 ? 'text-up' : 'text-down'}`}>
+              {pct(pnlPct)}
+            </p>
+            <p className="mt-2 font-mono text-[11px] text-white/60">
+              {usd(stake)} → <span className="font-bold text-white">{usd(returned)}</span>
+            </p>
+          </RingGauge>
         </div>
-        <p className="text-xs text-white/50">
+        <p className="font-mono text-[10.5px] text-white/45">
           {ngn(stake)} → {ngn(returned)}
         </p>
         {rank && (
           <Link
             href="/leaderboard"
-            className="mt-3 inline-block rounded-full bg-ink/60 px-3 py-1 text-sm font-semibold"
+            className="tag tag-purple mt-3 !py-1.5"
           >
             🏆 #{rank.rank} of {board?.length} on the leaderboard
           </Link>
