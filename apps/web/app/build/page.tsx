@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { Pitch } from '@/components/Pitch';
+import { LegBubbles } from '@/components/LegBubbles';
 import { SwipeDeck } from '@/components/SwipeDeck';
 import { Button, ConnBanner, Empty, Shell, Spinner } from '@/components/ui';
 import { clock, implied, ngn, usd } from '@/lib/format';
@@ -83,18 +83,16 @@ export default function Build() {
       )}
 
       <div className="mt-4">
-        <Pitch
-          height={280}
-          placeholder="Your picks drop here as players"
-          players={picks.map((p, i) => {
+        <LegBubbles
+          height={220}
+          placeholder="Your picks show up here, sized by stake"
+          bubbles={picks.map((p) => {
             const m = markets.find((x) => x.market === p.market);
-            const c = m ? marketCopy(m) : { jersey: 'LEG' };
             return {
-              label: c.jersey,
+              key: p.market,
+              label: m ? marketCopy(m).jersey : 'LEG',
               side: p.side,
-              number: i + 1,
-              dropIn: true,
-              sub: `${p.side === 'yes' ? 'BACK' : 'FADE'} ${usd(p.stake, 0)}`,
+              stake: p.stake,
               onClick: () => setEditing(p.market),
             };
           })}
