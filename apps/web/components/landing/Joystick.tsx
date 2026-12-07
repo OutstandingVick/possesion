@@ -56,7 +56,7 @@ export function Joystick({ onMove }: { onMove?: (dx: number, dy: number) => void
         }}
       />
       <div
-        className="absolute h-9 w-9 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#b98cff_35%,#4b1a9e)] shadow-[0_6px_14px_rgb(0_0_0/0.6)] transition-transform duration-150"
+        className="absolute h-9 w-9 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#a68cf5_35%,#3b1b8f)] shadow-[0_6px_14px_rgb(0_0_0/0.6)] transition-transform duration-150"
         style={{ transform: `translate(${tilt.x * 16}px, ${tilt.y * 12 - 26}px)` }}
       />
       <div className="h-6 w-6 rounded-full bg-black ring-2 ring-white/15" />

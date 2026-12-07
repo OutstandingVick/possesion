@@ -54,7 +54,7 @@ export function ArcadeIntro() {
           style={{ transform: `scale(${zoom})`, transformOrigin: '50% 34%' }}
         >
           {/* marquee */}
-          <div className="mx-3 rounded-t-[22px] bg-gradient-to-b from-brand-purple to-brand-purple-deep px-4 py-2 text-center shadow-[0_0_40px_rgb(139_61_255/0.6)]">
+          <div className="mx-3 rounded-t-[22px] bg-gradient-to-b from-brand-purple to-brand-purple-deep px-4 py-2 text-center shadow-[0_0_40px_rgb(99_49_216/0.6)]">
             <span className="brand-display text-sm tracking-[0.25em] text-white">
               Possession arcade
             </span>

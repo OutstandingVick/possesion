@@ -37,7 +37,7 @@ export function CrtScreen({ progress }: { progress: number }) {
               width: `${92 - i * 16}%`,
               height: `${86 - i * 15}%`,
               opacity: 0.7 - i * 0.12,
-              boxShadow: '0 0 18px rgb(139 61 255 / 0.35)',
+              boxShadow: '0 0 18px rgb(99 49 216 / 0.35)',
             }}
           />
         ))}

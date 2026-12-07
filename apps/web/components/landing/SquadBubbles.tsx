@@ -26,11 +26,11 @@ export function SquadBubbles({ picks, onPop }: { picks: ToyPick[]; onPop: (id: s
               width: size,
               height: size,
               background: lime
-                ? 'radial-gradient(circle at 35% 30%, #f1ffc9, #c6ff3d 45%, #5d8a00)'
-                : 'radial-gradient(circle at 35% 30%, #efe2ff, #8b3dff 50%, #2c0c66)',
+                ? 'radial-gradient(circle at 35% 30%, #fbffc4, #f2ff49 45%, #9aa400)'
+                : 'radial-gradient(circle at 35% 30%, #efe2ff, #6331d8 50%, #2c0c66)',
               boxShadow: lime
-                ? '0 0 30px rgb(198 255 61 / 0.45)'
-                : '0 0 30px rgb(139 61 255 / 0.55)',
+                ? '0 0 30px rgb(242 255 73 / 0.45)'
+                : '0 0 30px rgb(99 49 216 / 0.55)',
               color: lime ? '#0a0a0c' : '#fff',
             }}
           >

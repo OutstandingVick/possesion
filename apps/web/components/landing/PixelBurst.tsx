@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 type Bit = { id: number; x: number; y: number; dx: number; dy: number; c: string };
-const COLORS = ['#c6ff3d', '#8b3dff', '#b98cff', '#ffffff'];
+const COLORS = ['#f2ff49', '#6331d8', '#a68cf5', '#ffffff'];
 
 export function burst(x: number, y: number) {
   window.dispatchEvent(new CustomEvent('pixel-burst', { detail: { x, y } }));

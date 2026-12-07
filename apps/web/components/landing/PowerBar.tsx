@@ -32,7 +32,7 @@ export function PowerBar() {
           className="h-1 flex-1 transition-colors duration-150"
           style={{
             background:
-              i < lit ? (i > SEGMENTS * 0.8 ? '#c6ff3d' : '#8b3dff') : 'rgb(255 255 255 / 0.08)',
+              i < lit ? (i > SEGMENTS * 0.8 ? '#f2ff49' : '#6331d8') : 'rgb(255 255 255 / 0.08)',
           }}
         />
       ))}

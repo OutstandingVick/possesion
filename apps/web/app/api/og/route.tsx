@@ -115,7 +115,7 @@ export async function GET(req: Request) {
             fontFamily: 'Barlow Condensed',
           }}
         >
-          POSSESSION<span style={{ color: '#c6ff3d' }}>.</span>
+          POSSESSION<span style={{ color: '#f2ff49' }}>.</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div
@@ -147,7 +147,7 @@ export async function GET(req: Request) {
           </div>
           {rank && (
             <div
-              style={{ display: 'flex', fontSize: 30, marginTop: 12, color: '#c6ff3d' }}
+              style={{ display: 'flex', fontSize: 30, marginTop: 12, color: '#f2ff49' }}
             >{`#${rank} on the leaderboard`}</div>
           )}
         </div>
@@ -161,7 +161,7 @@ export async function GET(req: Request) {
                 padding: '8px 16px',
                 borderRadius: 999,
                 background: 'rgba(198,255,61,0.15)',
-                color: '#c6ff3d',
+                color: '#f2ff49',
               }}
             >
               {BADGE[b] ?? b}
@@ -235,7 +235,7 @@ export async function GET(req: Request) {
                   fontWeight: 900,
                   fontFamily: 'Barlow Condensed',
                   color: '#070d0a',
-                  background: l.side === 'yes' ? '#c6ff3d' : '#ffffff',
+                  background: l.side === 'yes' ? '#f2ff49' : '#ffffff',
                   opacity: l.status === 'lost' ? 0.45 : 1,
                 }}
               >

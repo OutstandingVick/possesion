@@ -8,16 +8,16 @@
   --color-pitch-700: #0f3d27;
   --color-pitch-600: #155434;
   --color-pitch-500: #1d6b43;
-  --color-lime: #c6ff3d;
-  --color-lime-dim: #9bd11f;
+  --color-lime: #f2ff49;
+  --color-lime-dim: #d4e02e;
   --color-up: #3dffa0;
   --color-down: #ff5470;
   /* Brand: purple, lime, black */
   --color-brand-black: #0a0a0c;
-  --color-brand-purple: #8b3dff;
-  --color-brand-purple-deep: #4b1a9e;
-  --color-brand-purple-soft: #b98cff;
-  --color-brand-lime: #c6ff3d;
+  --color-brand-purple: #6331d8;
+  --color-brand-purple-deep: #3b1b8f;
+  --color-brand-purple-soft: #a68cf5;
+  --color-brand-lime: #f2ff49;
   --font-display: var(--font-display), 'Arial Narrow', sans-serif;
   --font-sans: var(--font-body), system-ui, sans-serif;
 }
@@ -48,8 +48,8 @@ body {
 
 .glow-lime {
   box-shadow:
-    0 0 0 1px rgb(198 255 61 / 0.5),
-    0 10px 40px -8px rgb(198 255 61 / 0.45);
+    0 0 0 1px rgb(242 255 73 / 0.5),
+    0 10px 40px -8px rgb(242 255 73 / 0.45);
 }
 
 @keyframes toast-in {

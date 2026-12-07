@@ -4,10 +4,10 @@ import type { Sprite } from './Pixel';
 const K = '#0a0a0c';
 const W = '#ffffff';
 const G = '#c9c9d4';
-const L = '#c6ff3d';
-const P = '#8b3dff';
-const D = '#4b1a9e';
-const S = '#b98cff';
+const L = '#f2ff49';
+const P = '#6331d8';
+const D = '#3b1b8f';
+const S = '#a68cf5';
 
 export const BALL: Sprite = {
   palette: { k: K, w: W, g: G },
@@ -30,7 +30,7 @@ export const BALL: Sprite = {
 };
 
 export const COIN: Sprite = {
-  palette: { k: K, l: L, d: '#7fa81c', w: W },
+  palette: { k: K, l: L, d: '#b3bf00', w: W },
   rows: [
     '...kkkkk...',
     '.kkllllldk.',
@@ -47,7 +47,7 @@ export const COIN: Sprite = {
 };
 
 export const TROPHY: Sprite = {
-  palette: { k: K, l: L, d: '#7fa81c', w: W, p: P },
+  palette: { k: K, l: L, d: '#b3bf00', w: W, p: P },
   rows: [
     'kkkkkkkkkkkkk',
     'kllwlllllllkk',
