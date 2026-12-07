@@ -223,13 +223,13 @@ export default function Result() {
       </section>
 
       {timeline.length > 1 && (
-        <section className="mt-4 rounded-2xl bg-white/[0.04] p-3">
-          <h2 className="font-display mb-2 text-xl font-extrabold">Your match</h2>
+        <section className="glass cut-sm edge-purple mt-4 p-3">
+          <h2 className="chrome-head mb-2 text-base">Your match</h2>
           <ul className="text-sm">
             {timeline.map((r) => (
               <li key={r.key} className="flex justify-between border-t border-white/5 py-1.5">
                 <span className="text-white/70">
-                  <span className="mr-2 tabular-nums text-white/40">{r.minute}&apos;</span>
+                  <span className="mr-2 font-mono text-[11px] tabular-nums text-brand-purple-soft">{r.minute}&apos;</span>
                   {r.key.startsWith('seq:') && r.seq > 0
                     ? (feed.find((f) => f.seq === r.seq)?.text.replace(/^\d+' /, '') ?? r.label)
                     : r.label}
