@@ -27,14 +27,22 @@ export function MarketCard({ m, dx = 0, dy = 0 }: { m: Market; dx?: number; dy?:
         <h2 className="chrome-head mt-3 text-[30px]">{c.title}</h2>
       </div>
       <div>
-        <div className="mb-2 flex justify-between font-display text-2xl font-extrabold">
-          <span className="text-lime">YES {implied(m.yesPrice)}</span>
-          <span className="text-white/80">NO {implied(m.noPrice)}</span>
+        <div className="mb-2 flex justify-between">
+          <span className="pixel-num text-xl text-lime">YES {implied(m.yesPrice)}</span>
+          <span className="pixel-num text-xl text-brand-purple-soft">NO {implied(m.noPrice)}</span>
         </div>
-        <div className="flex h-3 overflow-hidden rounded-full bg-white/15" aria-hidden>
-          <div className="bg-lime transition-all duration-700" style={{ width: `${yes}%` }} />
+        {/* segmented odds bar */}
+        <div className="flex gap-[3px]" aria-hidden>
+          {Array.from({ length: 20 }, (_, i) => (
+            <span
+              key={i}
+              className={`h-3 flex-1 rounded-[2px] transition-colors duration-500 ${
+                i < Math.round(yes / 5) ? 'bg-lime shadow-[0_0_6px_rgb(242_255_73/0.6)]' : 'bg-brand-purple/50'
+              }`}
+            />
+          ))}
         </div>
-        <div className="mt-4 grid grid-cols-3 text-center text-[11px] font-semibold uppercase tracking-wider text-white/55">
+        <div className="mono-label mt-4 grid grid-cols-3 text-center !text-[10px]">
           <span>← Fade (No)</span>
           <span>↑ Skip</span>
           <span>Back (Yes) →</span>
