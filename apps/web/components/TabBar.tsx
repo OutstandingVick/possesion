@@ -1,14 +1,20 @@
 'use client';
 /** Bottom pill tab bar; the active tab is a solid lime pill. */
+import {
+  IconBuildingStadium,
+  IconChartLine,
+  IconShirtSport,
+  IconTrophy,
+} from '@tabler/icons-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useGame } from '@/store/game';
 
 const TABS = [
-  { href: '/lobby', label: 'Lobby', icon: '🏟️' },
-  { href: '/build', label: 'Squad', icon: '⚽' },
-  { href: '/live', label: 'Live', icon: '📈' },
-  { href: '/leaderboard', label: 'Board', icon: '👾' },
+  { href: '/lobby', label: 'Lobby', icon: IconBuildingStadium },
+  { href: '/build', label: 'Squad', icon: IconShirtSport },
+  { href: '/live', label: 'Live', icon: IconChartLine },
+  { href: '/leaderboard', label: 'Board', icon: IconTrophy },
 ];
 
 export function TabBar() {
@@ -33,9 +39,7 @@ export function TabBar() {
               active ? 'bg-lime text-ink shadow-[0_0_18px_rgb(242_255_73/0.4)]' : 'text-white/60'
             }`}
           >
-            <span aria-hidden className="text-sm leading-none">
-              {t.icon}
-            </span>
+            <t.icon size={16} stroke={2.2} aria-hidden />
             {t.label}
           </Link>
         );
