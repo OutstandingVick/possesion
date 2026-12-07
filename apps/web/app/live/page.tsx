@@ -1,4 +1,5 @@
 'use client';
+import { IconArrowRight, IconCircleCheck, IconCircleX, IconRepeat } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -32,7 +33,7 @@ export default function Live() {
       <Shell back="/lobby" title="Live">
         <Empty title="No squad yet">
           <Link className="text-lime" href="/build">
-            Build one →
+            Build one <IconArrowRight size={14} className="inline" aria-hidden />
           </Link>
         </Empty>
       </Shell>
@@ -121,11 +122,19 @@ export default function Live() {
               <span
                 className={`tag ${l.status === 'won' ? 'tag-up' : l.status === 'lost' ? 'tag-down' : ''}`}
               >
-                {l.status === 'won'
-                  ? `✅ ${usd(l.value)}`
-                  : l.status === 'lost'
-                    ? '❌ $0'
-                    : `SOLD ${usd(l.soldUsdc ?? l.value)}`}
+                {l.status === 'won' ? (
+                  <>
+                    <IconCircleCheck size={13} aria-hidden /> {usd(l.value)}
+                  </>
+                ) : l.status === 'lost' ? (
+                  <>
+                    <IconCircleX size={13} aria-hidden /> $0
+                  </>
+                ) : (
+                  <>
+                    <IconRepeat size={13} aria-hidden /> Sold {usd(l.soldUsdc ?? l.value)}
+                  </>
+                )}
               </span>
             )}
           </li>
