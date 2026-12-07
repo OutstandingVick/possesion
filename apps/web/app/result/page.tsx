@@ -1,10 +1,13 @@
 'use client';
 import {
+  IconArrowRight,
   IconCircleCheck,
   IconCircleX,
+  IconExternalLink,
   IconFlame,
   IconHourglass,
   IconRepeat,
+  IconShare3,
   IconTrophy,
 } from '@tabler/icons-react';
 import Link from 'next/link';
@@ -104,7 +107,7 @@ export default function Result() {
       <Shell back="/lobby" title="Result">
         <Empty title="No squad this match">
           <Link href="/lobby" className="text-lime">
-            Back to the lobby →
+            Back to the lobby <IconArrowRight size={14} className="inline" aria-hidden />
           </Link>
         </Empty>
       </Shell>
@@ -122,12 +125,12 @@ export default function Result() {
               {pct(pnlPct)}
             </p>
             <p className="mt-2 font-mono text-[11px] text-white/60">
-              {usd(stake)} → <span className="font-bold text-white">{usd(returned)}</span>
+              {usd(stake)} <IconArrowRight size={11} className="inline" aria-hidden /> <span className="font-bold text-white">{usd(returned)}</span>
             </p>
           </RingGauge>
         </div>
         <p className="font-mono text-[10.5px] text-white/45">
-          {ngn(stake)} → {ngn(returned)}
+          {ngn(stake)} <IconArrowRight size={10} className="inline" aria-hidden /> {ngn(returned)}
         </p>
         {rank && (
           <Link
@@ -275,7 +278,9 @@ export default function Result() {
             rel="noreferrer"
             className="glass cut-sm edge-lime py-3 text-center text-sm font-semibold text-lime"
           >
-            Claimed {usd(claim.payout)} ✓ View on Explorer ↗
+            <IconCircleCheck size={15} className="inline align-[-0.15em]" aria-hidden /> Claimed{' '}
+            {usd(claim.payout)} · View on Explorer{' '}
+            <IconExternalLink size={14} className="inline align-[-0.1em]" aria-hidden />
           </a>
         ) : (
           <Button
@@ -293,9 +298,9 @@ export default function Result() {
         )}
         <Link
           href={`/share?${shareQs}`}
-          className="font-display flex h-12 items-center justify-center rounded-full bg-white/[0.06] text-sm ring-1 ring-inset ring-brand-purple-soft/50"
+          className="font-display flex h-12 items-center justify-center gap-2 rounded-full bg-white/[0.06] text-sm ring-1 ring-inset ring-brand-purple-soft/50"
         >
-          Share your squad
+          <IconShare3 size={18} aria-hidden /> Share your squad
         </Link>
       </div>
     </Shell>
