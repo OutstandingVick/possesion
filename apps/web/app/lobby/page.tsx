@@ -61,7 +61,7 @@ export default function Lobby() {
     );
 
   return (
-    <Shell back="/" title="Match lobby">
+    <Shell back="/" title="Match lobby" tabs>
       <ConnBanner />
       {/* Fixture card */}
       <section className="glass cut-lg edge-lime overflow-hidden p-5">
@@ -199,9 +199,6 @@ export default function Lobby() {
             Build your squad
           </Button>
         )}
-        <Link href="/leaderboard" className="text-center text-sm text-white/55">
-          Leaderboard
-        </Link>
       </div>
     </Shell>
   );
