@@ -147,18 +147,16 @@ export default function Live() {
             className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#120f1c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-xs uppercase tracking-widest text-white/50">
-              Sell player #{confirmLeg.index + 1}
-            </p>
-            <h3 className="font-display text-3xl font-extrabold">{confirmLeg.title}</h3>
+            <p className="mono-label">Sell player #{confirmLeg.index + 1}</p>
+            <h3 className="chrome-head mt-1 text-2xl">{confirmLeg.title}</h3>
             <div className="mt-3 flex justify-between text-sm">
               <span className="text-white/60">You paid</span>
               <span className="tabular-nums">{usd(confirmLeg.costUsdc)}</span>
             </div>
-            <div className="mt-1 flex justify-between text-lg font-bold">
-              <span>Cash out now</span>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="font-display text-sm">Cash out now</span>
               <span
-                className={`tabular-nums ${confirmLeg.cashOut >= confirmLeg.costUsdc ? 'text-up' : 'text-down'}`}
+                className={`pixel-num text-2xl ${confirmLeg.cashOut >= confirmLeg.costUsdc ? 'text-up' : 'text-down'}`}
               >
                 {usd(confirmLeg.cashOut)}
               </span>
