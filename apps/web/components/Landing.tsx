@@ -6,7 +6,6 @@ import { explorerTx } from '@/lib/config';
 import { errorText } from '@/lib/errors';
 import { useGame } from '@/store/game';
 import { requestWallet } from './Providers';
-import { Button } from './ui';
 
 /** "Try the demo": burner wallet -> faucet -> fresh match -> lobby. Shared by every landing CTA. */
 export function useTryDemo() {
@@ -60,32 +59,4 @@ export function useTryDemo() {
     requestWallet();
   };
   return { busy, tryDemo, connect };
-}
-
-export function LandingCtas({ brand = false }: { brand?: boolean } = {}) {
-  const { busy, tryDemo, connect } = useTryDemo();
-  return (
-    <div className="flex flex-col gap-3">
-      <Button
-        onClick={tryDemo}
-        disabled={!!busy}
-        aria-busy={busy === 'demo'}
-        className={brand ? 'brand-cta' : ''}
-      >
-        {busy === 'demo' ? <span className="animate-spin-slow">⚽</span> : null}
-        {busy === 'demo' ? 'Setting you up…' : 'Try the demo'}
-      </Button>
-      <Button
-        variant="ghost"
-        className={brand ? 'brand-cta brand-cta-ghost' : ''}
-        disabled={!!busy}
-        onClick={connect}
-      >
-        Connect wallet
-      </Button>
-      <p className="text-center text-xs text-white/45">
-        Demo uses a throwaway devnet wallet. No signup, no real money.
-      </p>
-    </div>
-  );
 }
