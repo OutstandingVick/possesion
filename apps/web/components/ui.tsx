@@ -134,9 +134,10 @@ export function AnimatedNumber({
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 py-10 text-white/60" role="status">
-      <span className="animate-spin-slow text-3xl">⚽</span>
-      {label && <span className="text-sm">{label}</span>}
+    <div className="flex flex-col items-center gap-3 py-10" role="status">
+      <Pixel sprite={BALL} size={36} className="pixel-bounce" />
+      <span className="h-1.5 w-8 rounded-full bg-black/60 blur-[2px]" aria-hidden />
+      <span className="mono-label">{label ?? 'Loading'}</span>
     </div>
   );
 }
