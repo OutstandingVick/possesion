@@ -81,7 +81,7 @@ export function FeatureCarousel() {
               aria-selected={k === i}
               onClick={() => jump(k)}
               className={`brand-text shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${
-                k === i ? 'bg-brand-purple text-white' : 'text-white/45 hover:text-white'
+                k === i ? 'bg-[#0a0a0c] text-brand-lime' : 'text-white/45 hover:text-white'
               }`}
             >
               {g.tab}
