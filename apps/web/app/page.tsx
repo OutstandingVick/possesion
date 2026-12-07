@@ -4,6 +4,7 @@ import { brandFontVars } from '@/components/landing/fonts';
 import { FloatingSprites } from '@/components/landing/FloatingSprites';
 import { Footer } from '@/components/landing/Footer';
 import { HowItPlays } from '@/components/landing/HowItPlays';
+import { LiveLeaders } from '@/components/landing/LiveLeaders';
 import { LiveScoreboard } from '@/components/landing/LiveScoreboard';
 import { Marquee } from '@/components/landing/Marquee';
 import { PixelBurst } from '@/components/landing/PixelBurst';
@@ -33,6 +34,7 @@ export default function Landing() {
         <LiveScoreboard />
         <SwipeToy />
         <WhySolana />
+        <LiveLeaders />
         <PressStart />
       </main>
       <div className="relative z-10">
