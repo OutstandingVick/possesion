@@ -1,3 +1,4 @@
+import type { Viewport } from 'next';
 import Link from 'next/link';
 import { ArcadeIntro } from '@/components/landing/ArcadeIntro';
 import { brandFontVars } from '@/components/landing/fonts';
@@ -13,6 +14,8 @@ import { PressStart } from '@/components/landing/PressStart';
 import { SwipeToy } from '@/components/landing/SwipeToy';
 import { WhySolana } from '@/components/landing/WhySolana';
 import './landing.css';
+
+export const viewport: Viewport = { themeColor: '#0a0a0c', viewportFit: 'cover' };
 
 export default function Landing() {
   return (
