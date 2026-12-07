@@ -53,7 +53,7 @@ async function main() {
   if (values.sol) {
     const amount = Number(values.sol);
     if (!(amount > 0 && amount <= 5)) throw new Error('--sol must be between 0 and 5');
-    const path = process.env.FUNDER_KEYPAIR ?? resolve(homedir(), '.config/solana/id.json');
+    const path = (process.env.FUNDER_KEYPAIR ?? resolve(homedir(), '.config/solana/id.json')).replace(/^~(?=\/)/, homedir());
     const funder = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, 'utf8'))));
     const tx = new Transaction().add(
       SystemProgram.transfer({
