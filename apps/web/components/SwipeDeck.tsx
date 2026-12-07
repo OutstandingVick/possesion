@@ -1,4 +1,5 @@
 'use client';
+import { IconArrowLeft, IconArrowRight, IconArrowUp, IconCheck, IconX } from '@tabler/icons-react';
 /** TikTok-style vertical card feed: swipe right = Back (YES), left = Fade (NO), up = skip. */
 import { useRef, useState } from 'react';
 import { implied } from '@/lib/format';
@@ -149,23 +150,23 @@ export function SwipeDeck({
         <button
           disabled={disabled}
           onClick={() => commit('fade')}
-          className="font-display h-14 rounded-full bg-down/15 text-sm text-down ring-1 ring-inset ring-down/60 active:scale-95 disabled:opacity-40"
+          className="font-display flex h-14 items-center justify-center gap-1.5 rounded-full bg-down/15 text-sm text-down ring-1 ring-inset ring-down/60 active:scale-95 disabled:opacity-40"
         >
-          ✕ Fade
+          <IconX size={18} stroke={2.6} aria-hidden /> Fade
         </button>
         <button
           disabled={disabled}
           onClick={() => commit('skip')}
-          className="font-display h-14 rounded-full bg-white/[0.06] text-sm ring-1 ring-inset ring-white/15 active:scale-95 disabled:opacity-40"
+          className="font-display flex h-14 items-center justify-center gap-1.5 rounded-full bg-white/[0.06] text-sm ring-1 ring-inset ring-white/15 active:scale-95 disabled:opacity-40"
         >
-          ↑ Skip
+          <IconArrowUp size={18} stroke={2.6} aria-hidden /> Skip
         </button>
         <button
           disabled={disabled}
           onClick={() => commit('back')}
-          className="font-display h-14 rounded-full bg-lime text-sm text-ink shadow-[0_0_22px_rgb(242_255_73/0.35)] active:scale-95 disabled:opacity-40"
+          className="font-display flex h-14 items-center justify-center gap-1.5 rounded-full bg-lime text-sm text-ink shadow-[0_0_22px_rgb(242_255_73/0.35)] active:scale-95 disabled:opacity-40"
         >
-          ✓ Back
+          <IconCheck size={18} stroke={2.6} aria-hidden /> Back
         </button>
       </div>
     </div>
