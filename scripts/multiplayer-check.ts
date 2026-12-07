@@ -44,8 +44,8 @@ async function lock(page: Page, name: string) {
     .getByText(/Moment #/)
     .first()
     .waitFor({ timeout: 30_000 });
-  for (const side of ['✓ Back', '✕ Fade']) {
-    await page.getByRole('button', { name: side }).first().click();
+  for (const side of ['Back', 'Fade']) {
+    await page.getByRole('button', { name: side, exact: true }).first().click();
     await page.waitForTimeout(700);
   }
   const btn = page.getByRole('button', { name: /Lock squad/ });

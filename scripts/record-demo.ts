@@ -88,8 +88,8 @@ async function main() {
     .getByText(/Moment #/)
     .first()
     .waitFor({ timeout: 30_000 });
-  for (const side of ['✓ Back', '✕ Fade', '✓ Back']) {
-    await page.getByRole('button', { name: side }).first().click();
+  for (const side of ['Back', 'Fade', 'Back']) {
+    await page.getByRole('button', { name: side, exact: true }).first().click();
     await page.waitForTimeout(700);
   }
   beat('3 picks swiped');
