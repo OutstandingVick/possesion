@@ -175,7 +175,7 @@ export default function Lobby() {
                 stake === s ? 'edge-lime !bg-lime/15 text-lime' : ''
               }`}
             >
-              <span className="pixel-num text-lg">{ngn(s)}</span>
+              <span className="pixel-num text-[13px]">{ngn(s)}</span>
               <span className="mt-1 font-mono text-[10px] text-white/55">{usd(s, 0)}</span>
             </button>
           ))}
