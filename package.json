@@ -30,6 +30,7 @@
     "record:demo": "tsx scripts/record-demo.ts",
     "check:multiplayer": "tsx scripts/multiplayer-check.ts",
     "shots:landing": "tsx scripts/shoot-landing.ts",
+    "brand:icons": "tsx scripts/brand-icons.ts",
     "e2e:devnet": "tsx scripts/e2e-devnet.ts",
     "alt:create": "tsx scripts/create-alt.ts",
     "squad": "tsx scripts/squad.ts",

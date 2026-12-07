@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#070d0a',
-    theme_color: '#070d0a',
+    background_color: '#0a0a0c',
+    theme_color: '#0a0a0c',
     categories: ['sports', 'games', 'finance'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
