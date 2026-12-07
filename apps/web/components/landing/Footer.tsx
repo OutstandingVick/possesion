@@ -2,24 +2,23 @@ import Link from 'next/link';
 
 export function Footer() {
   return (
-    <footer className="mx-auto w-full max-w-[440px] px-5 pb-[max(env(safe-area-inset-bottom),24px)] text-center">
+    <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 border-t border-white/10 px-6 pb-[max(env(safe-area-inset-bottom),28px)] pt-8 md:flex-row">
       <p className="brand-logo text-2xl text-brand-lime">Possession</p>
-      <p className="brand-text mt-1 text-xs text-white/45">
-        Solana devnet demo. Play money only. Game over is just a new match.
-      </p>
-      <nav className="brand-text mt-3 flex justify-center gap-4 text-xs font-bold text-white/60">
-        <Link href="/leaderboard">Leaderboard</Link>
-        <a href="https://github.com/OutstandingVick/possesion" target="_blank" rel="noreferrer">
+      <nav className="brand-text flex gap-6 text-sm font-bold text-white/60">
+        <Link href="/leaderboard" className="hover:text-white">Leaderboard</Link>
+        <a href="https://github.com/OutstandingVick/possesion" target="_blank" rel="noreferrer" className="hover:text-white">
           GitHub
         </a>
         <a
           href="https://explorer.solana.com/address/6Ji6N6pzAPfRTRKTFhzFLZpjkz2f7JHwtDnJPTEz95zS?cluster=devnet"
           target="_blank"
           rel="noreferrer"
+          className="hover:text-white"
         >
           Program
         </a>
       </nav>
+      <p className="brand-text text-xs text-white/40">Solana devnet demo. Play money only.</p>
     </footer>
   );
 }
