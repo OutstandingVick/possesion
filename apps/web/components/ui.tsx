@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/store/game';
 import { shortKey, usd } from '@/lib/format';
+import { Pixel } from './landing/Pixel';
+import { BALL, COIN } from './landing/sprites';
 
 /** 390px-first page frame. */
 export function Shell({
@@ -52,10 +54,10 @@ export function WalletChip() {
   const kind = useGame((s) => s.walletKind);
   if (!pubkey) return null;
   return (
-    <div className="flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs">
-      <span className="h-2 w-2 rounded-full bg-lime" />
-      <span className="font-semibold tabular-nums">{usd(usdc)}</span>
-      <span className="hidden text-white/50 min-[400px]:inline">
+    <div className="flex items-center gap-2 rounded-full bg-white/[0.07] py-1 pl-1.5 pr-3 text-xs ring-1 ring-inset ring-white/10 backdrop-blur">
+      <Pixel sprite={COIN} size={18} />
+      <span className="font-display tabular-nums text-brand-lime">{usd(usdc)}</span>
+      <span className="mono-label hidden !text-[10px] min-[400px]:inline">
         {kind === 'burner' ? 'demo · ' : ''}
         {shortKey(pubkey)}
       </span>
