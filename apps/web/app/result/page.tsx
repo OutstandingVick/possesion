@@ -180,27 +180,21 @@ export default function Result() {
         />
       </section>
 
-      <section className="mt-4 rounded-2xl bg-white/[0.04] p-3">
-        <h2 className="font-display mb-2 text-xl font-extrabold">Per-leg breakdown</h2>
+      <section className="glass cut-sm edge-cyan mt-4 p-3">
+        <h2 className="chrome-head mb-2 text-base">Per-leg breakdown</h2>
         <table className="w-full text-sm">
           <tbody>
             {legs.map((l) => (
               <tr key={l.index} className="border-t border-white/5">
                 <td className="py-2 pr-2">
                   <p className="font-semibold leading-tight">{l.title}</p>
-                  <p className="text-xs text-white/50">
-                    {l.side === 'yes' ? 'Back' : 'Fade'} · cost {usd(l.costUsdc)}
+                  <p className="font-mono text-[10.5px] text-white/50">
+                    {l.side === 'yes' ? 'BACK' : 'FADE'} · cost {usd(l.costUsdc)}
                   </p>
                 </td>
                 <td className="py-2 text-right">
                   <span
-                    className={
-                      l.status === 'won'
-                        ? 'text-up'
-                        : l.status === 'lost'
-                          ? 'text-down'
-                          : 'text-white/80'
-                    }
+                    className={`tag ${l.status === 'won' ? 'tag-up' : l.status === 'lost' ? 'tag-down' : ''}`}
                   >
                     {l.status === 'won'
                       ? '✅ Won'
@@ -210,7 +204,7 @@ export default function Result() {
                           ? '🔁 Sold'
                           : '⏳ Open'}
                   </span>
-                  <p className="tabular-nums font-semibold">
+                  <p className="pixel-num mt-1 text-sm">
                     {usd(
                       l.status === 'won'
                         ? l.shares
