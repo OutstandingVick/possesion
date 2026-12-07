@@ -49,11 +49,6 @@ body {
     radial-gradient(120% 80% at 50% 0%, var(--color-pitch-600), var(--color-pitch-800) 70%);
 }
 
-.glow-lime {
-  box-shadow:
-    0 0 0 1px rgb(242 255 73 / 0.5),
-    0 10px 40px -8px rgb(242 255 73 / 0.45);
-}
 
 @keyframes toast-in {
   from {
