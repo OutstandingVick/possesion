@@ -154,12 +154,12 @@ export default function Result() {
           {badges.map((b) => (
             <div
               key={b.id}
-              className="drop-in flex items-center gap-3 rounded-2xl border border-lime/30 bg-lime/10 p-3"
+              className="glass cut-sm edge-lime drop-in flex items-center gap-3 p-3"
             >
               <span className="text-3xl">{b.emoji}</span>
               <div>
-                <p className="font-display text-lg font-extrabold leading-none">{b.name}</p>
-                <p className="text-[11px] text-white/60">{b.why}</p>
+                <p className="font-display text-[13px] leading-none text-brand-lime">{b.name}</p>
+                <p className="mt-1 font-mono text-[10px] text-white/55">{b.why}</p>
               </div>
             </div>
           ))}
