@@ -128,7 +128,7 @@ export default function Build() {
           onClick={() => setEditing(null)}
         >
           <div
-            className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#120f1c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
+            className="glass cut-lg edge-lime mx-auto w-full max-w-[440px] !bg-[#0a0a0c]/95 p-5 pb-[max(env(safe-area-inset-bottom),20px)]"
             onClick={(e) => e.stopPropagation()}
           >
             {(() => {
