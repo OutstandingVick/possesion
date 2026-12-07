@@ -24,3 +24,19 @@
     14px 14px,
     100% 100%;
 }
+
+/* Chunky outlined headline with a chrome-to-lime fill */
+.chrome-text {
+  background: linear-gradient(180deg, #ffffff 0%, #d8d8e0 45%, #8f8fa0 55%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(0 0 0 / 0.6);
+  filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 18px rgb(139 61 255 / 0.45));
+}
+.lime-text {
+  color: var(--color-brand-lime);
+  text-shadow:
+    0 3px 0 #000,
+    0 0 22px rgb(198 255 61 / 0.45);
+}
