@@ -12,6 +12,12 @@
   --color-lime-dim: #9bd11f;
   --color-up: #3dffa0;
   --color-down: #ff5470;
+  /* Brand: purple, lime, black */
+  --color-brand-black: #0a0a0c;
+  --color-brand-purple: #8b3dff;
+  --color-brand-purple-deep: #4b1a9e;
+  --color-brand-purple-soft: #b98cff;
+  --color-brand-lime: #c6ff3d;
   --font-display: var(--font-display), 'Arial Narrow', sans-serif;
   --font-sans: var(--font-body), system-ui, sans-serif;
 }
