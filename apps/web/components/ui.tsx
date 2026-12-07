@@ -25,36 +25,44 @@ export function Shell({
   className?: string;
 }) {
   return (
-    <main
-      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 ${tabs ? 'pb-28' : 'pb-[max(env(safe-area-inset-bottom),16px)]'} pt-[max(env(safe-area-inset-top),12px)] ${className}`}
-    >
-      {(back || title) && (
-        <header className="mb-3 flex h-10 items-center gap-3">
-          {back && (
-            <Link
-              href={back}
-              aria-label="Back"
-              className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.07] text-lg ring-1 ring-inset ring-white/10 backdrop-blur"
+    <div className="phone-stage">
+      <div className="phone">
+        <div className="phone-bezel">
+          <div className="phone-screen">
+            <main
+              className={`mx-auto flex min-h-dvh phone:min-h-full w-full max-w-[440px] flex-col px-4 ${tabs ? 'pb-28' : 'pb-[max(env(safe-area-inset-bottom),16px)]'} pt-[max(env(safe-area-inset-top),12px)] ${className}`}
             >
-              <IconArrowLeft size={20} stroke={2.2} aria-hidden />
-            </Link>
-          )}
-          <Link href="/" aria-label="Possession home" className="shrink-0 text-brand-lime">
-            <Mark size={30} />
-          </Link>
-          {title && (
-            <h1 className="chrome-head min-w-0 truncate whitespace-nowrap text-[16px]">
-              {title}
-            </h1>
-          )}
-          <div className="ml-auto shrink-0">
-            <WalletChip />
+              {(back || title) && (
+                <header className="mb-3 flex h-10 items-center gap-3">
+                  {back && (
+                    <Link
+                      href={back}
+                      aria-label="Back"
+                      className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.07] text-lg ring-1 ring-inset ring-white/10 backdrop-blur"
+                    >
+                      <IconArrowLeft size={20} stroke={2.2} aria-hidden />
+                    </Link>
+                  )}
+                  <Link href="/" aria-label="Possession home" className="shrink-0 text-brand-lime">
+                    <Mark size={30} />
+                  </Link>
+                  {title && (
+                    <h1 className="chrome-head min-w-0 truncate whitespace-nowrap text-[16px]">
+                      {title}
+                    </h1>
+                  )}
+                  <div className="ml-auto shrink-0">
+                    <WalletChip />
+                  </div>
+                </header>
+              )}
+              {children}
+              {tabs && <TabBar />}
+            </main>
           </div>
-        </header>
-      )}
-      {children}
-      {tabs && <TabBar />}
-    </main>
+        </div>
+      </div>
+    </div>
   );
 }
 
