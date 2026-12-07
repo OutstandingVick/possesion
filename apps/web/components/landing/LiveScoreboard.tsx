@@ -69,7 +69,7 @@ export function LiveScoreboard() {
       className="mx-auto w-full max-w-[440px] px-5 py-14"
     >
       <p className="brand-text text-xs font-bold uppercase tracking-[0.3em] text-brand-purple-soft">
-        Level 0 · Watch it move
+        Live preview
       </p>
       <h2 className="brand-display chrome-text mt-2 text-[34px]">Every kick moves the price</h2>
 
@@ -77,7 +77,7 @@ export function LiveScoreboard() {
       <div className="crt mt-6 rounded-[20px] px-5 py-4">
         <div className="relative flex items-center justify-between">
           <span className="brand-display text-lg text-white">LIV</span>
-          <span className="brand-logo lime-text text-5xl tabular-nums">
+          <span className="brand-display lime-text text-5xl tabular-nums">
             {score[0]}-{score[1]}
           </span>
           <span className="brand-display text-lg text-white">MUN</span>
