@@ -21,6 +21,7 @@ export default function Lobby() {
   const usdc = useGame((s) => s.usdc);
   const pubkey = useGame((s) => s.pubkey);
   const squad = useGame((s) => s.squad);
+  const lastMatch = useGame((s) => s.lastMatch);
   const now = useNow();
   const [starting, setStarting] = useState(false);
 
@@ -199,7 +200,15 @@ export default function Lobby() {
             Get a demo wallet first →
           </Link>
         )}
-        {squad && (phase === 'live' || phase === 'fullTime') ? (
+        {squad && lastMatch && (
+          <Link
+            href="/result"
+            className="glass cut-sm edge-lime py-3 text-center text-sm font-semibold text-lime"
+          >
+            Your last match has a result to claim →
+          </Link>
+        )}
+        {squad && !lastMatch && (phase === 'live' || phase === 'fullTime') ? (
           <Button onClick={() => router.push(phase === 'fullTime' ? '/result' : '/live')}>
             {phase === 'fullTime' ? 'See your result' : 'Back to your squad'}
           </Button>

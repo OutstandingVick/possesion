@@ -16,8 +16,12 @@ export default function Result() {
   const view = useGame((s) => s.view);
   const squad = useGame((s) => s.squad);
   const status = useGame((s) => s.status);
-  const home = useGame((s) => s.home);
-  const away = useGame((s) => s.away);
+  const lastMatch = useGame((s) => s.lastMatch);
+  const liveHome = useGame((s) => s.home);
+  const liveAway = useGame((s) => s.away);
+  // A squad kept from a finished match shows that match's score, not the new one's.
+  const home = lastMatch?.home ?? liveHome;
+  const away = lastMatch?.away ?? liveAway;
   const claim = useGame((s) => s.claim);
   const claiming = useGame((s) => s.claiming);
   const claimSquad = useGame((s) => s.claimSquad);
@@ -101,11 +105,11 @@ export default function Result() {
     <Shell back="/live" title="Full time">
       <section className="glass cut-lg edge-lime flex flex-col items-center p-5 text-center">
         <p className="mono-label">
-          {status === 'fullTime' ? 'Full time' : 'In play'} · LIV {home.goals}–{away.goals} MUN
+          {status === 'fullTime' || lastMatch ? 'Full time' : 'In play'} · LIV {home.goals}–{away.goals} MUN
         </p>
         <div className="mt-3">
           <RingGauge size={200} value={stake > 0 ? returned / (2 * stake) : 0} down={pnlPct < 0}>
-            <p className={`pixel-num text-[40px] ${pnlPct >= 0 ? 'text-up' : 'text-down'}`}>
+            <p className={`pixel-num text-[32px] ${pnlPct >= 0 ? 'text-up' : 'text-down'}`}>
               {pct(pnlPct)}
             </p>
             <p className="mt-2 font-mono text-[11px] text-white/60">

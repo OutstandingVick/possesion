@@ -14,6 +14,7 @@ const TABS = [
 export function TabBar() {
   const path = usePathname();
   const squad = useGame((s) => s.squad);
+  const lastMatch = useGame((s) => s.lastMatch);
   return (
     <nav
       aria-label="App"
@@ -21,7 +22,7 @@ export function TabBar() {
     >
       {TABS.map((t) => {
         // After locking, "Squad" points at the live squad.
-        const href = t.href === '/build' && squad ? '/live' : t.href;
+        const href = t.href === '/build' && squad && !lastMatch ? '/live' : t.href;
         const active = path === t.href || (t.href === '/live' && path === '/result');
         return (
           <Link
