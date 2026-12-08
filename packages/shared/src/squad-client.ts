@@ -15,6 +15,7 @@ import nacl from 'tweetnacl';
 import type { Possession } from './idl/possession.js';
 import { SIDE_CODE } from './quote.js';
 import { encodeSquadQuote, type SquadQuoteFields } from './squad-quote.js';
+import { encodeCashoutQuote, type CashoutQuoteFields } from './cashout-quote.js';
 
 export function squadPda(
   programId: PublicKey,
@@ -197,3 +198,68 @@ export async function claimSquadIx(
 }
 
 export const squadStatusName = (v: object) => Object.keys(v)[0] as 'active' | 'settled';
+
+// ---------------------------------------------------------------- whole-slip cash out
+export interface SignedCashoutQuote {
+  fields: CashoutQuoteFields;
+  message: Uint8Array;
+  signature: Uint8Array;
+  signer: PublicKey;
+}
+
+export function signCashoutQuote(
+  quoteSigner: Keypair,
+  fields: CashoutQuoteFields,
+): SignedCashoutQuote {
+  const message = encodeCashoutQuote(fields);
+  return {
+    fields,
+    message,
+    signature: nacl.sign.detached(message, quoteSigner.secretKey),
+    signer: quoteSigner.publicKey,
+  };
+}
+
+/** Anchor `CashoutQuote` arg from encoder fields. */
+export function cashoutQuoteArg(f: CashoutQuoteFields) {
+  return {
+    owner: new PublicKey(f.owner),
+    squad: new PublicKey(f.squad),
+    legs: f.legs.map((l) => ({
+      legIndex: l.legIndex,
+      market: new PublicKey(l.market),
+      shares: new BN(l.shares.toString()),
+      usdcAmount: new BN(l.usdcAmount.toString()),
+    })),
+    totalUsdc: new BN(f.totalUsdc.toString()),
+    matchLastSeq: f.matchLastSeq,
+    expiresAt: new BN(f.expiresAt.toString()),
+    nonce: new BN(f.nonce.toString()),
+  };
+}
+
+/** cashout_squad ix: one writable Market per quoted leg, in quote order. */
+export async function cashoutSquadIx(
+  program: Program<Possession>,
+  fields: CashoutQuoteFields,
+  opts: SquadAccounts & { matchState: PublicKey },
+): Promise<TransactionInstruction> {
+  return program.methods
+    .cashoutSquad(cashoutQuoteArg(fields))
+    .accountsPartial({
+      owner: opts.owner,
+      matchState: opts.matchState,
+      squad: new PublicKey(fields.squad),
+      usdcMint: opts.usdcMint,
+      ownerTokenAccount: opts.ownerTokenAccount,
+      tokenProgram: opts.tokenProgram,
+    })
+    .remainingAccounts(
+      fields.legs.map((l) => ({
+        pubkey: new PublicKey(l.market),
+        isSigner: false,
+        isWritable: true,
+      })),
+    )
+    .instruction();
+}
