@@ -1,0 +1,84 @@
+---
+title: System overview
+description: How the oracle, house bot, program and app fit together, and what you are trusting.
+---
+
+## The system
+
+<Mermaid chart={`flowchart TB
+  subgraph Source["Match source"]
+    Replay["ReplaySource<br/>data/replays/*.json"]
+    Live["LiveApiSource<br/>(interface, not implemented)"]
+  end
+  subgraph Service["House service (one container)"]
+    Oracle["Oracle<br/>Ed25519-signs events<br/>ticks every match minute"]
+    Bot["House bot<br/>Poisson + LMSR<br/>signed quotes · tx builder<br/>faucet · director"]
+    DB[("SQLite<br/>slips · faucet limits · ALTs")]
+  end
+  subgraph Solana["Solana devnet"]
+    Program["Possession program"]
+    MS["MatchState"]
+    Mk["Markets"]
+    Sq["Squads (slips)"]
+  end
+  App["Web app (PWA)"]
+  Replay --> Oracle
+  Live -.-> Oracle
+  Oracle -- "ed25519 ix + ingest_event" --> Program
+  Program --> MS
+  Oracle -- "WS: event · status · tick" --> Bot
+  Bot -- "reads MatchState + Markets" --> Program
+  Bot --- DB
+  App -- "HTTPS: quotes, unsigned v0 txs" --> Bot
+  Bot -- "WSS /ws: prices, squad:pk, oracle relay" --> App
+  App -- "wallet-signed tx<br/>(ed25519 ix + buy_squad …)" --> Program
+  Program --> Mk
+  Program --> Sq`} />
+
+1. A **source** yields the match timeline: status changes and events in order. Today that is `ReplaySource`,
+   playing a real match from JSON at a chosen speed.
+2. The **oracle** signs each event with its Ed25519 key and submits `ingest_event` with an Ed25519 precompile
+   instruction in front. The program writes the new counts to `MatchState`. See [Oracle](/docs/architecture/oracle).
+3. The **house bot** follows `MatchState` and the oracle's WebSocket, re-prices every market (Poisson fair value →
+   LMSR), signs short-lived quotes, builds unsigned v0 transactions for the app, resolves markets, runs the demo
+   faucet and the match director. See [Market maker](/docs/architecture/market-maker).
+4. The **app** gets quotes and transactions over HTTPS, live prices over WebSockets, and has the user's wallet sign
+   and send. The house bot never holds user keys.
+5. The **program** verifies every signature and rule on-chain. See the [program reference](/docs/reference/program).
+
+## Who signs what
+
+| Signer | Key | Signs | Checked by |
+| --- | --- | --- | --- |
+| Oracle | `HouseConfig.oracle_pubkey` / `MatchState.oracle` | each match event (39-byte Borsh message), status changes | Ed25519 precompile + `verify_previous_ed25519` in `ingest_event`; `has_one = oracle` in `set_status` |
+| Quote signer | `HouseConfig.quote_signer` | every price: `Quote`, `SquadQuote`, `CashoutQuote` | Ed25519 precompile + `verify_previous_ed25519` in `buy`, `sell`, `buy_squad`, `sell_leg`, `cashout_squad` |
+| House authority | `HouseConfig.authority` | `init_match`, `create_market`, `set_quote_signer`, `migrate_house_config` | Anchor `has_one` constraints |
+| Upgrade authority | the program's upgrade key | `initialize_house` (once) | ProgramData account check |
+| Anyone | any wallet | `fund_vault` (top up the vault), `resolve_market`, relaying `ingest_event` | the rules, not the sender |
+| User | the slip owner | every buy, sell, cash out, claim of their own slip | transaction signature + PDA seeds |
+
+## Trust model (honest version)
+
+This is a hackathon build on devnet. What you are trusting today:
+
+| Piece | Today | Risk |
+| --- | --- | --- |
+| Match data | **One oracle key** signs events from a replay | The oracle could sign a false event |
+| Prices | The house bot is the **only market maker**; it signs quotes with a 15-second expiry | It can quote wide or refuse to quote |
+| Payouts | Vault funded by the house; the program enforces payout math and per-market **liability caps** | The vault can run dry (the treasury guard pauses the faucet first) |
+| Upgrades | The program is upgradeable by the deploy key | The key holder can change the rules |
+
+What the program **does** guarantee:
+
+- events need a valid oracle signature, in sequence (`seq = last_seq + 1`), with a minute that never goes backwards;
+- quotes need a valid house signature, must not be expired, and must be priced at the current `last_seq`;
+- a market's worst-case loss (`max(yes, no) outstanding − net_collected`) can never exceed its `max_liability`;
+- market resolution follows the recorded counts only, and anyone can trigger it;
+- only the slip owner can sell, cash out or claim, and a slip can be claimed once.
+
+## Roadmap
+
+- **Oracle:** several independent signers (m-of-n) and a dispute window before markets resolve.
+- **Liquidity:** let LPs fund the vault and earn the spread, instead of one house.
+- **Live data:** a licensed live feed behind the `LiveApiSource` interface instead of replays.
+- **Naira:** cNGN as a settlement currency for Nigerian fans, priced in ₦ end to end.
