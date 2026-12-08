@@ -1,0 +1,111 @@
+---
+title: Market maker
+description: Poisson fair value, LMSR pricing, spread, repricing, signed quotes and liability caps.
+---
+
+The house bot (`services/house-bot`) is the counterparty for every trade. It prices each market in two steps:
+a **Poisson model** says what the outcome is worth, and an **LMSR** turns that into the exact cost of your trade.
+
+## Fair value: Poisson
+
+Each stat arrives at a constant expected rate per 90 minutes (`services/house-bot/config/rates.json`):
+
+| Stat | Total (both teams) | One team |
+| --- | --- | --- |
+| goals | 2.8 | 1.4 |
+| cards | 4.0 | 2.0 |
+| corners | 10 | 5 |
+| shotsOnTarget | 8.5 | 4.25 |
+
+For a market "count ≥ threshold" at minute $t$ with current count $c$, the remaining events are modelled as
+$N \sim \text{Poisson}(\lambda)$ with
+
+$$
+\lambda = r_{90} \cdot \frac{90 - t}{90}
+$$
+
+and the fair YES probability is
+
+$$
+P(\text{YES}) = P(N \ge k) = 1 - \sum_{i=0}^{k-1} \frac{e^{-\lambda}\lambda^i}{i!},\qquad k = \text{threshold} - c
+$$
+
+If $k \le 0$ the market has already hit: $P = 1$. Code: `fairValue` and `poissonAtLeast` in `poisson.ts`.
+
+## Pricing: LMSR
+
+The Logarithmic Market Scoring Rule keeps quantities $q_{yes}, q_{no}$ of outstanding shares and a liquidity
+parameter $b$ (default **200**, `HOUSE_LMSR_B`). The cost function and YES price are
+
+$$
+C(q) = b \ln\left(e^{q_{yes}/b} + e^{q_{no}/b}\right)
+\qquad
+p_{yes} = \frac{1}{1 + e^{(q_{no} - q_{yes})/b}}
+$$
+
+Buying $\Delta$ YES shares costs $C(q_{yes} + \Delta, q_{no}) - C(q_{yes}, q_{no})$; selling returns the reverse
+difference. Bigger trades move the price more; a larger $b$ means deeper liquidity and less slippage.
+
+**Anchoring.** To make the LMSR quote the Poisson fair value $p$, the bot sets
+
+$$
+q_{no} = 0,\qquad q_{yes} = b \ln\frac{p}{1 - p}
+$$
+
+with $p$ clamped to $[0.01, 0.99]$. On-chain fills then move $q$ from there until the next re-anchor. Code: `Lmsr`
+in `lmsr.ts`.
+
+## Spread and rounding
+
+`priceTrade` (`pricing.ts`) applies the spread (default **2%**, `HOUSE_SPREAD`):
+
+- buyers pay $C_\Delta \times (1 + s)$;
+- sellers receive $C_\Delta \times (1 - s)$.
+
+Amounts are 6-decimal integers and always round in the house's favour: shares round down for a budget, buy costs
+round up, sell proceeds round down. A buy is refused when the price is at the 0.99 cap; a sell at the 0.01 floor.
+
+## Repricing
+
+| Trigger | What happens |
+| --- | --- |
+| New on-chain event (`MatchState.last_seq` changes) | every market re-anchors to its new fair value |
+| Oracle `tick` (each match minute) | every **open** market re-anchors at the new minute (time decay) |
+| On-chain `Filled` event | that market's LMSR quantities move by the filled shares |
+| Market resolves | the book shows 1 / 0 and stops quoting it |
+
+Each change is streamed to the app on the `prices` channel. Try the model:
+
+<Playground />
+
+## Signed quotes
+
+Every price the bot gives you is a Borsh-encoded quote signed by `HouseConfig.quote_signer`:
+
+| Quote | Used by | Signed bytes |
+| --- | --- | --- |
+| `Quote` | `buy`, `sell`, `sell_leg` | 102 |
+| `SquadQuote` | `buy_squad` | 100 + 49 × legs |
+| `CashoutQuote` | `cashout_squad` | 96 + 49 × legs |
+
+`Quote` fields: `market`, `owner`, `side` (0 = YES, 1 = NO), `action` (0 = buy, 1 = sell), `shares`, `usdc_amount`
+(both 6 decimals), `match_last_seq`, `expires_at` (unix seconds), `nonce`. Encoders live in
+`packages/shared/src/{quote,squad-quote,cashout-quote}.ts` and are tested byte-for-byte against the Rust structs.
+
+Two fields keep quotes honest:
+
+- **`expires_at`**: now + **15 seconds** (`--quote-ttl`, default `15`). The program rejects expired quotes
+  (`QuoteExpired`).
+- **`match_last_seq`**: the `MatchState.last_seq` the price was computed at. If any event lands before your
+  transaction, the program rejects it (`StaleQuote`), so nobody can trade on a price that ignores a goal.
+
+## Liability caps
+
+Each market stores `max_liability` (2,000 pUSDC for every demo market). After every fill the program checks
+
+$$
+\text{liability} = \max(\text{yes outstanding},\ \text{no outstanding}) - \text{net collected} \le \text{max liability}
+$$
+
+and fails with `LiabilityExceeded` otherwise. This bounds what the house can lose on any one market, whatever the
+quote said.
