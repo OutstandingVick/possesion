@@ -139,13 +139,8 @@ export class Director {
     // The oracle was our child process, so a run that was mid-match died with the old bot:
     // mark it interrupted so the next visitor gets a fresh match instead of a frozen clock.
     if (phase === 'live' || phase === 'lobby' || phase === 'preparing') {
-      this.s = {
-        ...this.s,
-        runId,
-        phase: 'error',
-        minute,
-        error: 'match interrupted by a restart',
-      };
+      // Show it as idle (not a scary "setup failed") so the next visitor just starts a fresh one.
+      this.s = { ...this.s, runId: null, phase: 'idle', minute: 0, error: null };
       return;
     }
     this.s = { ...this.s, runId, phase, minute };

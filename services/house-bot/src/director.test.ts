@@ -114,7 +114,7 @@ test('jump to 55, pre-warm at kickoff, auto-queue at full time', async () => {
   d.close();
 });
 
-test('adopting a run that was mid-match marks it interrupted', () => {
+test('adopting a run that was mid-match resets to idle', () => {
   const d = new Director({
     matchName: 'liv-mun-2026-11-22',
     speed: 25,
@@ -126,7 +126,7 @@ test('adopting a run that was mid-match marks it interrupted', () => {
     statePath,
   });
   d.adopt('demo-old', 'live', 10);
-  assert.equal(d.state().phase, 'error');
+  assert.equal(d.state().phase, 'idle');
   assert.equal(d.canJoin(), false);
   assert.equal(d.start().phase, 'preparing');
   d.close();
