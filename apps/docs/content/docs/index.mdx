@@ -1,0 +1,63 @@
+---
+title: Introduction
+description: Don't bet on the match. Own it. Possession turns a football match into a slip of live, tradable moments on Solana.
+---
+
+import { Rocket, Cpu, BookOpen, Code } from 'lucide-react';
+
+**Possession** turns a football match into a slip of live, tradable moments. You split your stake across up to
+five moments ("United get a card", "3+ goals", "Liverpool score 2+"), lock them in **one Solana transaction**,
+and watch your slip's value move with every goal, card and minute. Sell any pick, cash out the whole slip, or
+ride it to full time and claim on-chain.
+
+<Callout title="Devnet demo">Possession runs on Solana **devnet** with play money (pUSDC). Nothing here is real money.</Callout>
+
+## The problem
+
+Sports betting gives you one ticket and one outcome. If the first minute goes wrong you are a spectator for 89
+more. The price you got at kick-off is the only price you ever see.
+
+## The idea: a slip is a portfolio
+
+Possession prices each moment of the match as its **own small market**. Your slip holds positions in several of
+them, so it behaves like a portfolio: every event and every minute re-prices each leg, and you can trade out of
+any leg (or all of them) at the live price.
+
+## The 60-second version
+
+<Steps>
+<Step>
+**Pick.** Swipe right to back a moment, left to fade it. Your stake is split across your picks (up to five).
+</Step>
+<Step>
+**Lock.** One transaction buys every leg at a price the house signed. The program checks that signature on-chain.
+</Step>
+<Step>
+**Watch.** A signed oracle feed writes each event on-chain. Prices re-anchor on every event and every match
+minute, so your slip value moves live.
+</Step>
+<Step>
+**Sell, cash out or claim.** Sell one pick, tap **Cash out slip** to sell every open pick in one transaction, or
+wait for full time and claim from the vault.
+</Step>
+</Steps>
+
+<Cards>
+  <Card icon={<Rocket />} title="Try the demo" href="/docs/getting-started/demo">No wallet, no install: a burner wallet is funded for you.</Card>
+  <Card icon={<BookOpen />} title="How it works" href="/docs/how-it-works/slips">Slips, live pricing, selling and claiming.</Card>
+  <Card icon={<Cpu />} title="Architecture" href="/docs/architecture">Oracle, market maker, program and the trust model.</Card>
+  <Card icon={<Code />} title="Reference" href="/docs/reference/program">Every account, instruction, endpoint and message.</Card>
+</Cards>
+
+## What's in the repo
+
+| Path | What it is |
+| --- | --- |
+| `programs/possession` | Anchor program: house vault, match state, LMSR markets, slips (`Squad`), sell, cash out, resolve, claim |
+| `services/oracle` | Replays a real match, Ed25519-signs each event, submits it on-chain, ticks every match minute |
+| `services/house-bot` | Poisson fair value + LMSR market maker, signed quotes, unsigned v0 tx builder, faucet, match director |
+| `apps/web` | Next.js PWA: swipe builder, live pitch, cash out, share card |
+| `packages/shared` | Borsh encoders (byte-for-byte with Rust), IDL, client helpers |
+| `apps/docs` | This site |
+
+Program on devnet: <Explorer />
