@@ -13,8 +13,8 @@ export function Hero() {
         The football game that makes every minute count.
       </h2>
 
-      <div className="relative mx-auto mt-10 flex max-w-6xl items-center justify-center gap-[2vw]">
-        <span aria-hidden className="press-word press-l text-[clamp(30px,7.5vw,120px)]">
+      <div className="relative mx-auto my-[7vw] flex max-w-6xl items-center justify-center gap-[2vw]">
+        <span aria-hidden className="press-word press-l text-[clamp(34px,8vw,128px)]">
           Press
         </span>
         <Cabinet
@@ -23,15 +23,15 @@ export function Hero() {
           pitch={2}
           screen={<Tunnel />}
           onStart={tryDemo}
-          className="shrink-0"
+          className="relative z-10 shrink-0"
         />
-        <span aria-hidden className="press-word press-r text-[clamp(30px,7.5vw,120px)]">
+        <span aria-hidden className="press-word press-r text-[clamp(34px,8vw,128px)]">
           Start
         </span>
       </div>
 
       <p className="brand-text mx-auto mt-10 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">
-        Possession turns a match into live moments you can own. Pick a squad of up to five, lock it in
+        Possession turns a match into live moments you can own. Pick a slip of up to five, lock it in
         one Solana transaction, and watch its value move with every goal, card and minute.
       </p>
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

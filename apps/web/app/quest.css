@@ -373,11 +373,11 @@
   white-space: nowrap;
 }
 .press-l {
-  transform: perspective(700px) rotateY(32deg);
+  transform: perspective(700px) rotateY(30deg) scaleY(1.9); /* tall, narrow letters that grow outward */
   transform-origin: right center;
 }
 .press-r {
-  transform: perspective(700px) rotateY(-32deg);
+  transform: perspective(700px) rotateY(-30deg) scaleY(1.9);
   transform-origin: left center;
 }
 
