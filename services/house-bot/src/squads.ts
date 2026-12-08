@@ -30,6 +30,7 @@ export class SquadTracker {
       status: (m) => this.bot.book.markets.get(m)?.status,
       mid: (m, side) => this.bot.mid(m, side),
       sellValue: (m, side, shares) => this.bot.sellValue(m, side, shares),
+      cashout: (legs) => this.bot.cashoutValues(legs),
     };
   }
 
@@ -63,6 +64,12 @@ export class SquadTracker {
       s = await this.chain.fetchSquad(pk);
       if (s && ev.name === 'legSold' && !s.legs[Number(ev.data.legIndex)]?.sold) s = null;
       if (s && ev.name === 'squadSettled' && s.status !== 'settled') s = null;
+      if (
+        s &&
+        ev.name === 'squadCashedOut' &&
+        s.legs.filter((l) => l.sold).length < Number(ev.data.legsSold)
+      )
+        s = null;
       if (!s) await new Promise((r) => setTimeout(r, 500));
     }
     if (!s) return;
