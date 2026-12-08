@@ -1,4 +1,5 @@
 pub mod claim;
+pub mod cashout_squad;
 pub mod claim_squad;
 pub mod buy_squad;
 pub mod create_market;
@@ -14,6 +15,7 @@ pub mod set_status;
 pub mod trade;
 
 pub use claim::*;
+pub use cashout_squad::*;
 pub use claim_squad::*;
 pub use buy_squad::*;
 pub use create_market::*;
