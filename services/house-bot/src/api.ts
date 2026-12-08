@@ -1,5 +1,10 @@
 import Fastify, { type FastifyReply } from 'fastify';
-import { HttpError, type QuoteRequest, type SquadQuoteRequest } from './bot.js';
+import {
+  type CashoutQuoteRequest,
+  HttpError,
+  type QuoteRequest,
+  type SquadQuoteRequest,
+} from './bot.js';
 import type { Director } from './director.js';
 import type { Funder } from './funder.js';
 import type { MatchRuntime } from './runtime.js';
@@ -136,6 +141,11 @@ export function buildApi(deps: ApiDeps) {
     guard(reply, () => rt().bot.squadQuote(req.body ?? ({} as SquadQuoteRequest))),
   );
 
+  /** Sell every open pick of a slip at once: one signed CashoutQuote + per-pick breakdown. */
+  app.post<{ Body: CashoutQuoteRequest }>('/cashout-quote', async (req, reply) =>
+    guard(reply, () => rt().bot.cashoutQuote(req.body ?? ({} as CashoutQuoteRequest))),
+  );
+
   app.get<{ Params: { pubkey: string } }>('/squads/:pubkey', async (req, reply) => {
     const v = rt().squads.get(req.params.pubkey);
     if (!v) return reply.code(404).send({ error: 'unknown slip' });
@@ -182,6 +192,10 @@ export function buildApi(deps: ApiDeps) {
     app.post<{ Body: Parameters<TxBuilder['claimSquad']>[0] }>(
       '/tx/claim-squad',
       async (req, reply) => guard(reply, () => txs.claimSquad(req.body ?? {})),
+    );
+    app.post<{ Body: Parameters<TxBuilder['cashoutSquad']>[0] }>(
+      '/tx/cashout-squad',
+      async (req, reply) => guard(reply, () => txs.cashoutSquad(req.body ?? {})),
     );
   }
 
