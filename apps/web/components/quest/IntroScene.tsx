@@ -70,7 +70,7 @@ export function IntroScene() {
           </div>
         )}
         <p
-          className="brand-text absolute inset-x-0 bottom-[max(env(safe-area-inset-bottom),28px)] text-center text-sm font-bold text-white/80"
+          className="brand-text absolute inset-x-0 bottom-[max(env(safe-area-inset-bottom),72px)] text-center text-[28px] font-bold text-white/80"
           style={{ opacity: 1 - seg(p, 0.1, 0.3) }}
         >
           <span className="blink">Scroll to continue</span>
