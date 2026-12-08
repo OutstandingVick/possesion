@@ -1,5 +1,10 @@
 /** Node-side program client helpers (import from "@possession/shared/client"). */
-import { AnchorProvider, BN, Program, Wallet, utils } from '@coral-xyz/anchor';
+import anchor from '@coral-xyz/anchor';
+const { AnchorProvider, BN, Program, Wallet, utils } = anchor;
+type AnchorProvider = anchor.AnchorProvider;
+type BN = anchor.BN;
+type Program<T extends anchor.Idl = anchor.Idl> = anchor.Program<T>;
+type Wallet = anchor.Wallet;
 import {
   Connection,
   Ed25519Program,

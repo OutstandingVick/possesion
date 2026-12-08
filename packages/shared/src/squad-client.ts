@@ -1,5 +1,7 @@
 /** Squad helpers (re-exported from "@possession/shared/client"). */
-import { BN, type Program } from '@coral-xyz/anchor';
+import anchor, { type Program } from '@coral-xyz/anchor';
+const { BN } = anchor;
+type BN = anchor.BN;
 import {
   AddressLookupTableAccount,
   Ed25519Program,
