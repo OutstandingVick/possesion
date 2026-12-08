@@ -11,3 +11,17 @@ test('CORS origin allow-list with wildcards', () => {
   assert.equal(originAllowed(undefined, allowed), false);
   assert.equal(originAllowed('https://anything', []), true);
 });
+
+test('production and team-scoped Vercel preview origins', () => {
+  const allowed = [
+    'https://possessionmarkets.vercel.app',
+    'https://possession-*-chinedu-ogbonnas-projects.vercel.app',
+  ];
+  assert.equal(originAllowed('https://possessionmarkets.vercel.app', allowed), true);
+  assert.equal(
+    originAllowed('https://possession-abc123-chinedu-ogbonnas-projects.vercel.app', allowed),
+    true,
+  );
+  assert.equal(originAllowed('https://possession-abc123-other.vercel.app', allowed), false);
+  assert.equal(originAllowed('http://possessionmarkets.vercel.app', allowed), false);
+});
