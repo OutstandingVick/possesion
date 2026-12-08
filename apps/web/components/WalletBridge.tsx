@@ -47,7 +47,6 @@ function Sync({ openOnMount }: { openOnMount: boolean }) {
     const open = () => setVisible(true);
     window.addEventListener(WANT_WALLET_EVENT, open);
     return () => window.removeEventListener(WANT_WALLET_EVENT, open);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
