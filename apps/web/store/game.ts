@@ -2,7 +2,13 @@
 /** Single client store: wallet, match, markets, squad, feed, toasts. Fed by the oracle + house bot sockets. */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { api, type DemoMatch, type FeedEvent, type SquadView } from '@/lib/api';
+import {
+  api,
+  type CashoutResponse,
+  type DemoMatch,
+  type FeedEvent,
+  type SquadView,
+} from '@/lib/api';
 import { eventLine, impactLine } from '@/lib/commentary';
 import { explorerTx } from '@/lib/config';
 import { marketCopy, type Market, type Side } from '@/lib/markets';
@@ -96,6 +102,18 @@ interface State {
   /** The finished match an unclaimed squad belongs to, kept when a new run starts. */
   lastMatch: { run: string; home: Counts; away: Counts; markets: Market[] } | null;
   claiming: boolean;
+  /** Whole-slip cash out: the open confirm sheet and its signed quote. */
+  cashout: {
+    open: boolean;
+    quote: CashoutResponse | null;
+    loading: boolean;
+    sending: boolean;
+    /** The price changed since the user last saw it (new match event or expired quote). */
+    repriced: boolean;
+    error: string | null;
+  };
+  /** Set once the slip was cashed out in one tx (drives the Walked Away badge). */
+  cashedOut: { sig: string; total: number } | null;
   toasts: Toast[];
 }
 
@@ -131,6 +149,10 @@ interface Actions {
   lockSquad: () => Promise<boolean>;
   sellLeg: (leg: number) => Promise<void>;
   claimSquad: () => Promise<void>;
+  openCashout: () => Promise<void>;
+  refreshCashout: (repriced: boolean) => Promise<void>;
+  confirmCashout: () => Promise<void>;
+  closeCashout: () => void;
   restoreSquad: () => Promise<void>;
   toast: (t: Omit<Toast, 'id'>, ttlMs?: number) => number;
   updateToast: (id: number, t: Partial<Toast>, ttlMs?: number) => void;
@@ -181,11 +203,28 @@ export const useGame = create<State & Actions>()(
       claim: null,
       lastMatch: null,
       claiming: false,
+      cashout: {
+        open: false,
+        quote: null,
+        loading: false,
+        sending: false,
+        repriced: false,
+        error: null,
+      },
+      cashedOut: null,
       toasts: [],
 
       setWallet: (walletKind, pubkey) => {
         if (pubkey !== get().pubkey)
-          set({ squad: null, view: null, timeline: [], sold: {}, claim: null, funded: false });
+          set({
+            squad: null,
+            view: null,
+            timeline: [],
+            sold: {},
+            cashedOut: null,
+            claim: null,
+            funded: false,
+          });
         set({ walletKind, pubkey });
       },
       refreshBalances: async () => {
@@ -219,7 +258,15 @@ export const useGame = create<State & Actions>()(
                     markets: s.markets.length ? s.markets : (s.lastMatch?.markets ?? []),
                   },
                 }
-              : { squad: null, view: null, timeline: [], sold: {}, claim: null, lastMatch: null }),
+              : {
+                  squad: null,
+                  view: null,
+                  timeline: [],
+                  sold: {},
+                  cashedOut: null,
+                  claim: null,
+                  lastMatch: null,
+                }),
             picks: [],
             skipped: [],
             feed: [],
@@ -326,6 +373,15 @@ export const useGame = create<State & Actions>()(
       onSquad: (incoming) => {
         const s = get();
         if (s.squad && incoming.squad !== s.squad) return;
+        const co = s.cashout;
+        if (
+          co.open &&
+          co.quote &&
+          !co.loading &&
+          !co.sending &&
+          incoming.seq > co.quote.matchLastSeq
+        )
+          void get().refreshCashout(true);
         // A claimed squad comes back with its legs zeroed out: keep the resolved legs we showed.
         const view =
           incoming.status === 'settled' && s.view?.legs.length
@@ -450,7 +506,15 @@ export const useGame = create<State & Actions>()(
               status: 'open',
             })),
           };
-          set({ squad: res.squad, view: optimistic, timeline: [], sold: {}, claim: null, lastMatch: null });
+          set({
+            squad: res.squad,
+            view: optimistic,
+            timeline: [],
+            sold: {},
+            cashedOut: null,
+            claim: null,
+            lastMatch: null,
+          });
           get().updateToast(
             t,
             {
@@ -531,6 +595,123 @@ export const useGame = create<State & Actions>()(
         }
       },
 
+      openCashout: async () => {
+        const s = get();
+        if (!s.pubkey || !s.squad) return;
+        set({
+          cashout: {
+            open: true,
+            quote: null,
+            loading: false,
+            sending: false,
+            repriced: false,
+            error: null,
+          },
+        });
+        await get().refreshCashout(false);
+      },
+
+      refreshCashout: async (repriced) => {
+        const s = get();
+        if (!s.pubkey || !s.squad || !s.cashout.open) return;
+        set({ cashout: { ...get().cashout, loading: true, error: null } });
+        try {
+          const quote = await api.cashoutSquad(s.pubkey, s.squad);
+          // A first quote is never "repriced"; a refresh only is if the total actually moved.
+          const prev = get().cashout.quote;
+          const moved = repriced && (!prev || Math.abs(prev.totalUsdc - quote.totalUsdc) >= 0.005);
+          set({
+            cashout: {
+              ...get().cashout,
+              quote,
+              loading: false,
+              repriced: moved || get().cashout.repriced,
+            },
+          });
+        } catch (err) {
+          set({
+            cashout: { ...get().cashout, quote: null, loading: false, error: errorText(err) },
+          });
+        }
+      },
+
+      confirmCashout: async () => {
+        const s = get();
+        const quote = s.cashout.quote;
+        if (!s.pubkey || !s.walletKind || !s.squad || !quote || s.cashout.sending) return;
+        // Expired (or about to) before the user tapped: re-price and ask again.
+        if (Date.now() / 1000 > quote.expiresAt - 2) {
+          await get().refreshCashout(true);
+          return;
+        }
+        set({ cashout: { ...s.cashout, sending: true, error: null, repriced: false } });
+        const { signAndSend } = await tx();
+        const t = get().toast(
+          { kind: 'pending', text: `Cashing out ${quote.legs.length} picks…` },
+          0,
+        );
+        try {
+          const sig = await signAndSend(s.walletKind, quote);
+          const view = get().view;
+          const byLeg = new Map(quote.legs.map((l) => [l.leg, l.usdc]));
+          if (view) {
+            const legs = view.legs.map((l, i) =>
+              byLeg.has(i)
+                ? { ...l, status: 'sold' as const, value: byLeg.get(i)!, cashOut: byLeg.get(i)! }
+                : l,
+            );
+            set({ view: { ...view, legs, cashOutNow: 0, cashOutLegs: 0 } });
+          }
+          const sold = { ...get().sold };
+          for (const l of quote.legs) sold[l.leg] = { usdc: l.usdc, sig };
+          set({
+            sold,
+            cashedOut: { sig, total: quote.totalUsdc },
+            cashout: {
+              open: false,
+              quote: null,
+              loading: false,
+              sending: false,
+              repriced: false,
+              error: null,
+            },
+          });
+          get().updateToast(
+            t,
+            {
+              kind: 'success',
+              text: `Cashed out $${quote.totalUsdc.toFixed(2)}`,
+              href: explorerTx(sig),
+            },
+            7000,
+          );
+          void get().refreshBalances();
+        } catch (err) {
+          const msg = String((err as Error)?.message ?? err);
+          set({ cashout: { ...get().cashout, sending: false } });
+          if (/StaleQuote|0x17|expired|blockhash|block height/i.test(msg)) {
+            // The match moved under us: show the new price and let the user confirm again.
+            get().dismiss(t);
+            await get().refreshCashout(true);
+          } else {
+            get().updateToast(t, { kind: 'error', text: errorText(err) }, 6000);
+            set({ cashout: { ...get().cashout, error: errorText(err) } });
+          }
+        }
+      },
+
+      closeCashout: () =>
+        set({
+          cashout: {
+            open: false,
+            quote: null,
+            loading: false,
+            sending: false,
+            repriced: false,
+            error: null,
+          },
+        }),
+
       restoreSquad: async () => {
         const { pubkey, squad } = get();
         if (!pubkey) return;
@@ -572,6 +753,7 @@ export const useGame = create<State & Actions>()(
         squad: s.squad,
         timeline: s.timeline,
         sold: s.sold,
+        cashedOut: s.cashedOut,
         claim: s.claim,
         lastMatch: s.lastMatch,
       }),
