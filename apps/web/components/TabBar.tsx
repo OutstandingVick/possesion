@@ -11,7 +11,7 @@ import { usePathname } from 'next/navigation';
 import { useGame } from '@/store/game';
 
 const TABS = [
-  { href: '/lobby', label: 'Lobby', icon: IconBuildingStadium },
+  { href: '/lobby', label: 'Pitch', icon: IconBuildingStadium },
   { href: '/build', label: 'Slip', icon: IconShirtSport },
   { href: '/live', label: 'Live', icon: IconChartLine },
   { href: '/leaderboard', label: 'Board', icon: IconTrophy },

@@ -109,7 +109,7 @@ export default function Result() {
       <Shell back="/lobby" title="Result">
         <Empty title="No slip this match">
           <Link href="/lobby" className="text-lime">
-            Back to the lobby <IconArrowRight size={14} className="inline" aria-hidden />
+            Back to the pitch <IconArrowRight size={14} className="inline" aria-hidden />
           </Link>
         </Empty>
       </Shell>

@@ -19,7 +19,7 @@ during the match. Or ride it to full time. It's a portfolio, not a ticket."
 
 1. **0:35** Tap **Kick off**. "No wallet, no app store. A devnet wallet is created and funded in a couple of
    seconds."
-2. **0:45** Lobby, kick-off countdown. "Every visitor gets a fresh match. Join late and you can still pick until
+2. **0:45** Pitch, kick-off countdown. "Every visitor gets a fresh match. Join late and you can still pick until
    fifteen minutes."
 3. **0:55** Swipe: back, fade, back. "Swipe right to back a moment, left to fade it. My stake splits across the picks."
 4. **1:05** **Lock slip**. "One tap, one Solana transaction for all the legs, at a price the program verifies."

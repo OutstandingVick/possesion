@@ -31,8 +31,8 @@ No wallet, no install, works on a phone.
 2. Tap **Build your slip**, swipe 2–5 moments, tap **Lock slip**.
 3. Watch the match (90 minutes in about 3.6 at 25×), sell a pick or cash out the whole slip, then **Claim**.
 
-Short on time? **Jump to 60'** in the lobby starts the replay at minute 55. A visitor arriving mid-match joins the
-running game and can still build a slip until 15'. Otherwise the lobby shows "next match starts in Xs".
+Short on time? **Jump to 60'** on the Pitch starts the replay at minute 55. A visitor arriving mid-match joins the
+running game and can still build a slip until 15'. Otherwise the Pitch shows "next match starts in Xs".
 
 ## Landing page
 
@@ -52,7 +52,7 @@ slip customiser with floating chips. It respects reduced motion.
 
 ## Play with friends
 
-Everyone shares one match. Each phone gets its own demo wallet, the lobby shows who's playing and has an
+Everyone shares one match. Each phone gets its own demo wallet, the Pitch shows who's playing and has an
 **Invite a friend** button, and late joiners can build a slip until 30' (`DEMO_JOIN_CUTOFF`). Visitors can't
 restart a running match; only a broken one, or an operator with `DEMO_ADMIN_TOKEN`.
 
