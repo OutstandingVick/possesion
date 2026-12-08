@@ -92,4 +92,10 @@ pub enum PossessionError {
     LegQuoteMismatch,
     #[msg("Squad is already settled")]
     SquadSettled,
+    #[msg("Nothing to cash out: every remaining pick is sold or resolved")]
+    NothingToCashOut,
+    #[msg("Cash-out quote is for a different slip")]
+    QuoteSquadMismatch,
+    #[msg("Cash-out quote lists the same pick twice")]
+    DuplicateCashoutLeg,
 }
