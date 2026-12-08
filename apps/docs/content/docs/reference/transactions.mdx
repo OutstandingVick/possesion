@@ -1,0 +1,168 @@
+---
+title: Transactions
+description: How a whole slip fits in one transaction, and how to build one from TypeScript.
+---
+
+## One transaction per slip action
+
+Every slip action is a single **v0 transaction** with two instructions:
+
+| # | Instruction | Why |
+| --- | --- | --- |
+| 1 | Ed25519 precompile (`Ed25519SigVerify111111111111111111111111111`) | verifies the house's signature over the Borsh quote |
+| 2 | `buy_squad` / `sell_leg` / `cashout_squad` | checks that instruction 1 signed exactly this quote, then trades |
+
+`claim_squad` needs no quote, so it is a single instruction.
+
+## Address lookup tables
+
+A 5-leg slip touches the program, house config, vault, mint, token program, system program, instructions sysvar,
+Ed25519 program, the match state and five markets. Listing all of those as full 32-byte keys would overflow
+Solana's 1,232-byte transaction limit, so each match run gets an **address lookup table** (ALT) holding them
+(`squadLookupAddresses` in `packages/shared/src/squad-client.ts`). The director creates it when it prepares a run
+(`pnpm alt:create` does the same by hand) and stores its address in `data/alts.json`.
+
+Measured sizes (from `pnpm test:program` output and the devnet end-to-end run):
+
+| Transaction | Legs | Size |
+| --- | --- | --- |
+| `buy_squad` | 5 | 1,143 bytes (localnet test) |
+| `cashout_squad` | 5 | 1,133 bytes (localnet test) |
+| `buy_squad` | 3 | 943 bytes (devnet) |
+| `cashout_squad` | 3 | 933 bytes (devnet) |
+
+All fit under the 1,232-byte limit with room for the signature.
+
+## Example: buy and cash out from TypeScript
+
+The simplest client asks the house bot for the unsigned transaction, signs it with the owner key and sends it. This
+is exactly what the app does with a wallet adapter.
+
+```ts title="apps/docs/examples/buy-and-cashout.ts"
+// Buy a slip and cash it out through the house bot's API (the same flow the app uses).
+// Typechecked with `pnpm --filter @possession/docs check:examples`.
+import { Connection, Keypair, VersionedTransaction } from '@solana/web3.js';
+
+const BOT = 'https://possession-house.fly.dev';
+const RPC = 'https://api.devnet.solana.com';
+
+interface TxResponse {
+  tx: string;
+  txBytes: number;
+  blockhash: string;
+  lastValidBlockHeight: number;
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BOT}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json()) as T & { error?: string };
+  if (!res.ok) throw new Error(json.error ?? `HTTP ${res.status}`);
+  return json;
+}
+
+/** Sign the house bot's unsigned v0 transaction with the owner key and send it. */
+async function signAndSend(conn: Connection, owner: Keypair, r: TxResponse): Promise<string> {
+  const tx = VersionedTransaction.deserialize(Buffer.from(r.tx, 'base64'));
+  tx.sign([owner]);
+  const sig = await conn.sendTransaction(tx);
+  await conn.confirmTransaction(
+    { signature: sig, blockhash: r.blockhash, lastValidBlockHeight: r.lastValidBlockHeight },
+    'confirmed',
+  );
+  return sig;
+}
+
+export async function buyAndCashOut(owner: Keypair) {
+  const conn = new Connection(RPC, 'confirmed');
+
+  // 1. Demo faucet: 100 pUSDC + a little SOL (skipped if already funded).
+  await post('/demo/fund', { owner: owner.publicKey.toBase58() });
+
+  // 2. Buy three legs in one transaction (match live, before the join cutoff).
+  const buy = await post<TxResponse & { squad: string; totalUsdc: number }>('/tx/buy-squad', {
+    owner: owner.publicKey.toBase58(),
+    legs: [
+      { market: 1, side: 'yes', usdc: 5 },
+      { market: 3, side: 'yes', usdc: 5 },
+      { market: 5, side: 'no', usdc: 5 },
+    ],
+  });
+  const buySig = await signAndSend(conn, owner, buy);
+  console.log(`bought ${buy.squad} for $${buy.totalUsdc} (${buy.txBytes} bytes): ${buySig}`);
+
+  // 3. Later: cash out every open leg in one transaction. Quotes expire after 15 s and go
+  //    stale on any new match event, so request the transaction right before signing.
+  const out = await post<TxResponse & { totalUsdc: number }>('/tx/cashout-squad', {
+    owner: owner.publicKey.toBase58(),
+    squad: buy.squad,
+  });
+  const outSig = await signAndSend(conn, owner, out);
+  console.log(`cashed out for $${out.totalUsdc} (${out.txBytes} bytes): ${outSig}`);
+}
+```
+
+<Callout type="warn">The quote inside each transaction expires **15 seconds** after it is signed and becomes stale if a match event lands first (`StaleQuote`). Request the transaction right before signing, and retry with a fresh one on `QuoteExpired` or `StaleQuote`.</Callout>
+
+## Example: encoders from `packages/shared`
+
+Message and quote sizes come from the same encoders the house bot and the tests use:
+
+```ts title="apps/docs/examples/encode-quotes.ts"
+// Message and quote sizes come straight from the shared encoders (byte-for-byte with Rust).
+import type { Keypair } from '@solana/web3.js';
+import {
+  cashoutQuoteLen,
+  encodeEventMessage,
+  matchIdHash,
+  MAX_SQUAD_LEGS,
+  squadQuoteLen,
+} from '@possession/shared';
+import { ed25519VerifyIx, onchainMatchId, signEvent } from '@possession/shared/client';
+
+export function sizes() {
+  return {
+    event: encodeEventMessage({
+      matchId: matchIdHash('LIV-MUN-2026-11-22'),
+      seq: 2,
+      minute: 10,
+      type: 'goal',
+      team: 'home',
+    }).length, // 39
+    squadQuote5: squadQuoteLen(MAX_SQUAD_LEGS), // 100 + 49 * 5 = 345
+    cashoutQuote5: cashoutQuoteLen(MAX_SQUAD_LEGS), // 96 + 49 * 5 = 341
+  };
+}
+
+/** What the oracle puts in front of ingest_event: an Ed25519 precompile instruction. */
+export function oracleVerifyIx(oracle: Keypair) {
+  const matchId = onchainMatchId('LIV-MUN-2026-11-22', 'demo-mxeuiojh');
+  const signed = signEvent(oracle, matchId, { seq: 1, minute: 8, type: 'card', team: 'away' });
+  return ed25519VerifyIx(signed);
+}
+```
+
+Running `sizes()` prints `{ event: 39, squadQuote5: 345, cashoutQuote5: 341 }`.
+
+Both examples are typechecked against the current repo with `pnpm --filter @possession/docs check:examples`.
+
+## From the command line
+
+The `scripts` package has a CLI that does the same against any house bot:
+
+```bash
+HOUSE_BOT_URL=https://possession-house.fly.dev pnpm squad buy --match liv-mun-2026-11-22 --run <run-id> --legs "1:yes:5,3:yes:5,5:no:5"
+HOUSE_BOT_URL=https://possession-house.fly.dev pnpm squad cashout --squad <slip> --match liv-mun-2026-11-22 --run <run-id>
+```
+
+It signs with `.keys/test-user.json` and reads the run's lookup table from `data/alts.json`. A real run printed:
+
+```text
+squad BSZ2NQW3it34frxDwFkQ77JEgTVLbUAhRLk6UvSs5aeM (#1) bought for $15.00 in one tx (943 bytes)
+cashed out 3 picks for $16.83 in one tx (933 bytes), received $16.83
+```
+
+Cash-out transaction on Explorer: <Explorer tx="5ECR12xG1jtQRQZq4u9Fq4ZtHkXMgXK9WfmmKRm9dpFNTzhsqh4DFp1AcRv3impg5Z4isuBkApGpgXc63VKqmhFc" />
