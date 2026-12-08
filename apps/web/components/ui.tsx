@@ -3,7 +3,9 @@ import { IconArrowLeft } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/store/game';
+import { backendConfigured } from '@/lib/config';
 import { shortKey, usd } from '@/lib/format';
+import { useOffline } from '@/lib/hooks';
 import { Pixel } from './landing/Pixel';
 import { Mark } from './Mark';
 import { TabBar } from './TabBar';
@@ -172,13 +174,22 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
   );
 }
 
+/** Shown when the market server can't be reached: one message and a retry. */
 export function ConnBanner() {
-  const conn = useGame((s) => s.conn);
-  if (conn.bot && conn.oracle) return null;
+  const offline = useOffline();
+  if (!offline) return null;
   return (
-    <div className="tag tag-down mb-2 self-center">
+    <div role="alert" className="tag tag-down mb-2 flex items-center gap-2 self-center">
       <span className="live-dot h-1.5 w-1.5 rounded-full bg-current" />
-      Reconnecting to the {conn.bot ? 'match feed' : 'market'}…
+      {backendConfigured ? 'Market offline — try again shortly' : 'Backend not configured'}
+      {backendConfigured && (
+        <button
+          className="underline underline-offset-2"
+          onClick={() => useGame.getState().retryConn()}
+        >
+          Retry
+        </button>
+      )}
     </div>
   );
 }

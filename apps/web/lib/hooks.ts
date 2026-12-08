@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import { backendConfigured } from './config';
 import { marketCopy } from './markets';
 import { serverNow, useGame } from '@/store/game';
 
@@ -45,4 +46,20 @@ export function useSquadLegs() {
       }),
     [view, markets, sold],
   );
+}
+
+/**
+ * True once the house-bot socket has been down for `graceMs` (a blip while reconnecting is not
+ * "offline"). Always true when the build has no backend configured.
+ */
+export function useOffline(graceMs = 5000) {
+  const up = useGame((s) => s.conn.bot);
+  const [offline, setOffline] = useState(!backendConfigured);
+  useEffect(() => {
+    if (!backendConfigured) return setOffline(true);
+    if (up) return setOffline(false);
+    const t = setTimeout(() => setOffline(true), graceMs);
+    return () => clearTimeout(t);
+  }, [up, graceMs]);
+  return offline;
 }
