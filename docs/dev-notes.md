@@ -194,6 +194,11 @@ live in the slip, not in `Position` PDAs.
   - `{markValue, cashOutValue, pnlPct, legs:[{market, side, shares, price, value}]}`
   - `markValue` = Σ unsold shares × mid (1/0 once resolved) + Σ sold_usdc
   - `cashOutValue` = what sell quotes for every open leg would pay now, plus resolved payouts and sales
+  - `cashOutNow` = what "Cash out slip" pays now: open legs only, priced exactly like `/cashout-quote`
+- `POST /cashout-quote {owner, squad}` prices every unsold leg whose market is open as one full sell,
+  applying each leg's sell impact to a copy of the LMSR before the next, and returns one signed
+  `CashoutQuote`, the Ed25519 instruction data and a per-leg breakdown. `POST /tx/cashout-squad` returns the
+  unsigned v0 transaction (same pattern as `/tx/sell-leg`).
 - `GET /squads/:pubkey` returns one slip's valuation. `GET /leaderboard?match=…` ranks slips by P&L%;
   settled slips use their final payout.
 
@@ -251,7 +256,7 @@ which the bot relays from `ws :8787`. It reconnects with backoff.
   prices on every tick (time decay), so slip values drift between events and jump on them.
 - Slip timeline rows are frozen at the value seen when each event landed.
 - Badges are computed in the app: Hat-trick (3+ winning legs), Clean Sheet (no losing legs), Super Sub
-  (profitable mid-match sell), Giant Killer (won a leg priced under 25%).
+  (profitable mid-match sell), Giant Killer (won a leg priced under 25%), Walked Away (cashed out the whole slip in profit).
 - The share card is `/api/og` (`next/og`, 1200×630) with a _Share to X_ intent.
 
 **Config.** House bot / oracle: `.env` (`DEMO_*`, `BIND_HOST=0.0.0.0` to reach it from a phone on
@@ -259,3 +264,22 @@ your LAN). Web: `NEXT_PUBLIC_HOUSE_BOT_URL`, `NEXT_PUBLIC_HOUSE_WS_URL`, `NEXT_P
 `NEXT_PUBLIC_NGN_PER_USD` (demo rate ₦1,600 = $1), `NEXT_PUBLIC_SITE_URL`.
 
 Screenshots of a full devnet run are in [`docs/phase4/`](docs/phase4/).
+
+## Whole-slip cash out
+
+"Cash out slip" sells every open pick of a slip in one transaction.
+
+- The house bot signs one `CashoutQuote`: `{owner, squad, legs[1..5]{leg_index, market, shares, usdc_amount},
+  total_usdc, match_last_seq, expires_at, nonce}`. Its Borsh encoding (96 + 49 × legs bytes) is the signed
+  message. `encodeCashoutQuote` in `packages/shared` is tested byte for byte against the Rust fixture.
+- `cashout_squad(quote)` checks the Ed25519 instruction before it, owner = signer, quote squad = the slip,
+  not expired, `match_last_seq` = the match's `last_seq`, match Live, and for each leg: in the slip, not sold,
+  market Open, shares = the leg's full shares, no leg listed twice, total = Σ legs. It pays `total_usdc` from the
+  vault in one transfer, updates each market's outstanding shares, marks the legs sold, and emits one `Filled`
+  per leg plus `SquadCashedOut {squad, owner, legs_sold, total_usdc}`.
+- Markets go in `remaining_accounts` in quote order; the match ALT keeps a 5-leg cash out at 1133 bytes.
+- Resolved legs are never in a quote: winners still pay through `claim_squad` at full time, losers are worth 0.
+  A quote with no legs fails with `NothingToCashOut`. Replaying a quote fails with `LegAlreadySold`.
+- In the app, the live screen's lime "Cash out slip · $X" button shows `cashOutNow`. The confirm sheet lists each
+  pick, its shares and value. If a match event lands (or the quote expires) before signing, the app re-prices and
+  asks again. Cashing out the whole slip in profit earns the Walked Away badge.
