@@ -7,7 +7,7 @@ moments ("United get a red card", "3+ goals", "Liverpool score next"), lock them
 watch your slip's value move with every goal, card and minute. Sell any pick, or cash out your whole slip, anytime
 during the match. Or ride it to full time and claim on-chain.
 
-- **Live demo:** _URL goes here once deployed_ (see [docs/deploy.md](docs/deploy.md))
+- **Live demo:** https://possessionmarkets.vercel.app (house service on Fly: https://possession-house.fly.dev/health; Vercel needs `NEXT_PUBLIC_HOUSE_BOT_URL`, `NEXT_PUBLIC_HOUSE_WS_URL` and `NEXT_PUBLIC_SITE_URL`, see [docs/deploy.md](docs/deploy.md))
 - **Video:** [docs/demo/full-run-390x844.webm](docs/demo/full-run-390x844.webm) (full match on a phone viewport, 25× speed)
 - **Pitch script:** [docs/demo/script.md](docs/demo/script.md)
 
@@ -72,7 +72,7 @@ flowchart LR
   subgraph Phone["Phone / browser (Vercel)"]
     App["Next.js PWA<br/>swipe builder · live pitch · share card"]
   end
-  subgraph Service["House service (Railway, one container)"]
+  subgraph Service["House service (Fly, one container)"]
     Bot["House bot<br/>LMSR market maker · signed quotes<br/>tx builder · faucet · director"]
     Oracle["Oracle<br/>replays match · Ed25519-signs events"]
     DB[("SQLite volume<br/>slips · faucet limits · ALTs")]
