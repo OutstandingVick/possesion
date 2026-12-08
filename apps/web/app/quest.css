@@ -501,6 +501,31 @@
 .foot-sky {
   background: linear-gradient(180deg, transparent, rgb(42 19 102 / 0.55) 55%, #120a2c);
 }
+/* 8-bit pitch, recoloured into the brand night-purple */
+.foot-pitch {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: #1b0d4a;
+}
+.foot-pitch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/footer-pitch.png') center / cover no-repeat;
+  image-rendering: pixelated;
+  filter: grayscale(1) contrast(1.4) brightness(0.9);
+  mix-blend-mode: luminosity;
+  opacity: 0.22;
+}
+.foot-pitch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 50% 70%, rgb(99 49 216 / 0.35), transparent 70%),
+    linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0) 28%, rgb(0 0 0 / 0) 60%, #0b0620 100%);
+}
 .foot-stars {
   position: absolute;
   inset: 0;
