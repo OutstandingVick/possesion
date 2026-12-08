@@ -36,7 +36,7 @@ export function JoinSection() {
           Solana, so the scoreboard is the chain.
         </p>
         <button type="button" onClick={invite} className="pill pill-line mt-8">
-          {copied ? 'Link copied' : 'Invite your squad'}
+          {copied ? 'Link copied' : 'Invite your friends'}
         </button>
       </div>
 
