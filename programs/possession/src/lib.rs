@@ -6,7 +6,7 @@ pub mod instructions;
 pub mod state;
 
 use instructions::*;
-use state::{MatchEventArgs, MatchStatus, Quote, Scope, SquadQuote, Stat, ACTION_BUY, ACTION_SELL};
+use state::{CashoutQuote, MatchEventArgs, MatchStatus, Quote, Scope, SquadQuote, Stat, ACTION_BUY, ACTION_SELL};
 
 declare_id!("6Ji6N6pzAPfRTRKTFhzFLZpjkz2f7JHwtDnJPTEz95zS");
 
@@ -101,6 +101,15 @@ pub mod possession {
     }
 
     /// Settle a squad once all unsold legs are resolved. remaining_accounts: every leg's Market.
+    /// Sell every open pick of a slip in one transaction against a single CashoutQuote.
+    /// remaining_accounts: one writable Market per quoted leg, in quote order.
+    pub fn cashout_squad<'info>(
+        ctx: Context<'_, '_, 'info, 'info, CashoutSquad<'info>>,
+        quote: CashoutQuote,
+    ) -> Result<()> {
+        instructions::cashout_squad::handler(ctx, quote)
+    }
+
     pub fn claim_squad<'info>(ctx: Context<'_, '_, 'info, 'info, ClaimSquad<'info>>) -> Result<()> {
         instructions::claim_squad::handler(ctx)
     }
