@@ -40,3 +40,22 @@ test('progressFor counts the longest winning streak and levels up', () => {
   assert.equal(p.level, Math.floor(p.xp / 250) + 1);
   assert.ok(p.toNext >= 0 && p.toNext < 1);
 });
+
+test('walked away: whole slip cashed out in profit', () => {
+  const ids = (legs: Parameters<typeof badgesFor>[0], cashedOut: boolean) =>
+    badgesFor(legs, { cashedOut }).map((b) => b.id);
+  const sold = [
+    { status: 'sold' as const, costUsdc: 10, shares: 20, soldUsdc: 9 },
+    { status: 'sold' as const, costUsdc: 10, shares: 20, soldUsdc: 13 },
+  ];
+  assert.ok(ids(sold, true).includes('walked-away'));
+  assert.ok(!ids(sold, false).includes('walked-away'), 'needs the one-tx cash out');
+  assert.ok(
+    !ids([{ status: 'sold', costUsdc: 10, shares: 20, soldUsdc: 8 }], true).includes('walked-away'),
+    'not in profit',
+  );
+  assert.ok(
+    !ids([...sold, { status: 'won', costUsdc: 5, shares: 9 }], true).includes('walked-away'),
+    'a pick rode to full time',
+  );
+});
