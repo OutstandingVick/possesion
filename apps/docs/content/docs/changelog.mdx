@@ -1,0 +1,49 @@
+---
+title: Changelog
+description: How Possession was built, phase by phase, from the git history.
+---
+
+## Cash out (2026-12-08)
+
+- **One-transaction cash out for the whole slip**: new `cashout_squad` instruction, `CashoutQuote` (96 + 49 × legs
+  bytes), `POST /cashout-quote` and `POST /tx/cashout-squad`, chained sell pricing, live `cashOutNow` on the slip
+  channel, Cash out sheet with automatic re-pricing, Walked Away badge, `pnpm squad cashout`, 5 localnet tests.
+  Deployed to devnet and verified end to end.
+- **Copy**: "squad" is now **slip** and "Lobby" is now **Pitch** in user-facing text (on-chain names unchanged);
+  the `/lobby` route became `/pitch` with a permanent redirect.
+- **Hosting**: house bot on Fly.io, web app on Vercel with deploys on every push to `main`.
+
+## Phase 5: deploy and demo reliability (2026-12-04)
+
+Dockerfile and Railway/Fly config for the house service, hosted environment variables, demo director (fresh runs,
+lobby, join cutoff), faucet limits and treasury guard, multiplayer check, judge-oriented README and pitch script.
+
+## Phase 4: mobile app (2026-12-04)
+
+Swipe slip builder, live pitch with the slip value gauge, sell, claim, share card (OG image), wallet adapter
+(Phantom, Solflare, Backpack) and Mobile Wallet Adapter, burner wallets.
+
+## Phase 3: slips (2026-12-04)
+
+`Squad` account with up to five legs, single-transaction multi-leg buy (`buy_squad` against one `SquadQuote`),
+address lookup tables, live valuation and leaderboard, leg sells (`sell_leg`), `claim_squad`.
+
+## Phase 2: markets and the house bot (2026-12-04)
+
+Hybrid LMSR markets: Poisson fair value, LMSR pricing with spread, Ed25519-signed quotes verified on-chain
+(`buy`, `sell`), `create_market`, `resolve_market`, `claim`, liability caps, price stream WebSocket.
+
+## Phase 1: signed oracle (2026-12-04)
+
+Replay oracle that Ed25519-signs each event; `init_match`, `ingest_event` (precompile check, seq and minute
+rules), `set_status`; the match clock tick.
+
+## Phase 0: scaffold and devnet setup (2026-12-03)
+
+pnpm + Turborepo monorepo, Anchor program skeleton with `HouseConfig` and the vault, sBPFv3 build and deploy
+scripts for Agave 4.x, devnet keys, the pUSDC test mint, the house vault and the LIV-MUN replay.
+
+## Since then
+
+Retro arcade landing page (CRT tunnel, cabinet, PRESS START, main menu, carousel), brand fonts and icons, pixel
+mascot commentary, and this documentation site.
