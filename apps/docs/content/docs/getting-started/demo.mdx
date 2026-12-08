@@ -1,0 +1,50 @@
+---
+title: Try the demo
+description: Kick off in three clicks with a throwaway devnet wallet. No install, works on a phone.
+---
+
+The hosted demo needs no wallet and no install. It works on a phone.
+
+<Steps>
+<Step>
+### Kick off
+Open the app and tap **Kick off**. The app creates a throwaway keypair in your browser's `localStorage` and asks the
+house bot's faucet (`POST /demo/fund`) to send it **100 pUSDC** plus a little SOL for fees. You land on the **Pitch**.
+</Step>
+<Step>
+### Build your slip
+Tap **Build your slip**, then swipe: right to **back** a moment (YES), left to **fade** it (NO), up to skip. Pick
+2–5 moments. Choose a stake on the Pitch (`$10`, `$20`, `$50` or `$80`); it is split evenly across your picks.
+</Step>
+<Step>
+### Lock it
+Slips lock at kick-off: tap **Lock slip**. One v0 transaction buys every leg at the house's signed price.
+</Step>
+<Step>
+### Watch, sell, cash out, claim
+The replay runs at **25×**, so 90 minutes take about 3.6 minutes. Sell a pick, tap **Cash out slip**, or wait for
+full time and tap **Claim**.
+</Step>
+</Steps>
+
+## Shared matches
+
+Everyone shares one match. The Pitch shows who's playing and has an **Invite a friend** button. Late joiners can
+build a slip until minute **30** (`DEMO_JOIN_CUTOFF`). Visitors can't restart a running match; only a broken one
+can be replaced, or an operator can force a restart with the `DEMO_ADMIN_TOKEN` header.
+
+**Short on time?** *Jump to 60'* on the Pitch starts the replay late in the match.
+
+## Faucet limits
+
+| Limit | Default | Env var |
+| --- | --- | --- |
+| Wallets per IP | 10 | `DEMO_FUND_PER_IP` |
+| Wallets per day | 150 | `DEMO_FUND_DAILY_CAP` |
+| POST requests per IP per minute | 300 | `API_POSTS_PER_MIN` |
+| Faucet pauses below (house SOL) | 0.3 SOL | `TREASURY_MIN_SOL` |
+| Faucet pauses below (vault) | 5000 pUSDC | `TREASURY_MIN_VAULT` |
+
+When the treasury is low the faucet answers "demo is refilling"; an operator runs `pnpm top-up`.
+
+<Callout type="warn">The burner key lives only in your browser. Clearing site data loses it (and its play money).</Callout>
