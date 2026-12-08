@@ -30,6 +30,7 @@
     "demo:lan": "tsx scripts/demo.ts --lan",
     "record:demo": "tsx scripts/record-demo.ts",
     "check:multiplayer": "tsx scripts/multiplayer-check.ts",
+    "check:launch": "tsx scripts/launch-check.ts",
     "shots:landing": "tsx scripts/shoot-landing.ts",
     "brand:icons": "tsx scripts/brand-icons.ts",
     "e2e:devnet": "tsx scripts/e2e-devnet.ts",
