@@ -1,0 +1,316 @@
+---
+title: House-bot API
+description: Every HTTP endpoint and WebSocket channel the app uses, with request and response shapes.
+---
+
+The house bot is a Fastify server (`services/house-bot/src/api.ts`). Locally it listens on **:8788** (HTTP) and
+**:8789** (WebSocket); hosted, both share one port and the WebSocket lives at **`/ws`**.
+
+- Hosted demo: `https://possession-house.fly.dev` (WebSocket `wss://possession-house.fly.dev/ws`)
+- Amounts in request bodies are whole pUSDC (`20` = 20 pUSDC). Amounts inside signed quotes are 6-decimal integer strings.
+- Errors are `{ "error": "message" }` with 400 / 403 / 404 / 409 / 429 / 503. RPC trouble maps to 503
+  *"Solana devnet is busy — try again in a moment"*.
+
+<Callout title="CORS and rate limits">When `ALLOWED_ORIGINS` is set (comma-separated, `*.vercel.app` style wildcards allowed), only those origins get CORS headers and non-GET requests from other origins get **403**. Every POST counts toward `API_POSTS_PER_MIN` (300) per IP; over the limit returns **429**.</Callout>
+
+The examples below marked *live* were captured from the hosted bot; the others show the exact shape the code
+returns with illustrative values.
+
+## Status
+
+### `GET /health`
+
+Treasury, RPC and current run. `status` is `green`, or `amber` when the RPC is unreachable or the treasury is low.
+
+```json title="live"
+{
+    "status": "green",
+    "ok": true,
+    "rpc": "ok",
+    "houseSol": 4.5749,
+    "vaultUsdc": 50127.13,
+    "low": [],
+    "run": {
+        "id": "demo-mxeuq4oo",
+        "phase": "error",
+        "minute": 66,
+        "seq": 5,
+        "markets": 7,
+        "squads": 1,
+        "nextRunAt": null
+    },
+    "uptimeSec": 165
+}
+```
+
+### `GET /config`
+
+Public config for the app.
+
+```json title="live"
+{
+    "match": "LIV-MUN-2026-11-22",
+    "run": "demo-mxeuq4oo",
+    "home": "Liverpool",
+    "away": "Manchester United",
+    "matchState": "9fWCubLquJTYf4mUWTs3SF1XMSynL4gxarYFJywxmbzM",
+    "programId": "6Ji6N6pzAPfRTRKTFhzFLZpjkz2f7JHwtDnJPTEz95zS",
+    "usdcMint": "BfUoDtsavTBagM7nquw7wkjAS8XbNHz7nKjRvS7LNGnK",
+    "rpcUrl": "https://api.devnet.solana.com",
+    "demo": true,
+    "speed": 25
+}
+```
+
+## Markets and quotes
+
+### `GET /markets?match=<id>`
+
+Book snapshot: counts and every market with fair value and LMSR prices. 404 if `match` is not the one this bot serves.
+
+```json title="live (one market shown)"
+{
+  "match": "LIV-MUN-2026-11-22",
+  "run": "demo-mxeuq4oo",
+  "seq": 5,
+  "minute": 66,
+  "status": "live",
+  "counts": {
+    "home": {
+      "goals": 3,
+      "cards": 1,
+      "corners": 0,
+      "shotsOnTarget": 0
+    },
+    "away": {
+      "goals": 0,
+      "cards": 1,
+      "corners": 0,
+      "shotsOnTarget": 0
+    }
+  },
+  "markets": [
+    {
+      "market": "8YSZRRZRPTDd4wWyAQPPVtKpQDYfLLj9GXCTCMnbCw4o",
+      "marketId": 3,
+      "label": "Manchester United goals >= 1",
+      "stat": "goals",
+      "scope": "away",
+      "threshold": 1,
+      "status": "open",
+      "resolvedMinute": null,
+      "count": 0,
+      "fairValue": 0.3116,
+      "yesPrice": 0.3116,
+      "noPrice": 0.6884
+    }
+  ]
+}
+```
+
+### `POST /quote`
+
+Price and sign a single-market trade.
+
+```json title="request"
+{ "market": 3, "owner": "<base58 pubkey>", "side": "yes", "action": "buy", "usdc": 20 }
+```
+
+`market` is a market id or address; send exactly one of `usdc` or `shares`.
+
+```json title="response"
+{
+  "quote": {
+    "market": "8YSZ…bCw4o", "marketId": 3, "owner": "<pubkey>", "side": 0, "action": 0,
+    "shares": "33950000", "usdcAmount": "20000000",
+    "matchLastSeq": 5, "expiresAt": "1796744600", "nonce": "1"
+  },
+  "price": { "avg": 0.589, "marginalYes": 0.557 },
+  "signer": "<quote signer pubkey>",
+  "message": "<base64 102-byte Borsh Quote>",
+  "signature": "<base64 ed25519 signature>",
+  "ed25519Ix": { "programId": "Ed25519SigVerify111111111111111111111111111", "data": "<base64>" }
+}
+```
+
+### `POST /squad-quote`
+
+Price every leg (each leg's impact is applied before pricing the next) and sign one `SquadQuote`.
+
+```json title="request"
+{ "owner": "<pubkey>", "squadId": 1, "legs": [
+  { "market": 1, "side": "yes", "usdc": 5 },
+  { "market": 3, "side": "yes", "usdc": 5 },
+  { "market": 5, "side": "no", "usdc": 5 }
+] }
+```
+
+Response: `squad` (the slip PDA), `quote` (`owner`, `matchState`, `squadId`, `legs[] {market, marketId, side, shares, usdcAmount}`,
+`totalUsdc`, `matchLastSeq`, `expiresAt`, `nonce`), `prices[] {marketId, side, avg}`, `signer`, `message`,
+`signature`, `ed25519Ix`. 409 *"match is not live"* outside a live match, or if a market has already resolved.
+
+### `POST /cashout-quote`
+
+Price every open leg of a slip as a full sell and sign one `CashoutQuote`.
+
+```json title="request"
+{ "owner": "<pubkey>", "squad": "<slip pubkey>" }
+```
+
+```json title="response"
+{
+  "quote": {
+    "owner": "<pubkey>", "squad": "<slip>",
+    "legs": [ { "legIndex": 0, "market": "<pubkey>", "shares": "9269000", "usdcAmount": "7510000" } ],
+    "totalUsdc": "16830000", "matchLastSeq": 2, "expiresAt": "1796744600", "nonce": "1796744585000"
+  },
+  "totalUsdc": 16.83,
+  "legs": [ { "leg": 0, "market": "<pubkey>", "marketId": 1, "side": "yes", "shares": 9.269, "usdc": 7.51, "avg": 0.81 } ],
+  "signer": "<quote signer pubkey>",
+  "message": "<base64 CashoutQuote, 96 + 49 × legs bytes>",
+  "signature": "<base64>",
+  "ed25519Ix": { "programId": "Ed25519SigVerify111111111111111111111111111", "data": "<base64>" }
+}
+```
+
+## Unsigned transactions
+
+Each `/tx/*` endpoint returns a base64 **v0 transaction** for the owner's wallet to sign and send, already
+containing the Ed25519 quote check and using the match's address lookup table:
+
+```json
+{ "tx": "<base64 v0 transaction>", "txBytes": 943, "blockhash": "…", "lastValidBlockHeight": 123456789, … }
+```
+
+| Endpoint | Body | Extra response fields |
+| --- | --- | --- |
+| `POST /tx/buy-squad` | `{ owner, legs: [{ market, side, usdc }] }` | `squad`, `squadId` (lowest free id), `totalUsdc`, `legs[] {market, marketId, side, shares, usdc, avg}` |
+| `POST /tx/sell-leg` | `{ owner, squad, leg }` (leg index from 0) | `leg`, `shares`, `usdc` |
+| `POST /tx/cashout-squad` | `{ owner, squad }` | `squad`, `totalUsdc`, `matchLastSeq`, `expiresAt`, `legs[]` |
+| `POST /tx/claim-squad` | `{ owner, squad }` | — (409 if a leg's market is still open) |
+
+`/tx/buy-squad` returns **409** *"Slips lock at 30' — you can still watch, sell picks, cash out and claim."* after
+the join cutoff. Sell, cash out and claim return 403 *"not your slip"* for another owner's slip.
+
+## Slips and leaderboard
+
+### `GET /squads/:pubkey`
+
+Live valuation of one slip (404 *"unknown slip"*). `cashOutNow` is what `/cashout-quote` would pay right now.
+
+```json title="live (two legs shown)"
+{
+  "squad": "AdZHDBw82Ug73sn3FWkX6VeafU3NsTgQMpxyuDSuct7t",
+  "owner": "ELy8TUrNASWrgDYYz4fqoyEN815GTv2RqAiYPDzt2qjT",
+  "squadId": 1,
+  "status": "active",
+  "totalStake": 49.98,
+  "payout": null,
+  "minute": 66,
+  "seq": 5,
+  "markValue": 81.857,
+  "cashOutValue": 81.857,
+  "cashOutNow": 0,
+  "cashOutLegs": 0,
+  "pnlPct": 63.78,
+  "legs": [
+    {
+      "market": "9da1nLfSSKPctaTkUTCWCUUrCxTnkAmPRtEXvdEAya76",
+      "side": "yes",
+      "shares": 31.41147,
+      "price": 0,
+      "value": 27.5773,
+      "cashOut": 27.5773,
+      "costUsdc": 16.66,
+      "status": "sold"
+    },
+    {
+      "market": "CeoydCudiKY7wo9kfPteXwLTqGXMfbEcrNz4YfcxMJrn",
+      "side": "yes",
+      "shares": 39.797225,
+      "price": 1,
+      "value": 39.7972,
+      "cashOut": 39.7972,
+      "costUsdc": 16.66,
+      "status": "won"
+    }
+  ]
+}
+```
+
+### `GET /squads?owner=<pubkey>`
+
+`{ "squads": [ … ] }`: every slip of that owner in the current run (the app uses it to restore state after a reload).
+
+### `GET /leaderboard?match=<id>`
+
+`{ match, run, squads: [{ rank, squad, owner, squadId, status, totalStake, value, pnlPct }] }`, sorted by `pnlPct`.
+
+## Demo mode
+
+### `POST /demo/fund`
+
+```json title="request"
+{ "owner": "<pubkey>" }
+```
+
+```json title="response"
+{ "signature": "<tx>", "alreadyFunded": false, "sol": 0.02, "usdc": 100 }
+```
+
+Already-funded wallets get `{ "signature": null, "alreadyFunded": true, "sol": 0, "usdc": 0 }`. When the treasury
+is low it answers **503** (*demo is refilling*).
+
+### `GET /demo/match` · `POST /demo/match`
+
+The match director. `GET` returns the current run; `POST` starts a fresh run if none is running
+(`{ "fromMinute": 55 }` to start late). A visitor's `{ "force": true }` only works if the run is in `error`;
+operators can force a restart with the `x-admin-token: <DEMO_ADMIN_TOKEN>` header.
+
+```json title="live (one event shown)"
+{
+  "runId": "demo-mxeuq4oo",
+  "phase": "error",
+  "speed": 25,
+  "preKickoffSec": 30,
+  "kickoffAt": null,
+  "startedAt": null,
+  "minute": 66,
+  "step": "",
+  "error": "match interrupted by a restart",
+  "events": [],
+  "fromMinute": 0,
+  "nextRunAt": null,
+  "joinCutoff": 30,
+  "watching": 4,
+  "now": 1796744602023,
+  "run": "demo-mxeuq4oo",
+  "matchState": "9fWCubLquJTYf4mUWTs3SF1XMSynL4gxarYFJywxmbzM",
+  "squads": 1
+}
+```
+
+`phase` moves `idle → preparing → lobby → live → fullTime` (or `error`).
+
+## WebSocket
+
+Connect to `ws://localhost:8789` (local) or `wss://<host>/ws` (hosted). Every message is JSON.
+
+| Channel | How to get it | Message |
+| --- | --- | --- |
+| `prices` | every client; the latest snapshot is sent on connect | `{ "type": "prices", "match", "run", "seq", "minute", "status", "counts", "markets": [...] }` (same shape as `GET /markets`) |
+| `squad:<pubkey>` | `?channel=squad:<pk>` on the URL, or send `{"subscribe":"squad:<pk>"}` | `{ "channel": "squad:<pk>", "type": "squad", ... }` (same shape as `GET /squads/:pubkey`) |
+| oracle relay | every client, not cached | the oracle's `event` / `status` / `tick` messages with `"source": "oracle"` ([format](/docs/architecture/oracle#websocket-output)) |
+
+Send `{"unsubscribe":"squad:<pk>"}` to stop a channel. New subscribers immediately receive the latest message
+on that channel.
+
+```ts
+const ws = new WebSocket('wss://possession-house.fly.dev/ws?channel=squad:' + slip);
+ws.onmessage = (e) => {
+  const msg = JSON.parse(e.data);
+  if (msg.type === 'prices') renderMarkets(msg.markets);
+  if (msg.type === 'squad') renderSlip(msg.markValue, msg.cashOutNow);
+  if (msg.source === 'oracle' && msg.type === 'event') toast(msg.event);
+};
+```
