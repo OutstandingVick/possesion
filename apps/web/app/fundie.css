@@ -180,7 +180,6 @@
 /* ---------- phone frame on wide screens ----------
    The app is built for a phone. On desktop it sits inside a phone body; the transform makes the
    frame the containing block, so fixed bars (tab bar, sticky actions) stay inside the screen. */
-@custom-variant phone (@media (min-width: 768px) and (min-height: 640px));
 @media (min-width: 768px) and (min-height: 640px) {
   .phone-stage {
     display: grid;
@@ -229,6 +228,10 @@
     transform: translateZ(0);
     scrollbar-width: none;
     box-shadow: 0 0 24px rgb(99 49 216 / 0.4);
+  }
+  /* inside the frame the page fills the screen, not the browser window */
+  .phone-screen > main {
+    min-height: 100%;
   }
   .phone-screen::-webkit-scrollbar {
     display: none;

@@ -30,7 +30,7 @@ export function Shell({
         <div className="phone-bezel">
           <div className="phone-screen">
             <main
-              className={`mx-auto flex min-h-dvh phone:min-h-full w-full max-w-[440px] flex-col px-4 ${tabs ? 'pb-28' : 'pb-[max(env(safe-area-inset-bottom),16px)]'} pt-[max(env(safe-area-inset-top),12px)] ${className}`}
+              className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 ${tabs ? 'pb-28' : 'pb-[max(env(safe-area-inset-bottom),16px)]'} pt-[max(env(safe-area-inset-top),12px)] ${className}`}
             >
               {(back || title) && (
                 <header className="mb-3 flex h-10 items-center gap-3">
