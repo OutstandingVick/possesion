@@ -12,8 +12,8 @@ tenth minute and you're a spectator. What if every moment of the match was somet
 
 **Screen:** landing page, "Don't bet on the match. Own it."
 **Say:** "Possession turns a football match into live, tradable moments: a red card, three-plus goals, who scores
-next. You build a slip of up to five, and its value moves with every kick. Sell a player mid-match or ride it to
-full time. It's a portfolio, not a ticket."
+next. You build a slip of up to five, and its value moves with every kick. Sell any pick, or cash out your whole slip, anytime
+during the match. Or ride it to full time. It's a portfolio, not a ticket."
 
 ## 0:35–1:40 Demo beats
 
