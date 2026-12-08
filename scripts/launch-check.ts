@@ -55,7 +55,7 @@ const enabled = (page: Page, label: RegExp, timeout = 120_000) =>
   );
 
 const slipValue = async (page: Page) =>
-  (await page.locator('main').innerText()).match(/Cash out slip · \$([\d,.]+)/)?.[1] ?? null;
+  (await page.locator('main').innerText()).match(/slip value\s*\$([\d,.]+)/i)?.[1] ?? null;
 
 async function main() {
   const before = await health();
@@ -84,15 +84,24 @@ async function main() {
   });
 
   await step(page, 'Demo wallet funded', async () => {
-    await page.getByText(/Balance \$\d/).or(page.getByRole('alert')).first().waitFor({ timeout: 90_000 });
-    const alert = page.getByRole('alert');
-    if (await alert.isVisible().catch(() => false)) throw new Error(await alert.innerText());
+    // Next's route announcer is also role=alert, so look for the faucet error by its own text.
+    const failed = page.locator('main p[role="alert"]');
+    await page.getByText(/Balance \$\d/).or(failed).first().waitFor({ timeout: 90_000 });
+    if (await failed.isVisible().catch(() => false)) throw new Error(await failed.innerText());
     return (await page.getByText(/Balance \$/).first().innerText()).trim();
   });
 
   await step(page, 'Start a fresh match', async () => {
+    // FROM_MINUTE=55 replays the last half hour (fits a short-lived host); default is the full match.
+    const from = Number(process.env.FROM_MINUTE ?? 0);
     const start = page.getByRole('button', { name: 'Start a fresh match' });
-    if (await start.isVisible().catch(() => false)) await start.click();
+    if (from) {
+      await fetch(`${BOT}/demo/match`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fromMinute: from }),
+      });
+    } else if (await start.isVisible().catch(() => false)) await start.click();
     return `state ${await page.locator('[data-state]').getAttribute('data-state')}`;
   });
 
@@ -130,10 +139,13 @@ async function main() {
   });
 
   await step(page, 'Sell one pick', async () => {
-    await enabled(page, /^Sell$/, 60_000);
-    await page.getByRole('button', { name: 'Sell', exact: true }).first().click();
-    await page.getByRole('button', { name: 'Sell', exact: true }).last().click();
-    await page.getByText(/Sold|sold for/i).first().waitFor({ timeout: 60_000 });
+    // Each open pick's button reads "Sell $x.xx"; the confirm sheet's button is just "Sell".
+    await enabled(page, /^Sell\s*\$/, 60_000);
+    await page.getByRole('button', { name: /^Sell\s*\$/ }).first().click();
+    await page.getByRole('button', { name: 'Sell', exact: true }).click();
+    const sold = page.getByText(/Sold \$/i).first();
+    await sold.waitFor({ timeout: 60_000 });
+    return (await sold.innerText()).trim();
   });
 
   await step(page, 'Full time', async () => {
@@ -144,7 +156,14 @@ async function main() {
   });
 
   await step(page, 'Claim', async () => {
+    // Legs settle once the oracle resolves the markets: wait for that before judging.
     const claim = page.getByRole('button', { name: /^Claim / });
+    await page
+      .getByText(/Waiting for results/i)
+      .waitFor({ state: 'detached', timeout: 120_000 })
+      .catch(() => {});
+    if (await page.getByText(/Waiting for results/i).isVisible().catch(() => false))
+      throw new Error('markets never resolved (still waiting for results)');
     if (!(await claim.isVisible().catch(() => false))) return 'nothing to claim (slip lost)';
     await claim.click();
     await page.getByText(/Claimed/).first().waitFor({ timeout: 90_000 });
@@ -156,8 +175,10 @@ async function main() {
       (navigator as { share?: unknown }).share = undefined;
     });
     const share = page.getByRole('button', { name: /Share your squad/ });
-    await share.scrollIntoViewIfNeeded();
-    await share.click().catch(() => {});
+    if (await share.count()) {
+      await share.scrollIntoViewIfNeeded();
+      await share.click().catch(() => {});
+    }
     const href = await page.locator('a[href*="/share"]').first().getAttribute('href').catch(() => null);
     await page.goto(href ? new URL(href, APP).toString() : `${APP}/share`);
     await page.waitForLoadState('networkidle');
