@@ -69,7 +69,7 @@ function Pitch() {
     if (!(await wallet.start())) return;
     // Nothing running yet? Start one so the stranger lands straight in a lobby.
     const phase = useGame.getState().demo?.phase;
-    if (!phase || phase === 'idle' || phase === 'error') void fresh();
+    if (!phase || phase === 'idle' || phase === 'error' || phase === 'fullTime') void fresh();
   };
 
   // Landing "Kick off" arrives with ?demo=1: run the wallet flow straight away, once.
@@ -79,7 +79,7 @@ function Pitch() {
     auto.current = true;
     router.replace('/pitch');
     if (!hasWallet && backendConfigured) void getDemoWallet();
-    else if (hasWallet && (!demo || demo.phase === 'idle')) void fresh();
+    else if (hasWallet && (!demo || demo.phase === 'idle' || demo.phase === 'fullTime')) void fresh();
   }, [hydrated]);
 
   const invite = async () => {
