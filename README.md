@@ -141,14 +141,14 @@ Each oracle event in the app's ticker links to its transaction on Explorer.
 
 ## Tests
 
-| Suite                                                        | Count | Command                          |
-| ------------------------------------------------------------ | ----- | -------------------------------- |
-| Shared encoders (byte-for-byte vs Rust), RPC retry           | 11    | `pnpm test`                      |
-| Oracle                                                       | 11    | `pnpm test`                      |
-| House bot (LMSR, valuation, store, director, treasury, CORS) | 32    | `pnpm test`                      |
-| Web (commentary)                                             | 3     | `pnpm test`                      |
-| Program on localnet (rules, oracle run, markets, slips)     | 48    | `pnpm test:program`              |
-| Rust encoder fixtures                                        | 3     | `cargo test -p possession --lib` |
+| Suite                                                             | Count | Command                          |
+| ----------------------------------------------------------------- | ----- | -------------------------------- |
+| Shared encoders (byte-for-byte vs Rust), RPC retry                | 13    | `pnpm test`                      |
+| Oracle                                                            | 11    | `pnpm test`                      |
+| House bot (LMSR, cash out, valuation, store, director, CORS)      | 37    | `pnpm test`                      |
+| Web (commentary, badges)                                          | 6     | `pnpm test`                      |
+| Program on localnet (rules, oracle run, markets, slips, cash out) | 53    | `pnpm test:program`              |
+| Rust encoder fixtures                                             | 5     | `cargo test -p possession --lib` |
 
 Plus `pnpm record:demo`, a Playwright run of a whole match on a 390×844 phone viewport.
 
