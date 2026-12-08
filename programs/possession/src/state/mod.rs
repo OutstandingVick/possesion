@@ -15,3 +15,5 @@ pub mod squad;
 pub mod squad_quote;
 pub use squad::*;
 pub use squad_quote::*;
+pub mod cashout_quote;
+pub use cashout_quote::*;
