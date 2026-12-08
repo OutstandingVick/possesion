@@ -1,0 +1,26 @@
+---
+title: Resolution & claiming
+description: How markets settle, and how a slip pays out at full time.
+---
+
+## Markets resolve from on-chain counts
+
+`resolve_market` is **permissionless**: anyone can call it, and the result depends only on `MatchState`, which only
+the oracle's signed events can change.
+
+- **YES** as soon as the count reaches the threshold. Counts never go down, so this can happen mid-match: a market
+  like "Liverpool goals ≥ 2" resolves the moment the second goal is ingested.
+- **NO** only once the match is at **full time** and the count is still short.
+
+The house bot calls `resolve_market` for you after events and at full time.
+
+## Claiming a slip
+
+After full time, tap **Claim** (`POST /tx/claim-squad`, instruction `claim_squad`). For every leg that wasn't sold:
+
+- if its market is still **open**, the claim fails with `MarketNotResolved` (wait for resolution);
+- if the leg's side won, it pays `shares × 1` pUSDC;
+- otherwise it pays nothing.
+
+Sold legs are skipped (they were already paid). The program sums the winnings, marks the slip **Settled** (so it
+can't be claimed twice) and makes one transfer from the vault. It emits `SquadSettled` with the total payout and stake.
