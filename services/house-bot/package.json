@@ -28,5 +28,20 @@
     "eslint": "^9.17.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "exports": {
+    "./lmsr": {
+      "types": "./src/lmsr.ts",
+      "default": "./dist/lmsr.js"
+    },
+    "./poisson": {
+      "types": "./src/poisson.ts",
+      "default": "./dist/poisson.js"
+    },
+    "./pricing": {
+      "types": "./src/pricing.ts",
+      "default": "./dist/pricing.js"
+    },
+    "./rates.json": "./config/rates.json"
   }
 }
