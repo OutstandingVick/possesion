@@ -20,7 +20,7 @@ railway domain          # gives https://<service>.up.railway.app
 
 - Builds from `Dockerfile` (`railway.json` sets the `/health` check).
 - One port: HTTP on `$PORT`, WebSocket on the same port at `/ws` (`wss://<host>/ws`).
-- The volume at `/data` keeps `possession.db` (squads, faucet limits), `alts.json` and `demo-run.json` across restarts.
+- The volume at `/data` keeps `possession.db` (slips, faucet limits), `alts.json` and `demo-run.json` across restarts.
 - Keys: print a base58 secret with
   `node -e "console.log(require('bs58').default.encode(Buffer.from(require('./.keys/house.json'))))"`.
   Never commit them.

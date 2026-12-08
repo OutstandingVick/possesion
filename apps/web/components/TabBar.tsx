@@ -27,7 +27,7 @@ export function TabBar() {
       className="tabbar fixed inset-x-0 bottom-[max(env(safe-area-inset-bottom),12px)] z-30 mx-auto flex w-[min(92vw,400px,calc(100%-20px))] justify-between rounded-full p-1.5"
     >
       {TABS.map((t) => {
-        // After locking, "Squad" points at the live squad.
+        // After locking, "Slip" points at the live slip.
         const href = t.href === '/build' && squad && !lastMatch ? '/live' : t.href;
         const active = path === t.href || (t.href === '/live' && path === '/result');
         return (

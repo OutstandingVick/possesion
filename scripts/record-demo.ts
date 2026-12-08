@@ -81,7 +81,7 @@ async function main() {
     await page.waitForTimeout(1000);
   }
   await page.waitForTimeout(1500);
-  beat('match open for squads');
+  beat('match open for slips');
   await build.click();
   await page.waitForURL('**/build');
   await page
@@ -108,7 +108,7 @@ async function main() {
   );
   await lock.click();
   await page.waitForURL('**/live', { timeout: 90_000 });
-  beat('squad locked on-chain');
+  beat('slip locked on-chain');
 
   // Commentary must survive a reload mid-match.
   await page.waitForTimeout(25_000);
@@ -134,7 +134,7 @@ async function main() {
       .waitFor({ timeout: 60_000 });
     beat('winnings claimed');
   } else {
-    beat('no winnings to claim (squad lost)');
+    beat('no winnings to claim (slip lost)');
   }
   await page.waitForTimeout(3000);
 

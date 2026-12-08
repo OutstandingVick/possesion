@@ -76,9 +76,9 @@ pnpm check:match --match liv-mun-2026-11-22         # status, minute, last_seq, 
 ## Tests
 
 ```bash
-pnpm test           # unit tests: shared encoders (byte-for-byte vs Rust), oracle, house bot (LMSR, squad valuation, store)
+pnpm test           # unit tests: shared encoders (byte-for-byte vs Rust), oracle, house bot (LMSR, slip valuation, store)
 cargo test -p possession --lib   # Rust encoder fixture
-pnpm test:program   # localnet (Agave 4.x validator): program rules, oracle run, markets, squads
+pnpm test:program   # localnet (Agave 4.x validator): program rules, oracle run, markets, slips
 ```
 
 `test:program` starts `.tools/solana-release/bin/solana-test-validator` with the program as upgradeable
@@ -145,9 +145,9 @@ The decision was to **realloc in place**, not create a v2 PDA:
 - `pnpm setup:migrate` is idempotent: it migrates a v1 account, or calls `set_quote_signer` if the
   key differs.
 
-## Squads (phase 3)
+## Slips (phase 3)
 
-A squad is one stake split into up to 5 micro-positions on one match. All legs are bought in one
+A slip is one stake split into up to 5 micro-positions on one match. All legs are bought in one
 transaction, valued live, can be sold one at a time mid-match, and are claimed together.
 
 **Fitting 5 legs in one transaction (1232 bytes).** Five Ed25519 instructions plus five `buy`
@@ -162,8 +162,8 @@ shares, usdc_amount}, total_usdc, match_last_seq, expires_at, nonce}`, Borsh-enc
   records its address in `data/alts.json`.
 - A 5-leg `buy_squad` serializes to 1143 bytes.
 
-**On-chain.** A `Squad` PDA `["squad", match_state, owner, squad_id u32 LE]` holds the legs. Squad shares
-live in the squad, not in `Position` PDAs.
+**On-chain.** A `Squad` PDA `["squad", match_state, owner, squad_id u32 LE]` holds the legs. Slip shares
+live in the slip, not in `Position` PDAs.
 
 - `buy_squad(squad_quote)` checks:
   - the Ed25519 signature is from `quote_signer`, over exactly the quote's bytes
@@ -174,28 +174,28 @@ live in the squad, not in `Position` PDAs.
 
   It then makes **one** pUSDC transfer, adds each leg's shares to its market and enforces each market's
   `max_liability`. Markets are passed as `remaining_accounts` in leg order. Each leg also emits `Filled`,
-  so the bot's LMSR follows squad fills like any other fill. A replayed quote fails because the squad
+  so the bot's LMSR follows slip fills like any other fill. A replayed quote fails because the slip
   PDA already exists.
 
 - `sell_leg(quote, leg_index)` reuses the single-market sell `Quote`. Its side and shares must equal the
   whole leg. It pays from the vault and marks the leg sold, so a leg can't be sold twice.
 - `claim_squad()` needs every leg's market (`remaining_accounts`). It fails until every unsold leg's
-  market is resolved, then pays 1 pUSDC per winning share and sets the squad to `Settled`.
+  market is resolved, then pays 1 pUSDC per winning share and sets the slip to `Settled`.
 - Events: `SquadCreated`, `LegSold`, `SquadSettled {total_payout, total_stake}`.
 
 **House bot.**
 
 - `POST /squad-quote {owner, squad_id, legs:[{market, side, usdc}]}` prices each leg on a copy of the
   LMSR, applying earlier legs' impact first, and returns one signed `SquadQuote` plus the Ed25519 instruction data.
-- Squads are followed from program logs and stored in SQLite (`data/possession.db`, `--db` to override).
+- Slips are followed from program logs and stored in SQLite (`data/possession.db`, `--db` to override).
   On startup the bot reloads them from chain.
-- After every event and fill the bot streams each squad on `ws://localhost:8789/?channel=squad:<pubkey>`
+- After every event and fill the bot streams each slip on `ws://localhost:8789/?channel=squad:<pubkey>`
   (or send `{"subscribe":"squad:<pubkey>"}`). Each message carries:
   - `{markValue, cashOutValue, pnlPct, legs:[{market, side, shares, price, value}]}`
   - `markValue` = Σ unsold shares × mid (1/0 once resolved) + Σ sold_usdc
   - `cashOutValue` = what sell quotes for every open leg would pay now, plus resolved payouts and sales
-- `GET /squads/:pubkey` returns one squad's valuation. `GET /leaderboard?match=…` ranks squads by P&L%;
-  settled squads use their final payout.
+- `GET /squads/:pubkey` returns one slip's valuation. `GET /leaderboard?match=…` ranks slips by P&L%;
+  settled slips use their final payout.
 
 ```bash
 pnpm alt:create --match liv-mun-2026-11-22 --run <id>
@@ -203,7 +203,7 @@ pnpm squad buy   --match liv-mun-2026-11-22 --run <id> --legs "1:yes:20,3:yes:20
 pnpm squad sell  --squad <pubkey> --leg 2      # legs are numbered from 1
 pnpm squad watch --squad <pubkey>              # live terminal view
 pnpm squad claim --squad <pubkey>
-pnpm e2e:squads   # fresh run: markets -> ALT -> bot -> oracle 20x -> 2 squads -> sell leg -> resolve -> claim
+pnpm e2e:squads   # fresh run: markets -> ALT -> bot -> oracle 20x -> 2 slips -> sell leg -> resolve -> claim
 ```
 
 `e2e:squads` uses a second wallet, `.keys/test-user-2.json`, for the leaderboard. Because the devnet
@@ -212,7 +212,7 @@ faucet is closed, the wallet gets 0.03 SOL from the house key and 200 pUSDC mint
 ## Mobile app (phase 4)
 
 "Don't bet on the match. Own it." `apps/web` is a mobile-first Next.js app (390px base, dark pitch
-theme, installable PWA) that runs the full squad flow on devnet, with no wallet setup needed.
+theme, installable PWA) that runs the full slip flow on devnet, with no wallet setup needed.
 
 ```bash
 pnpm demo          # house bot in demo mode (faucet + director) + the web app on http://localhost:3000
@@ -220,7 +220,7 @@ pnpm demo --prod   # same, serving a `pnpm --filter @possession/web build`
 ```
 
 **Flow.** Landing → _Kick off_ → lobby (fixture, kick-off countdown, ₦ stake picker) → swipe to
-build a squad → _Lock squad_ (one v0 tx) → live pitch → sell a leg → full time → claim → share card.
+build a slip → _Lock slip_ (one v0 tx) → live pitch → sell a leg → full time → claim → share card.
 Screens: `/`, `/lobby`, `/build`, `/live`, `/result`, `/share`, `/leaderboard`.
 
 **Demo mode** (house bot `--demo`, enabled by `pnpm demo`):
@@ -248,8 +248,8 @@ and stale quotes are re-quoted automatically.
 which the bot relays from `ws :8787`. It reconnects with backoff.
 
 - The oracle broadcasts `{type:"tick", minute}` every match minute (no tx). The bot re-anchors fair
-  prices on every tick (time decay), so squad values drift between events and jump on them.
-- Squad timeline rows are frozen at the value seen when each event landed.
+  prices on every tick (time decay), so slip values drift between events and jump on them.
+- Slip timeline rows are frozen at the value seen when each event landed.
 - Badges are computed in the app: Hat-trick (3+ winning legs), Clean Sheet (no losing legs), Super Sub
   (profitable mid-match sell), Giant Killer (won a leg priced under 25%).
 - The share card is `/api/og` (`next/og`, 1200×630) with a _Share to X_ intent.

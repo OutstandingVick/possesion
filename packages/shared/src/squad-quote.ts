@@ -36,7 +36,7 @@ export function encodeSquadQuote(q: SquadQuoteFields): Uint8Array {
   if (q.owner.length !== 32 || q.matchState.length !== 32)
     throw new Error('owner/matchState must be 32 bytes');
   if (q.legs.length < 1 || q.legs.length > MAX_SQUAD_LEGS)
-    throw new Error('a squad needs 1-5 legs');
+    throw new Error('a slip needs 1-5 legs');
   const u32 = (name: string, v: number) => {
     if (!Number.isInteger(v) || v < 0 || v > 0xffffffff)
       throw new Error(`${name} out of u32 range`);

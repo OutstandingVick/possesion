@@ -138,7 +138,7 @@ export function buildApi(deps: ApiDeps) {
 
   app.get<{ Params: { pubkey: string } }>('/squads/:pubkey', async (req, reply) => {
     const v = rt().squads.get(req.params.pubkey);
-    if (!v) return reply.code(404).send({ error: 'unknown squad' });
+    if (!v) return reply.code(404).send({ error: 'unknown slip' });
     return v;
   });
 

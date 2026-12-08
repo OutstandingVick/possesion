@@ -53,7 +53,7 @@ export function parseLegs(spec: string): LegRequest[] {
     }
     return { marketId: Number(id), side: side as Side, usdc: Number(usdc) };
   });
-  if (legs.length < 1 || legs.length > 5) throw new Error('a squad needs 1-5 legs');
+  if (legs.length < 1 || legs.length > 5) throw new Error('a slip needs 1-5 legs');
   return legs;
 }
 

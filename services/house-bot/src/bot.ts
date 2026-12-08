@@ -269,7 +269,7 @@ export class HouseBot {
     }
     const legsIn = Array.isArray(req.legs) ? req.legs : [];
     if (legsIn.length < 1 || legsIn.length > MAX_SQUAD_LEGS)
-      throw new HttpError(400, 'a squad needs 1-5 legs');
+      throw new HttpError(400, 'a slip needs 1-5 legs');
 
     await this.refresh();
     const match = this.book.match;

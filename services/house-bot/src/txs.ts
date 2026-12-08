@@ -130,8 +130,8 @@ export class TxBuilder {
     const { bot, chain } = this.rt();
     const squad = parseOwner(body.squad);
     const s = await chain.program.account.squad.fetchNullable(squad);
-    if (!s) throw new HttpError(404, 'unknown squad');
-    if (!s.owner.equals(owner)) throw new HttpError(403, 'not your squad');
+    if (!s) throw new HttpError(404, 'unknown slip');
+    if (!s.owner.equals(owner)) throw new HttpError(403, 'not your slip');
     const legIndex = Number(body.leg);
     const leg = s.legs[legIndex];
     if (!leg) throw new HttpError(400, `no leg ${legIndex}`);
@@ -163,8 +163,8 @@ export class TxBuilder {
     const { chain, bot } = this.rt();
     const squad = parseOwner(body.squad);
     const s = await chain.program.account.squad.fetchNullable(squad);
-    if (!s) throw new HttpError(404, 'unknown squad');
-    if (!s.owner.equals(owner)) throw new HttpError(403, 'not your squad');
+    if (!s) throw new HttpError(404, 'unknown slip');
+    if (!s.owner.equals(owner)) throw new HttpError(403, 'not your slip');
     const open = s.legs.filter(
       (l) => !l.sold && bot.book.markets.get(l.market.toBase58())?.status === 'open',
     );
