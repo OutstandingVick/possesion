@@ -1,0 +1,143 @@
+{
+  "app": "https://possessionmarkets.vercel.app",
+  "bot": "https://possession-house.fly.dev",
+  "viewport": "390x844",
+  "healthBefore": {
+    "status": "green",
+    "ok": true,
+    "rpc": "ok",
+    "houseSol": 4.5087,
+    "vaultUsdc": 50177.13,
+    "low": [],
+    "run": {
+      "id": "demo-mxewp4ip",
+      "phase": "idle",
+      "minute": 0,
+      "seq": 3,
+      "markets": 7,
+      "squads": 0,
+      "nextRunAt": null
+    },
+    "uptimeSec": 5
+  },
+  "healthAfter": {
+    "status": "green",
+    "ok": true,
+    "rpc": "ok",
+    "rpcLatencyMs": 28,
+    "houseSol": 4.4755,
+    "vaultUsdc": 50217.52,
+    "low": [],
+    "run": {
+      "id": "demo-mxexdml7",
+      "phase": "fullTime",
+      "minute": 90,
+      "seq": 6,
+      "markets": 7,
+      "squads": 0,
+      "nextRunAt": 1796748308854
+    },
+    "uptimeSec": 292
+  },
+  "steps": [
+    {
+      "n": 1,
+      "name": "Landing",
+      "ok": true,
+      "shot": "docs/launch-check/01-landing.png",
+      "sec": 3
+    },
+    {
+      "n": 2,
+      "name": "Kick off to pitch",
+      "ok": true,
+      "shot": "docs/launch-check/02-kick-off-to-pitch.png",
+      "sec": 4
+    },
+    {
+      "n": 3,
+      "name": "Demo wallet funded",
+      "ok": true,
+      "note": "BALANCE $100.00",
+      "shot": "docs/launch-check/03-demo-wallet-funded.png",
+      "sec": 6
+    },
+    {
+      "n": 4,
+      "name": "Start a fresh match",
+      "ok": true,
+      "note": "state lobby",
+      "shot": "docs/launch-check/04-start-a-fresh-match.png",
+      "sec": 6
+    },
+    {
+      "n": 5,
+      "name": "Lobby",
+      "ok": true,
+      "note": "state lobby",
+      "shot": "docs/launch-check/05-lobby.png",
+      "sec": 6
+    },
+    {
+      "n": 6,
+      "name": "5-pick slip",
+      "ok": true,
+      "note": "5/5 PICKS",
+      "shot": "docs/launch-check/06-5-pick-slip.png",
+      "sec": 10
+    },
+    {
+      "n": 7,
+      "name": "Lock slip",
+      "ok": true,
+      "shot": "docs/launch-check/07-lock-slip.png",
+      "sec": 12
+    },
+    {
+      "n": 8,
+      "name": "Values move",
+      "ok": true,
+      "note": "$49.00 -> $50.09",
+      "shot": "docs/launch-check/08-values-move.png",
+      "sec": 14
+    },
+    {
+      "n": 9,
+      "name": "Sell one pick",
+      "ok": false,
+      "note": "locator.waitFor: Timeout 60000ms exceeded.",
+      "shot": "docs/launch-check/09-sell-one-pick.png",
+      "sec": 74
+    },
+    {
+      "n": 10,
+      "name": "Full time",
+      "ok": true,
+      "shot": "docs/launch-check/10-full-time.png",
+      "sec": 279
+    },
+    {
+      "n": 11,
+      "name": "Claim",
+      "ok": true,
+      "note": "nothing to claim (slip lost)",
+      "shot": "docs/launch-check/11-claim.png",
+      "sec": 279
+    },
+    {
+      "n": 12,
+      "name": "Share card",
+      "ok": true,
+      "shot": "docs/launch-check/12-share-card.png",
+      "sec": 284
+    },
+    {
+      "n": 13,
+      "name": "Leaderboard",
+      "ok": true,
+      "shot": "docs/launch-check/13-leaderboard.png",
+      "sec": 286
+    }
+  ],
+  "consoleErrors": []
+}
