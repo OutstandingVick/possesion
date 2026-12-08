@@ -29,6 +29,7 @@ export default function Result() {
   const squad = useGame((s) => s.squad);
   const status = useGame((s) => s.status);
   const lastMatch = useGame((s) => s.lastMatch);
+  const cashedOut = useGame((s) => s.cashedOut);
   const liveHome = useGame((s) => s.home);
   const liveAway = useGame((s) => s.away);
   // A squad kept from a finished match shows that match's score, not the new one's.
@@ -75,8 +76,9 @@ export default function Result() {
           shares: l.shares,
           soldUsdc: l.soldUsdc,
         })),
+        { cashedOut: !!cashedOut },
       ),
-    [legs],
+    [legs, cashedOut],
   );
   const progress = useMemo(
     () =>
