@@ -97,7 +97,7 @@ export default function Live() {
             className={`glass cut-sm flex items-center gap-3 px-3 py-2.5 ${l.side === 'yes' ? 'edge-lime' : 'edge-purple'}`}
           >
             <span
-              className={`pixel-num grid h-8 w-8 place-items-center rounded-full text-sm ${l.side === 'yes' ? 'bg-lime text-ink' : 'bg-brand-purple text-white'}`}
+              className={`pixel-num grid h-8 [text-shadow:none] w-8 place-items-center rounded-full text-sm ${l.side === 'yes' ? 'bg-lime text-ink' : 'bg-brand-purple text-white'}`}
             >
               {l.index + 1}
             </span>
