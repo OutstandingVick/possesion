@@ -32,7 +32,7 @@ export function JoinSection() {
         </h2>
         <p className="brand-text mt-6 text-base leading-relaxed text-white/70 md:text-lg">
           Everyone in the room plays the same match from their own phone. Scan the screen, get a
-          devnet wallet in seconds, and build your squad before 30&apos;. Every pick settles on
+          devnet wallet in seconds, and build your slip before 30&apos;. Every pick settles on
           Solana, so the scoreboard is the chain.
         </p>
         <button type="button" onClick={invite} className="pill pill-line mt-8">

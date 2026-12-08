@@ -416,7 +416,7 @@ export const useGame = create<State & Actions>()(
         if (!s.pubkey || !s.walletKind || !s.picks.length || s.buying) return false;
         set({ buying: true });
         const { signAndSend, withRetry } = await tx();
-        const t = get().toast({ kind: 'pending', text: `Locking ${s.picks.length}-leg squad…` }, 0);
+        const t = get().toast({ kind: 'pending', text: `Locking ${s.picks.length}-leg slip…` }, 0);
         try {
           const { sig, res } = await withRetry(async () => {
             const res = await api.buySquad(
@@ -455,7 +455,7 @@ export const useGame = create<State & Actions>()(
             t,
             {
               kind: 'success',
-              text: `Squad locked in ONE tx (${res.txBytes} bytes)`,
+              text: `Slip locked in ONE tx (${res.txBytes} bytes)`,
               href: explorerTx(sig),
             },
             6000,

@@ -31,7 +31,7 @@ export default function Live() {
   if (!squad)
     return (
       <Shell back="/lobby" title="Live">
-        <Empty title="No squad yet">
+        <Empty title="No slip yet">
           <Link className="text-lime" href="/build">
             Build one <IconArrowRight size={14} className="inline" aria-hidden />
           </Link>
@@ -55,7 +55,7 @@ export default function Live() {
           value={(view?.markValue ?? 0) / Math.max(0.01, 2 * (view?.totalStake ?? 0))}
           down={pnl < 0}
         >
-          <p className="mono-label">Squad value</p>
+          <p className="mono-label">Slip value</p>
           <AnimatedNumber
             value={view?.markValue ?? 0}
             format={(n) => usd(n)}
@@ -84,7 +84,7 @@ export default function Live() {
           }))}
         />
       ) : (
-        <Spinner label="Loading your squad…" />
+        <Spinner label="Loading your slip…" />
       )}
 
       <ul className="flex flex-col gap-2">

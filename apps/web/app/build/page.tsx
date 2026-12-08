@@ -46,13 +46,13 @@ export default function Build() {
 
   if (!hydrated || !markets.length)
     return (
-      <Shell back="/lobby" title="Build your squad">
+      <Shell back="/lobby" title="Build your slip">
         <Spinner label="Loading moments…" />
       </Shell>
     );
 
   return (
-    <Shell back="/lobby" title="Build your squad">
+    <Shell back="/lobby" title="Build your slip">
       <ConnBanner />
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -69,7 +69,7 @@ export default function Build() {
       </div>
 
       {full ? (
-        <Empty title="Squad full">Tap a player to change their stake, or lock it in.</Empty>
+        <Empty title="Slip full">Tap a player to change their stake, or lock it in.</Empty>
       ) : deck.length ? (
         <SwipeDeck cards={deck} onPick={addPick} onSkip={(m) => skip(m.market)} />
       ) : (
@@ -112,10 +112,10 @@ export default function Build() {
                 ? `Locks at kick-off · ${clock(toKickoff)}`
                 : 'Waiting for kick-off'
               : locked
-                ? `Squads locked at ${cutoff}'`
+                ? `Slips locked at ${cutoff}'`
                 : total > usdc + 0.001
                   ? 'Not enough balance'
-                  : `Lock squad · ${usd(total)} · before ${cutoff}'`}
+                  : `Lock slip · ${usd(total)} · before ${cutoff}'`}
         </Button>
         <p className="mono-label mt-2 text-center !text-[10px]">
           All legs in one Solana transaction

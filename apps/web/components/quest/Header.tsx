@@ -9,7 +9,7 @@ const LINKS = [
   { href: '#hero', label: 'Start' },
   { href: '#join', label: 'Friends' },
   { href: '#feature-pick', label: 'Gameplay' },
-  { href: '#options', label: 'Squad' },
+  { href: '#options', label: 'Slip' },
   { href: '/leaderboard', label: 'Board' },
 ];
 

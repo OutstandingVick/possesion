@@ -39,7 +39,7 @@ function Lock() {
   return (
     <>
       <IconLock size="16cqi" stroke={1.6} className="text-brand-lime" aria-hidden />
-      <p className="brand-display mt-[4%] text-[7cqi] text-brand-lime">Squad locked</p>
+      <p className="brand-display mt-[4%] text-[7cqi] text-brand-lime">Slip locked</p>
       <div className="mt-[5%] flex w-[64%] flex-col gap-[3cqi]">
         {[0.9, 0.7, 0.8, 0.55, 0.65].map((w, i) => (
           <div key={i} className="h-[2.4cqi] rounded-full bg-brand-purple-soft/70" style={{ width: `${w * 100}%` }} />
@@ -53,7 +53,7 @@ function Lock() {
 function Live() {
   return (
     <>
-      <Label>Squad value · 63&apos;</Label>
+      <Label>Slip value · 63&apos;</Label>
       <p className="brand-display mt-[2%] text-[12cqi] text-brand-lime">+42%</p>
       <svg viewBox="0 0 100 40" className="mt-[3%] w-[78%]" aria-hidden>
         <polyline

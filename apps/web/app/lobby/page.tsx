@@ -44,7 +44,7 @@ export default function Lobby() {
 
   const invite = async () => {
     const url = window.location.origin;
-    const text = 'Join my Possession match — build a squad before the cutoff';
+    const text = 'Join my Possession match — build a slip before the cutoff';
     try {
       if (navigator.share) await navigator.share({ title: 'Possession', text, url });
       else {
@@ -106,8 +106,8 @@ export default function Lobby() {
               </p>
               <p className="mt-1 text-xs text-white/60">
                 {canJoin
-                  ? `Jump in — squads lock at ${cutoff}'`
-                  : `Squads locked at ${cutoff}' · watch along or wait for the next match`}
+                  ? `Jump in — slips lock at ${cutoff}'`
+                  : `Slips locked at ${cutoff}' · watch along or wait for the next match`}
               </p>
             </>
           )}
@@ -151,7 +151,7 @@ export default function Lobby() {
             {Math.max(1, demo?.watching ?? 1)}
           </span>{' '}
           {Math.max(1, demo?.watching ?? 1) === 1 ? 'player here' : 'players here'}
-          {demo?.squads ? ` · ${demo.squads} squad${demo.squads === 1 ? '' : 's'} locked` : ''}
+          {demo?.squads ? ` · ${demo.squads} slip${demo.squads === 1 ? '' : 's'} locked` : ''}
         </p>
         <button
           onClick={invite}
@@ -191,7 +191,7 @@ export default function Lobby() {
         <MascotSays>
           {canJoin
             ? 'Back a moment you believe in, fade one you don’t. Five picks max.'
-            : 'Squads are locked for this one. Watch along, the next match is on its way.'}
+            : 'Slips are locked for this one. Watch along, the next match is on its way.'}
         </MascotSays>
       </div>
 
@@ -211,7 +211,7 @@ export default function Lobby() {
         )}
         {squad && !lastMatch && (phase === 'live' || phase === 'fullTime') ? (
           <Button onClick={() => router.push(phase === 'fullTime' ? '/result' : '/live')}>
-            {phase === 'fullTime' ? 'See your result' : 'Back to your squad'}
+            {phase === 'fullTime' ? 'See your result' : 'Back to your slip'}
           </Button>
         ) : (
           <Button onClick={() => router.push('/build')} disabled={!pubkey || !canJoin}>

@@ -29,7 +29,7 @@ const SLOTS: Record<number, [number, number][]> = {
   ],
 };
 
-/** Share card: "Possession · LIV 4–0 MUN · My squad +X%" with the pitch. 1200x630. */
+/** Share card: "Possession · LIV 4–0 MUN · My slip +X%" with the pitch. 1200x630. */
 /** TTF from Google Fonts (satori can't read woff2); a non-browser UA gets one truetype file. */
 async function googleFont(family: string, weight: number): Promise<ArrayBuffer | null> {
   try {
@@ -140,7 +140,7 @@ export async function GET(req: Request) {
           <div
             style={{ display: 'flex', fontSize: 40, marginTop: 18, color: 'rgba(255,255,255,0.7)' }}
           >
-            My squad
+            My slip
           </div>
           <div
             style={{

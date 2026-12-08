@@ -23,14 +23,14 @@ export function OptionsSection() {
     >
       <div className="max-w-[30rem]">
         <p className="q-eyebrow">Options</p>
-        <h2 className="q-h1 mt-4 text-[clamp(32px,4.6vw,64px)] text-white">Your squad, your style</h2>
+        <h2 className="q-h1 mt-4 text-[clamp(32px,4.6vw,64px)] text-white">Your slip, your style</h2>
         <p className="brand-text mt-6 text-base leading-relaxed text-white/70 md:text-lg">
-          Name your squad, pick a mascot and a kit. It follows you onto the live pitch, the
+          Name your slip, pick a mascot and a kit. It follows you onto the live pitch, the
           leaderboard and the share card you post at full time.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-5">
           <button type="button" className="pill pill-line" onClick={tryDemo} disabled={!!busy}>
-            {busy === 'demo' ? 'Setting you up…' : 'Build your squad'}
+            {busy === 'demo' ? 'Setting you up…' : 'Build your slip'}
           </button>
           <a href="/leaderboard" className="brand-text text-sm font-bold text-white underline-offset-4 hover:underline">
             See the leaderboard <IconArrowUpRight size={15} className="inline align-[-0.15em]" aria-hidden />
@@ -53,7 +53,7 @@ export function OptionsSection() {
               >
                 <Glyph e={sticker} size="26cqi" stroke={1.6} className={dark ? 'text-black' : 'text-white'} />
                 <span className={`brand-display max-w-[90%] truncate text-[9cqi] ${dark ? 'text-black' : 'text-white'}`}>
-                  {name.trim() || 'Your squad'}
+                  {name.trim() || 'Your slip'}
                 </span>
               </div>
             }

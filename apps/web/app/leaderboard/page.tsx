@@ -43,7 +43,7 @@ export default function Leaderboard() {
       </p>
       {error && !rows && <Empty title="Can’t reach the match server">{error}</Empty>}
       {!rows && !error && <Spinner label="Loading rankings…" />}
-      {rows && !rows.length && <Empty title="No squads yet">Be the first to lock one in.</Empty>}
+      {rows && !rows.length && <Empty title="No slips yet">Be the first to lock one in.</Empty>}
       {rows && rows.length >= 3 && (
         <section aria-label="Top three" className="mb-4 grid grid-cols-3 items-end gap-2">
           {[1, 0, 2].map((i) => {

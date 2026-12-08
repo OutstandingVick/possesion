@@ -61,12 +61,12 @@ async function main() {
   await page.waitForURL('**/lobby', { timeout: 60_000 });
   beat('lobby (burner wallet funded)');
 
-  const build = page.getByRole('button', { name: 'Build your squad' });
+  const build = page.getByRole('button', { name: 'Build your slip' });
   await build.waitFor();
   await page.waitForFunction(
     () => {
       const b = [...document.querySelectorAll('button')].find((x) =>
-        x.textContent?.includes('Build your squad'),
+        x.textContent?.includes('Build your slip'),
       );
       return b && !(b as HTMLButtonElement).disabled;
     },
@@ -94,12 +94,12 @@ async function main() {
   }
   beat('3 picks swiped');
 
-  const lock = page.getByRole('button', { name: /Lock squad/ });
+  const lock = page.getByRole('button', { name: /Lock slip/ });
   await lock.waitFor({ timeout: 120_000 });
   await page.waitForFunction(
     () => {
       const b = [...document.querySelectorAll('button')].find((x) =>
-        /Lock squad/.test(x.textContent ?? ''),
+        /Lock slip/.test(x.textContent ?? ''),
       );
       return b && !(b as HTMLButtonElement).disabled;
     },

@@ -9,7 +9,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
       <Pixel sprite={MASCOT} size={72} className="bob" />
       <h1 className="chrome-head text-2xl">Something went sideways</h1>
       <p className="text-sm text-white/60">
-        Usually a slow devnet RPC. Your squad and balance are safe on-chain.
+        Usually a slow devnet RPC. Your slip and balance are safe on-chain.
       </p>
       <button
         onClick={reset}

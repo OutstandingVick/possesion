@@ -11,14 +11,14 @@ function ShareInner() {
   const img = `/api/og?${qs}`;
   const pnl = Number(q.get('pnl') ?? 0);
   const score = (q.get('score') ?? '0-0').replace('-', '–');
-  const text = `Possession · LIV ${score} MUN · My squad ${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}% ⚽\nDon't bet on the match. Own it.`;
+  const text = `Possession · LIV ${score} MUN · My slip ${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}% ⚽\nDon't bet on the match. Own it.`;
   const url = `${config.siteUrl}/share?${qs}`;
   const [loaded, setLoaded] = useState(false);
 
   const nativeShare = async () => {
     try {
       const blob = await (await fetch(img)).blob();
-      const file = new File([blob], 'possession-squad.png', { type: 'image/png' });
+      const file = new File([blob], 'possession-slip.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text, url });
         return;
@@ -60,7 +60,7 @@ function ShareInner() {
         <Button variant="ghost" onClick={nativeShare}>
           <IconShare3 size={18} aria-hidden /> More options
         </Button>
-        <a href={img} download="possession-squad.png" className="mono-label text-center">
+        <a href={img} download="possession-slip.png" className="mono-label text-center">
           <IconDownload size={14} className="mr-1 inline align-[-0.15em]" aria-hidden />
           Download image
         </a>

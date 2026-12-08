@@ -2,9 +2,9 @@
 
 **Don't bet on the match. Own it.**
 
-Possession turns a football match into a squad of live, tradable moments. You split your stake across up to five
+Possession turns a football match into a slip of live, tradable moments. You split your stake across up to five
 moments ("United get a red card", "3+ goals", "Liverpool score next"), lock them in one Solana transaction, and
-watch your squad's value move with every goal, card and minute. You can cash out any player mid-match or ride it to
+watch your slip's value move with every goal, card and minute. You can cash out any player mid-match or ride it to
 full time and claim on-chain.
 
 - **Live demo:** _URL goes here once deployed_ (see [docs/deploy.md](docs/deploy.md))
@@ -14,12 +14,12 @@ full time and claim on-chain.
 ## The 60-second version
 
 Sports betting gives you one ticket and one outcome. If the first minute goes wrong you are a spectator for 89 more.
-Possession prices each moment of the match as its own small market. Your squad is a portfolio of those markets:
+Possession prices each moment of the match as its own small market. Your slip is a portfolio of those markets:
 
 1. **Pick.** Swipe right to back a moment, left to fade it. Your stake is split across your picks.
 2. **Lock.** One transaction buys every leg at the quoted price (a signed quote, checked on-chain).
 3. **Watch.** A signed oracle feed pushes each event on-chain. Prices re-anchor on every event and every minute,
-   so your squad value moves live.
+   so your slip value moves live.
 4. **Sell or claim.** Cash out a leg at the live price, or wait for full time and claim winnings from the vault.
 
 ## Kick off in 3 clicks
@@ -27,11 +27,11 @@ Possession prices each moment of the match as its own small market. Your squad i
 No wallet, no install, works on a phone.
 
 1. Open the live URL and tap **Kick off**. A throwaway devnet wallet is created and funded (100 pUSDC + gas).
-2. Tap **Build your squad**, swipe 2–5 moments, tap **Lock squad**.
+2. Tap **Build your slip**, swipe 2–5 moments, tap **Lock slip**.
 3. Watch the match (90 minutes in about 3.6 at 25×), sell a leg if you like, then **Claim**.
 
 Short on time? **Jump to 60'** in the lobby starts the replay at minute 55. A visitor arriving mid-match joins the
-running game and can still build a squad until 15'. Otherwise the lobby shows "next match starts in Xs".
+running game and can still build a slip until 15'. Otherwise the lobby shows "next match starts in Xs".
 
 ## Landing page
 
@@ -39,7 +39,7 @@ A cinematic arcade room in the Possession brand: purple, lime and black, set in 
 Special Gothic and Rubik Iso. You start inside a glowing CRT tunnel and scroll to pull back to a 3D cabinet. Then:
 a giant PRESS START hero, a QR cabinet to join the shared match, a main menu of moments (arrow keys work), a pinned
 carousel that steps through pick, lock, live, sell, claim and high scores (live from the match server), and a
-squad customiser with floating chips. It respects reduced motion.
+slip customiser with floating chips. It respects reduced motion.
 
 | Title                         | Cabinet                         | Press start                         | Join                         |
 | ----------------------------- | ------------------------------- | ----------------------------------- | ---------------------------- |
@@ -52,14 +52,14 @@ squad customiser with floating chips. It respects reduced motion.
 ## Play with friends
 
 Everyone shares one match. Each phone gets its own demo wallet, the lobby shows who's playing and has an
-**Invite a friend** button, and late joiners can build a squad until 30' (`DEMO_JOIN_CUTOFF`). Visitors can't
+**Invite a friend** button, and late joiners can build a slip until 30' (`DEMO_JOIN_CUTOFF`). Visitors can't
 restart a running match; only a broken one, or an operator with `DEMO_ADMIN_TOKEN`.
 
 Same Wi-Fi, no deploy needed:
 
 ```bash
 pnpm demo:lan             # prints http://<your-laptop-ip>:3000 — open it on any phone on the network
-pnpm check:multiplayer    # two players join, both lock squads, restart is blocked
+pnpm check:multiplayer    # two players join, both lock slips, restart is blocked
 ```
 
 The faucet allows 10 wallets per IP and 150 a day (a room often shares one IP); POSTs are capped at 300/min per IP.
@@ -74,10 +74,10 @@ flowchart LR
   subgraph Service["House service (Railway, one container)"]
     Bot["House bot<br/>LMSR market maker · signed quotes<br/>tx builder · faucet · director"]
     Oracle["Oracle<br/>replays match · Ed25519-signs events"]
-    DB[("SQLite volume<br/>squads · faucet limits · ALTs")]
+    DB[("SQLite volume<br/>slips · faucet limits · ALTs")]
   end
   subgraph Solana["Solana devnet"]
-    Program["Possession program<br/>house vault · match state · markets · squads"]
+    Program["Possession program<br/>house vault · match state · markets · slips"]
   end
   RPC["OrbitFlare RPC<br/>(fallback: public devnet)"]
 
@@ -92,19 +92,19 @@ flowchart LR
 ```
 
 - **On-chain program** (Anchor, `programs/possession`): house vault, match state written only with a valid oracle
-  signature, LMSR markets, squads holding up to five legs, sell, resolve and claim.
+  signature, LMSR markets, slips holding up to five legs, sell, resolve and claim.
 - **Oracle** (`services/oracle`): replays a real match, signs each event, submits it on-chain, sends a tick every
   match minute.
 - **House bot** (`services/house-bot`): Poisson fair value + LMSR pricing, signs short-lived quotes the program
-  verifies, builds unsigned v0 transactions (address lookup tables keep a 5-leg squad in one tx), resolves markets,
+  verifies, builds unsigned v0 transactions (address lookup tables keep a 5-leg slip in one tx), resolves markets,
   serves the demo faucet and the director that starts fresh runs.
 - **Web app** (`apps/web`): Next 15 PWA, lazy-loaded web3, burner wallet or Phantom, OG share card.
 
 ## Why Solana
 
 - **Sub-second, sub-cent transactions.** Live markets need prices that settle in the same beat as the event.
-  A full squad buy costs a fraction of a cent.
-- **One transaction for a whole squad.** v0 transactions + address lookup tables fit five market legs, the quote
+  A full slip buy costs a fraction of a cent.
+- **One transaction for a whole slip.** v0 transactions + address lookup tables fit five market legs, the quote
   check and the token transfer in a single signature.
 - **Ed25519 verification on-chain.** The program checks the oracle's signature on every event and the house's
   signature on every quote, so the relayer and the app are untrusted.
@@ -122,7 +122,7 @@ This is a hackathon build on devnet. What you are trusting today:
 | Upgrades   | Program is upgradeable by the deploy key                                    | The key holder can change the rules                        |
 
 What the program does guarantee: events need a valid oracle signature, quotes need a valid house signature and
-must be fresh, market resolution follows the recorded events, and only the squad owner can sell or claim.
+must be fresh, market resolution follows the recorded events, and only the slip owner can sell or claim.
 
 ## Roadmap
 
@@ -147,7 +147,7 @@ Each oracle event in the app's ticker links to its transaction on Explorer.
 | Oracle                                                       | 11    | `pnpm test`                      |
 | House bot (LMSR, valuation, store, director, treasury, CORS) | 32    | `pnpm test`                      |
 | Web (commentary)                                             | 3     | `pnpm test`                      |
-| Program on localnet (rules, oracle run, markets, squads)     | 48    | `pnpm test:program`              |
+| Program on localnet (rules, oracle run, markets, slips)     | 48    | `pnpm test:program`              |
 | Rust encoder fixtures                                        | 3     | `cargo test -p possession --lib` |
 
 Plus `pnpm record:demo`, a Playwright run of a whole match on a 390×844 phone viewport.

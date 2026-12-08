@@ -4,7 +4,7 @@ Timings are cumulative. Screen = what's showing; Say = voice-over.
 
 ## 0:00–0:15 Hook
 
-**Screen:** phone, live match, squad value ticking up after a goal.
+**Screen:** phone, live match, slip value ticking up after a goal.
 **Say:** "Eighty minutes. That's how long most fans sit there after their bet is already dead. A red card in the
 tenth minute and you're a spectator. What if every moment of the match was something you could own?"
 
@@ -12,7 +12,7 @@ tenth minute and you're a spectator. What if every moment of the match was somet
 
 **Screen:** landing page, "Don't bet on the match. Own it."
 **Say:** "Possession turns a football match into live, tradable moments: a red card, three-plus goals, who scores
-next. You build a squad of up to five, and its value moves with every kick. Sell a player mid-match or ride it to
+next. You build a slip of up to five, and its value moves with every kick. Sell a player mid-match or ride it to
 full time. It's a portfolio, not a ticket."
 
 ## 0:35–1:40 Demo beats
@@ -22,9 +22,9 @@ full time. It's a portfolio, not a ticket."
 2. **0:45** Lobby, kick-off countdown. "Every visitor gets a fresh match. Join late and you can still pick until
    fifteen minutes."
 3. **0:55** Swipe: back, fade, back. "Swipe right to back a moment, left to fade it. My stake splits across the picks."
-4. **1:05** **Lock squad**. "One tap, one Solana transaction for all the legs, at a price the program verifies."
+4. **1:05** **Lock slip**. "One tap, one Solana transaction for all the legs, at a price the program verifies."
 5. **1:15** Live pitch: a goal lands, the ticker updates, value jumps. "That event was signed by the oracle and
-   written on-chain. Tap it to open the transaction. The squad repriced in the same second."
+   written on-chain. Tap it to open the transaction. The slip repriced in the same second."
 6. **1:28** Sell a leg. "Want out? Cash out one player at the live price."
 7. **1:35** Full time, **Claim**, share card. "Final whistle, claim from the vault, share the card."
 
@@ -34,7 +34,7 @@ full time. It's a portfolio, not a ticket."
 **Say:** "Under the hood: an Anchor program holds the vault, the match state and every market. An oracle signs each
 event, and the program checks that Ed25519 signature before anything resolves. Our house bot prices moments with
 Poisson models plus LMSR, signs short-lived quotes, and the program rejects stale ones. Lookup tables fit a
-five-leg squad into one transaction. All on devnet, RPC through OrbitFlare."
+five-leg slip into one transaction. All on devnet, RPC through OrbitFlare."
 
 ## 2:10–2:25 Roadmap: Nigeria and the Naira
 

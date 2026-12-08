@@ -105,7 +105,7 @@ export default function Result() {
   if (!squad)
     return (
       <Shell back="/lobby" title="Result">
-        <Empty title="No squad this match">
+        <Empty title="No slip this match">
           <Link href="/lobby" className="text-lime">
             Back to the lobby <IconArrowRight size={14} className="inline" aria-hidden />
           </Link>

@@ -38,7 +38,7 @@ async function lock(page: Page, name: string) {
     if (d.phase === 'lobby' || d.phase === 'live') break;
     await page.waitForTimeout(1000);
   }
-  await page.getByRole('button', { name: 'Build your squad' }).click();
+  await page.getByRole('button', { name: 'Build your slip' }).click();
   await page.waitForURL('**/build');
   await page
     .getByText(/Moment #/)
@@ -48,12 +48,12 @@ async function lock(page: Page, name: string) {
     await page.getByRole('button', { name: side, exact: true }).first().click();
     await page.waitForTimeout(700);
   }
-  const btn = page.getByRole('button', { name: /Lock squad/ });
+  const btn = page.getByRole('button', { name: /Lock slip/ });
   await btn.waitFor({ timeout: 120_000 });
   await page.waitForFunction(
     () =>
       [...document.querySelectorAll('button')].some(
-        (b) => /Lock squad/.test(b.textContent ?? '') && !(b as HTMLButtonElement).disabled,
+        (b) => /Lock slip/.test(b.textContent ?? '') && !(b as HTMLButtonElement).disabled,
       ),
     undefined,
     { timeout: 120_000 },
