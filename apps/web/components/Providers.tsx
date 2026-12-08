@@ -1,15 +1,14 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import { WANT_WALLET_EVENT } from '@/lib/wallet-events';
 import { useGame } from '@/store/game';
 import { Realtime } from './Realtime';
 import { Toasts } from './Toasts';
 
 const WalletBridge = dynamic(() => import('./WalletBridge'), { ssr: false });
 
-/** "Connect wallet" anywhere sets this; the wallet adapter bundle loads only then. */
-export const WANT_WALLET_EVENT = 'possession:want-wallet';
-export const requestWallet = () => window.dispatchEvent(new Event(WANT_WALLET_EVENT));
+export { requestWallet } from '@/lib/wallet-events';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const walletKind = useGame((s) => s.walletKind);

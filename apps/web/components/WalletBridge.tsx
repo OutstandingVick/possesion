@@ -16,6 +16,7 @@ import type { VersionedTransaction } from '@solana/web3.js';
 import '@solana/wallet-adapter-react-ui/styles.css';
 import { config } from '@/lib/config';
 import { setAdapterSigner } from '@/lib/tx';
+import { WANT_WALLET_EVENT } from '@/lib/wallet-events';
 import { useGame } from '@/store/game';
 
 let mwaRegistered = false;
@@ -42,6 +43,11 @@ function Sync({ openOnMount }: { openOnMount: boolean }) {
 
   useEffect(() => {
     if (openOnMount && !connected) setVisible(true);
+    // Every later "Connect wallet" tap reopens the picker (the bridge stays mounted after the first).
+    const open = () => setVisible(true);
+    window.addEventListener(WANT_WALLET_EVENT, open);
+    return () => window.removeEventListener(WANT_WALLET_EVENT, open);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
