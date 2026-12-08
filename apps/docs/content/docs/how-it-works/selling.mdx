@@ -1,0 +1,42 @@
+---
+title: Selling vs cashing out
+description: Sell one pick, or sell every open pick in one transaction.
+---
+
+Both actions sell back to the house at the live LMSR price minus the spread, against a quote the house signed.
+
+## Sell one pick
+
+Tap **SELL** on a leg. The app asks for a sell quote (`POST /quote` with `action: "sell"` and the leg's full share
+count), and the house bot builds an unsigned `sell_leg` transaction (`POST /tx/sell-leg`). On-chain the program
+checks the quote signature, owner, market, freshness (`expires_at`, `match_last_seq`), that the market is still
+open and the match is live, then marks the leg **sold**, records `sold_usdc` and pays you from the vault.
+
+## Cash out the whole slip
+
+Tap **Cash out slip** to sell **every open leg in one transaction** (`cashout_squad`). The sheet shows each pick,
+its shares and its cash-out price, and the total you get.
+
+- The house prices the legs as a **chained sale**: each leg is priced after the previous legs on the same market moved a copy of its book, so
+  the total is exactly what the program will pay.
+- One `CashoutQuote` is signed for the whole slip (`96 + 49 × legs` bytes), and the program makes **one** vault →
+  owner transfer for the total.
+- Legs that already **won** stay on your slip and pay at full time; legs that **lost** are worth nothing and are skipped.
+- If an event lands while the sheet is open, the quote goes stale. The app re-prices automatically and asks you to
+  confirm the new total.
+
+On-chain checks for `cashout_squad`: quote signature, owner, squad, slip not settled, not expired, `match_last_seq`
+matches, match **Live**, 1–5 legs, no duplicate legs, legs sum to `total_usdc`, and per leg: not sold, market
+matches, the **full** share count, market still open. It emits a `Filled` event per leg and `SquadCashedOut`.
+
+## Which one to use
+
+| | Sell a pick | Cash out slip |
+| --- | --- | --- |
+| Legs sold | 1 | every open leg |
+| Transactions | 1 per leg | 1 total |
+| Quote | `Quote` (102 bytes) | `CashoutQuote` (96 + 49 × legs bytes) |
+| Badge | Super Sub (if profitable) | Walked Away (if the whole slip ends up) |
+
+On devnet the end-to-end check (`pnpm squad cashout`) bought a 3-leg slip for $15.00 and cashed it out at minute
+35 for exactly the quoted **$16.83**, in one 933-byte transaction.
