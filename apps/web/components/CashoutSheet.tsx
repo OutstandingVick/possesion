@@ -127,8 +127,8 @@ export function CashoutSheet() {
 
         {held.length > 0 && (
           <p className="mt-3 text-[12px] leading-relaxed text-white/60">
-            {held.length} resolved winning pick{held.length === 1 ? '' : 's'} stay on your slip and
-            pay {usd(held.reduce((s, l) => s + l.value, 0))} at full time.
+            {held.length} resolved winning pick{held.length === 1 ? ' stays' : 's stay'} on your slip and
+            {held.length === 1 ? 'pays' : 'pay'} {usd(held.reduce((s, l) => s + l.value, 0))} at full time.
           </p>
         )}
 
