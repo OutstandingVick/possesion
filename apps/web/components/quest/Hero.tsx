@@ -14,7 +14,7 @@ export function Hero() {
       </h2>
 
       <div className="relative mx-auto mt-10 flex max-w-6xl items-center justify-center gap-[2vw]">
-        <span aria-hidden className="press-word press-l text-[clamp(44px,12vw,190px)]">
+        <span aria-hidden className="press-word press-l text-[clamp(30px,7.5vw,120px)]">
           Press
         </span>
         <Cabinet
@@ -25,7 +25,7 @@ export function Hero() {
           onStart={tryDemo}
           className="shrink-0"
         />
-        <span aria-hidden className="press-word press-r text-[clamp(44px,12vw,190px)]">
+        <span aria-hidden className="press-word press-r text-[clamp(30px,7.5vw,120px)]">
           Start
         </span>
       </div>
