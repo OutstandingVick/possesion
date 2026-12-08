@@ -86,9 +86,11 @@ async function main() {
   await step(page, 'Demo wallet funded', async () => {
     // Next's route announcer is also role=alert, so look for the faucet error by its own text.
     const failed = page.locator('main p[role="alert"]');
-    await page.getByText(/Balance \$\d/).or(failed).first().waitFor({ timeout: 90_000 });
+    // The header pill shows the wallet balance in every match state.
+    const funded = page.getByText(/^\$[1-9][\d,]*\.\d\d$/).first();
+    await funded.or(failed).first().waitFor({ timeout: 90_000 });
     if (await failed.isVisible().catch(() => false)) throw new Error(await failed.innerText());
-    return (await page.getByText(/Balance \$/).first().innerText()).trim();
+    return `balance ${(await funded.innerText()).trim()}`;
   });
 
   await step(page, 'Start a fresh match', async () => {
