@@ -8,13 +8,13 @@ export interface BadgeLeg {
 }
 
 export interface Badge {
-  id: 'hat-trick' | 'clean-sheet' | 'super-sub' | 'giant-killer';
+  id: 'hat-trick' | 'clean-sheet' | 'super-sub' | 'giant-killer' | 'walked-away';
   name: string;
   emoji: string;
   why: string;
 }
 
-export function badgesFor(legs: BadgeLeg[]): Badge[] {
+export function badgesFor(legs: BadgeLeg[], opts: { cashedOut?: boolean } = {}): Badge[] {
   const out: Badge[] = [];
   const won = legs.filter((l) => l.status === 'won');
   if (won.length >= 3)
@@ -34,6 +34,21 @@ export function badgesFor(legs: BadgeLeg[]): Badge[] {
       name: 'Giant Killer',
       emoji: '🗡️',
       why: 'won a leg priced under 25%',
+    });
+  // Cashed out the whole slip (every pick ended sold) for more than it cost.
+  const proceeds = legs.reduce((s, l) => s + (l.soldUsdc ?? 0), 0);
+  const cost = legs.reduce((s, l) => s + l.costUsdc, 0);
+  if (
+    opts.cashedOut &&
+    legs.length > 0 &&
+    legs.every((l) => l.status === 'sold') &&
+    proceeds > cost
+  )
+    out.push({
+      id: 'walked-away',
+      name: 'Walked Away',
+      emoji: '🚶',
+      why: `cashed out the whole slip up $${(proceeds - cost).toFixed(2)}`,
     });
   return out;
 }
