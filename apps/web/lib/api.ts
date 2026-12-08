@@ -112,6 +112,10 @@ export interface SquadView {
   seq: number;
   markValue: number;
   cashOutValue: number;
+  /** What "Cash out slip" pays right now (open picks only). */
+  cashOutNow?: number;
+  /** Open picks a cash out would sell. */
+  cashOutLegs?: number;
   pnlPct: number;
   legs: LegView[];
 }
@@ -135,6 +139,25 @@ export interface BuyResponse extends TxResponse {
     usdc: number;
     avg: number;
   }[];
+}
+
+export interface CashoutLeg {
+  leg: number;
+  market: string;
+  marketId: number | null;
+  side: Side;
+  shares: number;
+  usdc: number;
+  avg: number;
+}
+
+export interface CashoutResponse extends TxResponse {
+  squad: string;
+  totalUsdc: number;
+  matchLastSeq: number;
+  /** Unix seconds. */
+  expiresAt: number;
+  legs: CashoutLeg[];
 }
 
 export interface LeaderRow {
@@ -164,4 +187,6 @@ export const api = {
     call<TxResponse & { usdc: number; shares: number }>('/tx/sell-leg', { owner, squad, leg }),
   claimSquad: (owner: string, squad: string) =>
     call<TxResponse>('/tx/claim-squad', { owner, squad }),
+  cashoutSquad: (owner: string, squad: string) =>
+    call<CashoutResponse>('/tx/cashout-squad', { owner, squad }),
 };
