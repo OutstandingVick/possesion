@@ -8,7 +8,9 @@ export const docsImageRoute = '/og/docs';
 /** The live demo app. Override per deploy with NEXT_PUBLIC_APP_URL. */
 export const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://possessionmarkets.vercel.app';
 /** Public URL of this docs site (sitemap, OG). */
-export const siteUrl = process.env.NEXT_PUBLIC_DOCS_URL ?? 'http://localhost:3100';
+export const siteUrl =
+  process.env.NEXT_PUBLIC_DOCS_URL ??
+  (process.env.NODE_ENV === 'production' ? 'https://possessionmarkets.vercel.app' : 'http://localhost:3100');
 
 export const PROGRAM_ID = '6Ji6N6pzAPfRTRKTFhzFLZpjkz2f7JHwtDnJPTEz95zS';
 export const explorer = (kind: 'address' | 'tx', id: string) =>

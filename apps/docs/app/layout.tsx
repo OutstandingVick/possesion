@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${appName} Docs`, template: `%s · ${appName} Docs` },
   description: `${tagline} Live football prediction slips on Solana: how it works, architecture, program and API reference.`,
-  icons: { icon: '/brand/mark.svg' },
+  icons: { icon: '/docs-static/brand/mark.svg' },
 };
 
 export const viewport: Viewport = { themeColor: '#08070b' };
