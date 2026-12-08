@@ -6,25 +6,6 @@
     "status": "green",
     "ok": true,
     "rpc": "ok",
-    "houseSol": 4.5087,
-    "vaultUsdc": 50177.13,
-    "low": [],
-    "run": {
-      "id": "demo-mxewp4ip",
-      "phase": "idle",
-      "minute": 0,
-      "seq": 3,
-      "markets": 7,
-      "squads": 0,
-      "nextRunAt": null
-    },
-    "uptimeSec": 5
-  },
-  "healthAfter": {
-    "status": "green",
-    "ok": true,
-    "rpc": "ok",
-    "rpcLatencyMs": 28,
     "houseSol": 4.4755,
     "vaultUsdc": 50217.52,
     "low": [],
@@ -35,9 +16,28 @@
       "seq": 6,
       "markets": 7,
       "squads": 0,
-      "nextRunAt": 1796748308854
+      "nextRunAt": null
     },
-    "uptimeSec": 292
+    "uptimeSec": 9
+  },
+  "healthAfter": {
+    "status": "green",
+    "ok": true,
+    "rpc": "ok",
+    "rpcLatencyMs": 43,
+    "houseSol": 4.4423,
+    "vaultUsdc": 50247.61,
+    "low": [],
+    "run": {
+      "id": "demo-mxexvqtu",
+      "phase": "fullTime",
+      "minute": 90,
+      "seq": 6,
+      "markets": 7,
+      "squads": 1,
+      "nextRunAt": 1796749144486
+    },
+    "uptimeSec": 380
   },
   "steps": [
     {
@@ -45,30 +45,30 @@
       "name": "Landing",
       "ok": true,
       "shot": "docs/launch-check/01-landing.png",
-      "sec": 3
+      "sec": 4
     },
     {
       "n": 2,
       "name": "Kick off to pitch",
       "ok": true,
       "shot": "docs/launch-check/02-kick-off-to-pitch.png",
-      "sec": 4
+      "sec": 5
     },
     {
       "n": 3,
       "name": "Demo wallet funded",
-      "ok": true,
-      "note": "BALANCE $100.00",
+      "ok": false,
+      "note": "locator.waitFor: Timeout 90000ms exceeded.",
       "shot": "docs/launch-check/03-demo-wallet-funded.png",
-      "sec": 6
+      "sec": 95
     },
     {
       "n": 4,
       "name": "Start a fresh match",
       "ok": true,
-      "note": "state lobby",
+      "note": "state full-time",
       "shot": "docs/launch-check/04-start-a-fresh-match.png",
-      "sec": 6
+      "sec": 95
     },
     {
       "n": 5,
@@ -76,7 +76,7 @@
       "ok": true,
       "note": "state lobby",
       "shot": "docs/launch-check/05-lobby.png",
-      "sec": 6
+      "sec": 96
     },
     {
       "n": 6,
@@ -84,59 +84,58 @@
       "ok": true,
       "note": "5/5 PICKS",
       "shot": "docs/launch-check/06-5-pick-slip.png",
-      "sec": 10
+      "sec": 115
     },
     {
       "n": 7,
       "name": "Lock slip",
       "ok": true,
       "shot": "docs/launch-check/07-lock-slip.png",
-      "sec": 12
+      "sec": 144
     },
     {
       "n": 8,
       "name": "Values move",
       "ok": true,
-      "note": "$49.00 -> $50.09",
+      "note": "$49.00 -> $48.15",
       "shot": "docs/launch-check/08-values-move.png",
-      "sec": 14
+      "sec": 146
     },
     {
       "n": 9,
       "name": "Sell one pick",
-      "ok": false,
-      "note": "locator.waitFor: Timeout 60000ms exceeded.",
+      "ok": true,
+      "note": "SOLD $8.40",
       "shot": "docs/launch-check/09-sell-one-pick.png",
-      "sec": 74
+      "sec": 159
     },
     {
       "n": 10,
       "name": "Full time",
       "ok": true,
       "shot": "docs/launch-check/10-full-time.png",
-      "sec": 279
+      "sec": 359
     },
     {
       "n": 11,
       "name": "Claim",
       "ok": true,
-      "note": "nothing to claim (slip lost)",
       "shot": "docs/launch-check/11-claim.png",
-      "sec": 279
+      "sec": 363
     },
     {
       "n": 12,
       "name": "Share card",
       "ok": true,
       "shot": "docs/launch-check/12-share-card.png",
-      "sec": 284
+      "sec": 368
     },
     {
       "n": 13,
       "name": "Leaderboard",
       "ok": true,
       "shot": "docs/launch-check/13-leaderboard.png",
-      "sec": 286
+      "sec": 370
     }
   ],
   "consoleErrors": []
