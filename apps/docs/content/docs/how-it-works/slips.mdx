@@ -1,0 +1,49 @@
+---
+title: Slips & picks
+description: A slip is a small portfolio of moment markets, bought in one transaction.
+---
+
+## Moments are markets
+
+Every moment is a binary market of the form **"&lt;scope&gt; &lt;stat&gt; ≥ threshold"**, where *stat* is goals,
+cards, corners or shots on target, and *scope* is the total, the home team or the away team. The demo match
+(Liverpool v Manchester United, a replay) opens seven markets, defined in `scripts/lib/match.ts`:
+
+| # | Market | On-chain liability cap |
+| --- | --- | --- |
+| 1 | Total goals ≥ 3 | 2,000 pUSDC |
+| 2 | Liverpool goals ≥ 2 | 2,000 pUSDC |
+| 3 | Manchester United goals ≥ 1 | 2,000 pUSDC |
+| 4 | Total goals ≥ 5 | 2,000 pUSDC |
+| 5 | Total cards ≥ 5 | 2,000 pUSDC |
+| 6 | Total cards ≥ 3 | 2,000 pUSDC |
+| 7 | Manchester United cards ≥ 1 | 2,000 pUSDC |
+
+Each market has two outcomes. **Backing** buys YES shares, **fading** buys NO shares. **One share pays 1 pUSDC**
+if its outcome happens, and nothing otherwise, so a share's price is the market's probability.
+
+## A slip holds up to five picks
+
+A slip (on-chain: a `Squad` account) holds **1 to 5 legs**. Each leg records the market, the side, the shares
+bought and what they cost. Your stake is split evenly across your picks when you build the slip.
+
+The whole slip is bought in **one transaction** against **one signed quote** (`buy_squad`), so either every leg
+fills at the quoted price or nothing does. The slip's address is a PDA of
+`["squad", match_state, owner, squad_id]`, which also makes a replayed quote fail: the account already exists.
+
+## Slip value
+
+Your slip's value is the sum of each leg's value at the live price:
+
+- an **open** leg is worth `shares × current price` (and what you'd actually receive is quoted when you sell);
+- a **won** leg is worth `shares × 1`;
+- a **lost** leg is worth 0;
+- a **sold** leg is worth what you received.
+
+The house bot streams this valuation to the app on the `squad:<pubkey>` WebSocket channel, including
+`cashOutNow`: what selling every open leg right now would pay (see [Selling vs cashing out](/docs/how-it-works/selling)).
+
+## When you can join
+
+In the demo, slips can be bought from kick-off until minute **30** (`DEMO_JOIN_CUTOFF`). After that you can still
+watch, sell picks, cash out and claim.
