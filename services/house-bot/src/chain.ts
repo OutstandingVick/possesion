@@ -141,7 +141,7 @@ export class HouseChain {
     }) => void,
   ): number {
     const parser = new EventParser(this.program.programId, this.program.coder);
-    const names = new Set(['squadCreated', 'legSold', 'squadSettled']);
+    const names = new Set(['squadCreated', 'legSold', 'squadSettled', 'squadCashedOut']);
     return this.connection.onLogs(
       this.program.programId,
       (logs) => {
