@@ -4,8 +4,8 @@
 
 Possession turns a football match into a slip of live, tradable moments. You split your stake across up to five
 moments ("United get a red card", "3+ goals", "Liverpool score next"), lock them in one Solana transaction, and
-watch your slip's value move with every goal, card and minute. You can cash out any player mid-match or ride it to
-full time and claim on-chain.
+watch your slip's value move with every goal, card and minute. Sell any pick, or cash out your whole slip, anytime
+during the match. Or ride it to full time and claim on-chain.
 
 - **Live demo:** _URL goes here once deployed_ (see [docs/deploy.md](docs/deploy.md))
 - **Video:** [docs/demo/full-run-390x844.webm](docs/demo/full-run-390x844.webm) (full match on a phone viewport, 25× speed)
