@@ -1,6 +1,7 @@
 import type { Keypair } from '@solana/web3.js';
 import { PublicKey } from '@solana/web3.js';
 import {
+  type CashoutQuoteFields,
   MAX_SQUAD_LEGS,
   type QuoteFields,
   type Side,
@@ -9,6 +10,7 @@ import {
 } from '@possession/shared';
 import {
   quoteVerifyIx,
+  signCashoutQuote,
   signQuote,
   signSquadQuote,
   squadPda,
@@ -19,6 +21,7 @@ import { Book } from './book.js';
 import type { HouseChain } from './chain.js';
 import type { BotConfig } from './config.js';
 import { priceTrade } from './pricing.js';
+import { type CashoutLegIn, priceCashout, sumUsdc } from './cashout.js';
 
 export interface QuoteRequest {
   market: string | number;
@@ -34,6 +37,11 @@ export interface SquadQuoteRequest {
   squad_id?: number;
   squadId?: number;
   legs: { market: string | number; side: Side; usdc: number }[];
+}
+
+export interface CashoutQuoteRequest {
+  owner: string;
+  squad: string;
 }
 
 export class HttpError extends Error {
@@ -336,5 +344,110 @@ export class HouseBot {
     const signed = signSquadQuote(this.quoter, fields);
     const squad = squadPda(this.chain.program.programId, this.chain.matchState, owner, squadId);
     return { fields, signed, priced, squad };
+  }
+
+  /** Cash-out value per leg index for open legs, priced exactly like /cashout-quote. */
+  cashoutValues(legs: CashoutLegIn[]): Map<number, number> {
+    const priced = priceCashout(
+      legs.filter((l) => this.book.markets.get(l.market)?.status === 'open'),
+      (m) => this.book.markets.get(m)?.lmsr,
+      this.cfg.spread,
+    );
+    return new Map(priced.map((l) => [l.legIndex, Number(l.usdcAmount) / 1e6]));
+  }
+
+  /**
+   * Price every unsold pick whose market is still open as one full sell each (chained impact)
+   * and sign one CashoutQuote. Resolved picks are left alone: winners pay at full time.
+   */
+  async signCashout(req: CashoutQuoteRequest) {
+    let owner: PublicKey;
+    let squad: PublicKey;
+    try {
+      owner = new PublicKey(req.owner);
+      squad = new PublicKey(req.squad);
+    } catch {
+      throw new HttpError(400, 'invalid owner or slip');
+    }
+    await this.refresh();
+    const match = this.book.match;
+    if (!match || match.status !== 'live') throw new HttpError(409, 'match is not live');
+    const s = await this.chain.program.account.squad.fetchNullable(squad);
+    if (!s) throw new HttpError(404, 'unknown slip');
+    if (!s.owner.equals(owner)) throw new HttpError(403, 'not your slip');
+    if (Object.keys(s.status)[0] !== 'active') throw new HttpError(409, 'slip is already settled');
+
+    const open: CashoutLegIn[] = [];
+    s.legs.forEach((l, legIndex) => {
+      const market = l.market.toBase58();
+      if (l.sold || this.book.markets.get(market)?.status !== 'open') return;
+      open.push({
+        legIndex,
+        market,
+        side: l.side === 0 ? 'yes' : 'no',
+        shares: Number(l.shares.toString()) / 1e6,
+      });
+    });
+    const priced = priceCashout(open, (m) => this.book.markets.get(m)?.lmsr, this.cfg.spread);
+    if (!priced.length)
+      throw new HttpError(409, 'nothing to cash out: every remaining pick is sold or resolved');
+
+    const fields: CashoutQuoteFields = {
+      owner: owner.toBytes(),
+      squad: squad.toBytes(),
+      legs: priced.map((l) => ({
+        legIndex: l.legIndex,
+        market: new PublicKey(l.market).toBytes(),
+        // the leg's exact on-chain share count, not a float round-trip
+        shares: BigInt(s.legs[l.legIndex]!.shares.toString()),
+        usdcAmount: l.usdcAmount,
+      })),
+      totalUsdc: sumUsdc(priced),
+      matchLastSeq: match.lastSeq,
+      expiresAt: BigInt(Math.floor(Date.now() / 1000) + this.cfg.quoteTtlSec),
+      nonce: BigInt(Date.now()),
+    };
+    const signed = signCashoutQuote(this.quoter, fields);
+    const breakdown = priced.map((l) => ({
+      leg: l.legIndex,
+      market: l.market,
+      marketId: this.book.markets.get(l.market)?.def.marketId ?? null,
+      side: l.side,
+      shares: l.shares,
+      usdc: Number(l.usdcAmount) / 1e6,
+      avg: Number(l.avg.toFixed(6)),
+    }));
+    return { fields, signed, breakdown, matchState: s.matchState };
+  }
+
+  /** POST /cashout-quote: one signed CashoutQuote + ed25519 ix data + per-pick breakdown. */
+  async cashoutQuote(req: CashoutQuoteRequest) {
+    const { fields, signed, breakdown } = await this.signCashout(req);
+    const ix = squadVerifyIx(signed);
+    return {
+      quote: {
+        owner: new PublicKey(fields.owner).toBase58(),
+        squad: new PublicKey(fields.squad).toBase58(),
+        legs: fields.legs.map((l) => ({
+          legIndex: l.legIndex,
+          market: new PublicKey(l.market).toBase58(),
+          shares: l.shares.toString(),
+          usdcAmount: l.usdcAmount.toString(),
+        })),
+        totalUsdc: fields.totalUsdc.toString(),
+        matchLastSeq: fields.matchLastSeq,
+        expiresAt: fields.expiresAt.toString(),
+        nonce: fields.nonce.toString(),
+      },
+      totalUsdc: Number(fields.totalUsdc) / 1e6,
+      legs: breakdown,
+      signer: this.quoter.publicKey.toBase58(),
+      message: Buffer.from(signed.message).toString('base64'),
+      signature: Buffer.from(signed.signature).toString('base64'),
+      ed25519Ix: {
+        programId: ix.programId.toBase58(),
+        data: Buffer.from(ix.data).toString('base64'),
+      },
+    };
   }
 }
