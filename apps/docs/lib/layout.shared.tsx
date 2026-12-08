@@ -6,6 +6,8 @@ export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: <Wordmark />,
+      // The docs home: on the app domain "/" is the Possession landing page.
+      url: '/docs',
     },
     links: [
       {
