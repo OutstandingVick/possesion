@@ -84,6 +84,8 @@ interface State {
   marketsRun: string | null;
   feed: FeedItem[];
   conn: { oracle: boolean; bot: boolean };
+  /** Bumped by "Retry" to force a fresh socket. */
+  connNonce: number;
   // build
   stakeUsd: number;
   picks: Pick[];
@@ -140,6 +142,7 @@ interface Actions {
   }) => void;
   onSquad: (view: SquadView) => void;
   setConn: (k: 'oracle' | 'bot', v: boolean) => void;
+  retryConn: () => void;
   setStake: (usd: number) => void;
   addPick: (m: Market, side: Side) => void;
   skip: (market: string) => void;
@@ -188,6 +191,7 @@ export const useGame = create<State & Actions>()(
       marketsRun: null,
       feed: [],
       conn: { oracle: false, bot: false },
+      connNonce: 0,
       stakeUsd: 50,
       picks: [],
       skipped: [],
@@ -440,6 +444,7 @@ export const useGame = create<State & Actions>()(
       },
 
       setConn: (k, v) => set({ conn: { ...get().conn, [k]: v } }),
+      retryConn: () => set({ connNonce: get().connNonce + 1 }),
 
       setStake: (usd) => set({ stakeUsd: usd, picks: splitEven(get().picks, usd) }),
       addPick: (m, side) => {

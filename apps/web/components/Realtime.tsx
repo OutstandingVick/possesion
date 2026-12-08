@@ -11,6 +11,7 @@ import { useGame } from '@/store/game';
 /** WebSocket with exponential-backoff reconnect. */
 function useSocket(
   url: string,
+  nonce: number,
   onMessage: (data: unknown) => void,
   onState: (open: boolean) => void,
   onOpen?: (ws: WebSocket) => void,
@@ -24,7 +25,7 @@ function useSocket(
     let retry = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const connect = () => {
-      if (closed) return;
+      if (closed || !url) return;
       const ws = new WebSocket(url);
       wsRef.current = ws;
       ws.onopen = () => {
@@ -52,7 +53,7 @@ function useSocket(
       if (timer) clearTimeout(timer);
       wsRef.current?.close();
     };
-  }, [url]);
+  }, [url, nonce]);
   return wsRef;
 }
 
@@ -61,9 +62,12 @@ export function Realtime() {
   const pubkey = useGame((s) => s.pubkey);
   const phase = useGame((s) => s.demo?.phase);
 
+  const nonce = useGame((s) => s.connNonce);
+
   const subscribed = useRef<string | null>(null);
   const bot = useSocket(
     config.houseWsUrl,
+    nonce,
     (raw) => {
       const msg = raw as { type?: string; channel?: string; source?: string };
       const g = useGame.getState();
