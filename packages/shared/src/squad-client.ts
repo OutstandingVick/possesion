@@ -1,7 +1,9 @@
 /** Squad helpers (re-exported from "@possession/shared/client"). */
-import anchor, { type Program } from '@coral-xyz/anchor';
-const { BN } = anchor;
-type BN = anchor.BN;
+import * as anchorNs from '@coral-xyz/anchor';
+import type { Program } from '@coral-xyz/anchor';
+// Anchor is CommonJS: Node ESM exposes it as `default`, bundlers and CJS as the namespace itself.
+const { BN } = ((anchorNs as unknown as { default?: typeof anchorNs }).default ?? anchorNs) as typeof anchorNs;
+type BN = anchorNs.BN;
 import {
   AddressLookupTableAccount,
   Ed25519Program,

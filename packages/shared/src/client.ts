@@ -1,10 +1,12 @@
 /** Node-side program client helpers (import from "@possession/shared/client"). */
-import anchor from '@coral-xyz/anchor';
+import * as anchorNs from '@coral-xyz/anchor';
+// Anchor is CommonJS: Node ESM exposes it as `default`, bundlers and CJS as the namespace itself.
+const anchor = ((anchorNs as unknown as { default?: typeof anchorNs }).default ?? anchorNs) as typeof anchorNs;
 const { AnchorProvider, BN, Program, Wallet, utils } = anchor;
-type AnchorProvider = anchor.AnchorProvider;
-type BN = anchor.BN;
-type Program<T extends anchor.Idl = anchor.Idl> = anchor.Program<T>;
-type Wallet = anchor.Wallet;
+type AnchorProvider = anchorNs.AnchorProvider;
+type BN = anchorNs.BN;
+type Program<T extends anchorNs.Idl = anchorNs.Idl> = anchorNs.Program<T>;
+type Wallet = anchorNs.Wallet;
 import {
   Connection,
   Ed25519Program,
