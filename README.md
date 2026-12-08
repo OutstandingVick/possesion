@@ -20,7 +20,8 @@ Possession prices each moment of the match as its own small market. Your slip is
 2. **Lock.** One transaction buys every leg at the quoted price (a signed quote, checked on-chain).
 3. **Watch.** A signed oracle feed pushes each event on-chain. Prices re-anchor on every event and every minute,
    so your slip value moves live.
-4. **Sell or claim.** Cash out a leg at the live price, or wait for full time and claim winnings from the vault.
+4. **Sell, cash out or claim.** Sell one pick at the live price, tap **Cash out slip** to sell every open pick in
+   one transaction, or wait for full time and claim winnings from the vault.
 
 ## Kick off in 3 clicks
 
@@ -28,7 +29,7 @@ No wallet, no install, works on a phone.
 
 1. Open the live URL and tap **Kick off**. A throwaway devnet wallet is created and funded (100 pUSDC + gas).
 2. Tap **Build your slip**, swipe 2–5 moments, tap **Lock slip**.
-3. Watch the match (90 minutes in about 3.6 at 25×), sell a leg if you like, then **Claim**.
+3. Watch the match (90 minutes in about 3.6 at 25×), sell a pick or cash out the whole slip, then **Claim**.
 
 Short on time? **Jump to 60'** in the lobby starts the replay at minute 55. A visitor arriving mid-match joins the
 running game and can still build a slip until 15'. Otherwise the lobby shows "next match starts in Xs".
