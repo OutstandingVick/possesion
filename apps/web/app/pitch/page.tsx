@@ -58,13 +58,13 @@ export default function Lobby() {
 
   if (!hydrated)
     return (
-      <Shell back="/" title="Match lobby">
+      <Shell back="/" title="The pitch">
         <Spinner />
       </Shell>
     );
 
   return (
-    <Shell back="/" title="Match lobby">
+    <Shell back="/" title="The pitch">
       <ConnBanner />
       {/* Fixture card */}
       <section className="glass cut-lg edge-lime overflow-hidden p-5">
@@ -215,7 +215,7 @@ export default function Lobby() {
           </Button>
         ) : (
           <Button onClick={() => router.push('/build')} disabled={!pubkey || !canJoin}>
-            Build your squad
+            Build your slip
           </Button>
         )}
       </div>

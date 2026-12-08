@@ -46,13 +46,13 @@ export default function Build() {
 
   if (!hydrated || !markets.length)
     return (
-      <Shell back="/lobby" title="Build your slip">
+      <Shell back="/pitch" title="Build your slip">
         <Spinner label="Loading moments…" />
       </Shell>
     );
 
   return (
-    <Shell back="/lobby" title="Build your slip">
+    <Shell back="/pitch" title="Build your slip">
       <ConnBanner />
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">

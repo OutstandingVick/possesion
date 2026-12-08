@@ -106,9 +106,9 @@ export default function Result() {
     );
   if (!squad)
     return (
-      <Shell back="/lobby" title="Result">
+      <Shell back="/pitch" title="Result">
         <Empty title="No slip this match">
-          <Link href="/lobby" className="text-lime">
+          <Link href="/pitch" className="text-lime">
             Back to the pitch <IconArrowRight size={14} className="inline" aria-hidden />
           </Link>
         </Empty>

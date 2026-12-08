@@ -58,7 +58,7 @@ async function main() {
   await notBlank(page, 'landing');
   beat('landing');
   await page.getByRole('button', { name: 'Kick off' }).click();
-  await page.waitForURL('**/lobby', { timeout: 60_000 });
+  await page.waitForURL('**/pitch', { timeout: 60_000 });
   beat('lobby (burner wallet funded)');
 
   const build = page.getByRole('button', { name: 'Build your slip' });

@@ -222,18 +222,22 @@
   .phone-screen {
     position: relative;
     height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
     border-radius: inherit;
     transform: translateZ(0);
-    scrollbar-width: none;
     box-shadow: 0 0 24px rgb(99 49 216 / 0.4);
   }
   /* inside the frame the page fills the screen, not the browser window */
-  .phone-screen > main {
+  .phone-scroll {
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .phone-scroll > main {
     min-height: 100%;
   }
-  .phone-screen::-webkit-scrollbar {
+  .phone-scroll::-webkit-scrollbar {
     display: none;
   }
 }

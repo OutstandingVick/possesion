@@ -15,11 +15,11 @@ export function useTryDemo() {
   const pubkey = useGame((s) => s.pubkey);
 
   // Warm the lobby route so the redirect is instant.
-  useEffect(() => router.prefetch('/lobby'), [router]);
+  useEffect(() => router.prefetch('/pitch'), [router]);
 
   // Real wallet connected from the modal -> go to the lobby.
   useEffect(() => {
-    if (walletKind === 'wallet' && pubkey && busy === 'wallet') router.push('/lobby');
+    if (walletKind === 'wallet' && pubkey && busy === 'wallet') router.push('/pitch');
   }, [walletKind, pubkey, busy, router]);
 
   const tryDemo = async () => {
@@ -50,7 +50,7 @@ export function useTryDemo() {
       }
       // Go straight to the lobby: it polls the match and shows setup progress. Starting the match
       // and reading balances happen in the background so a slow call can't strand you here.
-      router.push('/lobby');
+      router.push('/pitch');
       void api.startDemoMatch().catch(() => null);
       void g.refreshBalances();
     } finally {

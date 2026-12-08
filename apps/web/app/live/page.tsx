@@ -31,7 +31,7 @@ export default function Live() {
     );
   if (!squad)
     return (
-      <Shell back="/lobby" title="Live">
+      <Shell back="/pitch" title="Live">
         <Empty title="No slip yet">
           <Link className="text-lime" href="/build">
             Build one <IconArrowRight size={14} className="inline" aria-hidden />

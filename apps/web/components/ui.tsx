@@ -29,6 +29,7 @@ export function Shell({
       <div className="phone">
         <div className="phone-bezel">
           <div className="phone-screen">
+            <div className="phone-scroll">
             <main
               className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 ${tabs ? 'pb-28' : 'pb-[max(env(safe-area-inset-bottom),16px)]'} pt-[max(env(safe-area-inset-top),12px)] ${className}`}
             >
@@ -57,8 +58,9 @@ export function Shell({
                 </header>
               )}
               {children}
-              {tabs && <TabBar />}
             </main>
+            </div>
+            {tabs && <TabBar />}
           </div>
         </div>
       </div>
