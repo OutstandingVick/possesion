@@ -3,6 +3,7 @@ import { IconArrowRight, IconCircleCheck, IconCircleX, IconRepeat } from '@table
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { CashoutButton, CashoutSheet } from '@/components/CashoutSheet';
 import { LegBubbles } from '@/components/LegBubbles';
 import { RingGauge } from '@/components/RingGauge';
 import { Scoreboard, Ticker } from '@/components/Scoreboard';
@@ -87,6 +88,8 @@ export default function Live() {
         <Spinner label="Loading your slip…" />
       )}
 
+      {view && <CashoutButton />}
+
       <ul className="flex flex-col gap-2">
         {legs.map((l) => (
           <li
@@ -146,6 +149,8 @@ export default function Live() {
           Full time — see your result
         </Button>
       )}
+
+      <CashoutSheet />
 
       {confirmLeg && (
         <div
