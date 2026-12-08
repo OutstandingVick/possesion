@@ -180,7 +180,7 @@ export function buildApi(deps: ApiDeps) {
           const cut = deps.director.state().joinCutoff;
           throw new HttpError(
             409,
-            `Squads lock at ${cut}' — you can still watch, sell legs and claim.`,
+            `Slips lock at ${cut}' — you can still watch, sell picks, cash out and claim.`,
           );
         }
         return txs.buySquad(req.body ?? {});
