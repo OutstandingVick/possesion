@@ -31,3 +31,5 @@ id.json
 data/possession.db*
 data/alts.json
 data/demo-run.json
+.vercel
+.env*

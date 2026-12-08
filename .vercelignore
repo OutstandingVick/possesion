@@ -1,0 +1,9 @@
+.tools
+.keys
+**/.env*
+target
+**/node_modules
+**/.next
+**/dist
+*.json.key
+programs/**/target
