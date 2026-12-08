@@ -1,0 +1,140 @@
+---
+title: Oracle
+description: Signed match events, Borsh encoding, Ed25519 verification and sequence rules.
+---
+
+The oracle (`services/oracle`) turns a match timeline into signed, on-chain facts. Anyone may relay a signed event;
+authenticity comes from the signature, not from who sends the transaction.
+
+## Event format
+
+A timeline item from a source (`services/oracle/src/sources/types.ts`):
+
+```ts
+type SourceItem =
+  | { kind: 'status'; status: 'live' | 'fullTime'; minute: number }
+  | { kind: 'event'; event: MatchEvent };
+```
+
+Replay events look like this (`data/replays/liv-mun-2026-11-22.json`):
+
+```json
+{ "seq": 2, "minute": 10, "type": "goal", "team": "home", "player": "Dominik Szoboszlai" }
+```
+
+| Field | On-chain type | Values |
+| --- | --- | --- |
+| `seq` | `u32` | 1, 2, 3 … with no gaps |
+| `minute` | `u8` | 0 – 130 (`MAX_MINUTE`) |
+| `type` | `u8` | `card` = 0, `corner` = 1, `goal` = 2, `shot_on_target` = 3 |
+| `team` | `u8` | `home` = 0, `away` = 1 |
+
+`player` and `detail` are for the app's commentary only; they are not signed or stored on-chain.
+
+## Borsh encoding (39 bytes)
+
+The signed message is the Borsh encoding of `EventMessage`:
+
+| Bytes | Field |
+| --- | --- |
+| 0 – 31 | `match_id`: sha256 of the UTF-8 match id string, e.g. `"LIV-MUN-2026-11-22"`, or `"LIV-MUN-2026-11-22#demo-mxeuiojh"` for a demo run (`onchainMatchId`), so each replay gets a fresh `MatchState` |
+| 32 – 35 | `seq`, u32 little-endian |
+| 36 | `minute` |
+| 37 | `event_type` |
+| 38 | `team` |
+
+The TypeScript encoder (`encodeEventMessage` in `packages/shared/src/encoding.ts`) and the Rust struct
+(`programs/possession/src/state/event.rs`) are tested against the same fixture. For `match_id = 00 01 … 1f`,
+`seq = 258`, `minute = 66`, a goal by the away team:
+
+```text
+000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f02010000420201
+```
+
+```ts
+import { encodeEventMessage, matchIdHash } from '@possession/shared';
+
+const message = encodeEventMessage({
+  matchId: matchIdHash('LIV-MUN-2026-11-22'),
+  seq: 2,
+  minute: 10,
+  type: 'goal',
+  team: 'home',
+});
+// message.length === 39
+```
+
+## Ed25519 precompile verification
+
+Solana programs can't run Ed25519 cheaply, so the transaction carries **two instructions**:
+
+1. an Ed25519 precompile instruction holding the oracle's pubkey, signature and the 39-byte message;
+2. `ingest_event(event)`.
+
+The runtime verifies the signature in instruction 1 (or fails the whole transaction). In instruction 2,
+`verify_previous_ed25519` (`programs/possession/src/ed25519.rs`) loads the **previous** instruction from the
+instructions sysvar and checks that it:
+
+- is the Ed25519 program (`MissingEd25519Instruction`);
+- carries **exactly one** signature, with signature, pubkey and message all inside that same instruction
+  (`MalformedEd25519Instruction`);
+- names the match's oracle key (`WrongOracleKey`);
+- signed exactly the message the program rebuilds from `MatchState.match_id` and the args (`MessageMismatch`).
+
+The same helper verifies house quotes in the trading instructions.
+
+## Sequence and minute rules
+
+After the signature, `ingest_event` requires:
+
+| Check | Error |
+| --- | --- |
+| match status is `Live` | `MatchNotLive` |
+| `seq == last_seq + 1` | `InvalidSeq` |
+| `minute <= 130` | `MinuteOutOfRange` |
+| `minute >= MatchState.minute` | `MinuteWentBackwards` |
+| team is home or away | `InvalidTeam` |
+| type is one of the four stats | `InvalidEventType` |
+
+It then increments the team's counter, stores `last_seq` and `minute`, and emits `EventIngested` with both teams'
+counts. A duplicate or replayed event fails on `InvalidSeq`, so the oracle can safely retry.
+
+## Status changes: `set_status`
+
+The oracle (`has_one = oracle`, must sign) moves the match through exactly two transitions:
+`Scheduled → Live` and `Live → FullTime`. Anything else fails with `InvalidStatusTransition`. Going to full time
+sets the minute to 90 (`FULL_TIME_MINUTE`). It emits `MatchStatusChanged`.
+
+## The clock: ticks
+
+Between events the oracle sends `{ "type": "tick", "minute": n }` over its WebSocket once per match minute (no
+transaction). The house bot uses it to decay prices; the app uses it to advance the match clock.
+
+## WebSocket output
+
+The oracle broadcasts on `ORACLE_WS_PORT` (8787 locally), and the house bot relays every message to app clients with
+`"source": "oracle"`:
+
+```json
+{ "type": "status", "status": "live", "minute": 0, "txSig": "…" }
+{ "type": "event", "event": { "seq": 2, "minute": 10, "type": "goal", "team": "home", "player": "Dominik Szoboszlai" },
+  "signature": "<base58 ed25519 signature>", "txSig": "…", "counts": { "home": { … }, "away": { … } } }
+{ "type": "tick", "minute": 11 }
+```
+
+## Sources: replay today, live API tomorrow
+
+Anything that yields a timeline implements `EventSource`:
+
+```ts
+interface EventSource {
+  readonly info: { matchId: string; home: string; away: string };
+  /** Yields items in order, waiting until each one "happens". */
+  items(signal?: AbortSignal): AsyncIterable<SourceItem>;
+}
+```
+
+- **`ReplaySource`** plays a JSON file: kick-off, every event in `seq` order, then full time. It scales time by a
+  speed factor (the demo runs at 25×) and can fast-forward to a start minute (`--from-minute`).
+- **`LiveApiSource`** is the placeholder for a real-time feed (Opta or a football API). It implements the same
+  interface and currently throws `LiveApiSource is not implemented yet`.
