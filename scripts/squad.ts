@@ -3,6 +3,7 @@
 //   pnpm squad sell  --squad <pubkey> --leg 2         (legs are numbered from 1)
 //   pnpm squad watch --squad <pubkey> [--match <replay>]
 //   pnpm squad claim --squad <pubkey>
+//   pnpm squad cashout --squad <pubkey>          (sell every open pick in one tx)
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { type Keypair, PublicKey, Transaction, TransactionInstruction } from '@solana/web3.js';
@@ -11,6 +12,7 @@ import WebSocket from 'ws';
 import {
   describeMarket,
   fromUnits,
+  type CashoutQuoteFields,
   type QuoteFields,
   type Scope,
   type Side,
@@ -20,6 +22,7 @@ import {
 import {
   buildV0Tx,
   buySquadIx,
+  cashoutSquadIx,
   claimSquadIx,
   enumName,
   quoteArg,
@@ -302,6 +305,117 @@ export async function sellSquadLeg(
   throw lastErr;
 }
 
+interface CashoutQuoteResponse {
+  quote: {
+    owner: string;
+    squad: string;
+    legs: { legIndex: number; market: string; shares: string; usdcAmount: string }[];
+    totalUsdc: string;
+    matchLastSeq: number;
+    expiresAt: string;
+    nonce: string;
+  };
+  totalUsdc: number;
+  legs: { leg: number; marketId: number | null; side: Side; shares: number; usdc: number }[];
+  ed25519Ix: { programId: string; data: string };
+}
+
+/**
+ * cashout_squad: sell every open pick in one v0 tx at one /cashout-quote. Returns the quoted
+ * total and the owner's measured pUSDC change, so callers can check they match.
+ */
+export async function cashoutSquad(
+  ref: MatchRef,
+  squad: PublicKey,
+  opts: { user?: Keypair; attempts?: number; log?: (m: string) => void } = {},
+): Promise<{
+  signature: string;
+  txBytes: number;
+  quotedUsdc: number;
+  receivedUsdc: number;
+  legs: CashoutQuoteResponse['legs'];
+}> {
+  const user = opts.user ?? loadKeypair('test-user');
+  const log = opts.log ?? (() => {});
+  const conn = connection();
+  const p = program(user);
+  const altAddress = storedAlt(ref);
+  const alt = altAddress ? (await conn.getAddressLookupTable(altAddress)).value : null;
+  if (!alt) throw new Error(`no lookup table for ${ref.label} on this cluster`);
+  const s = await p.account.squad.fetch(squad);
+  const ata = accountsFor(user).ownerTokenAccount;
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= (opts.attempts ?? 4); attempt++) {
+    try {
+      const body = await postJson<CashoutQuoteResponse>('/cashout-quote', {
+        owner: user.publicKey.toBase58(),
+        squad: squad.toBase58(),
+      });
+      const q = body.quote;
+      const fields: CashoutQuoteFields = {
+        owner: new PublicKey(q.owner).toBytes(),
+        squad: new PublicKey(q.squad).toBytes(),
+        legs: q.legs.map((l) => ({
+          legIndex: l.legIndex,
+          market: new PublicKey(l.market).toBytes(),
+          shares: BigInt(l.shares),
+          usdcAmount: BigInt(l.usdcAmount),
+        })),
+        totalUsdc: BigInt(q.totalUsdc),
+        matchLastSeq: q.matchLastSeq,
+        expiresAt: BigInt(q.expiresAt),
+        nonce: BigInt(q.nonce),
+      };
+      const verify = new TransactionInstruction({
+        programId: new PublicKey(body.ed25519Ix.programId),
+        keys: [],
+        data: Buffer.from(body.ed25519Ix.data, 'base64'),
+      });
+      const ix = await cashoutSquadIx(p, fields, {
+        ...accountsFor(user),
+        matchState: s.matchState,
+      });
+      const before = BigInt((await conn.getTokenAccountBalance(ata, 'confirmed')).value.amount);
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash();
+      const tx = buildV0Tx(user.publicKey, blockhash, [verify, ix], [alt]);
+      tx.sign([user]);
+      const txBytes = txSize(tx);
+      const signature = await conn.sendTransaction(tx);
+      const res = await conn.confirmTransaction(
+        { signature, blockhash, lastValidBlockHeight },
+        'confirmed',
+      );
+      if (res.value.err) {
+        const logs =
+          (
+            await conn.getTransaction(signature, {
+              maxSupportedTransactionVersion: 0,
+              commitment: 'confirmed',
+            })
+          )?.meta?.logMessages ?? [];
+        throw Object.assign(new Error(`cashout_squad failed: ${JSON.stringify(res.value.err)}`), {
+          logs,
+        });
+      }
+      const after = BigInt((await conn.getTokenAccountBalance(ata, 'confirmed')).value.amount);
+      return {
+        signature,
+        txBytes,
+        quotedUsdc: fromUnits(fields.totalUsdc),
+        receivedUsdc: fromUnits(after - before),
+        legs: body.legs,
+      };
+    } catch (err) {
+      lastErr = err;
+      const text = `${String(err)} ${((err as { logs?: string[] }).logs ?? []).join(' ')}`;
+      if (!RETRYABLE.test(text)) throw err;
+      log(`  cash out attempt ${attempt} failed (${text.match(RETRYABLE)?.[0]}); requoting`);
+      await sleep(500 * attempt);
+    }
+  }
+  throw lastErr;
+}
+
 /** claim_squad: returns the pUSDC paid. */
 export async function claimSquad(
   squad: PublicKey,
@@ -413,7 +527,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   pnpm squad buy   --match <replay> [--run <id>] --legs "1:yes:20,3:yes:20" [--user test-user|test-user-2]
   pnpm squad sell  --squad <pubkey> --leg <n>   (legs numbered from 1)
   pnpm squad watch --squad <pubkey> [--match <replay>]
-  pnpm squad claim --squad <pubkey> [--user test-user]`;
+  pnpm squad claim --squad <pubkey> [--user test-user]
+  pnpm squad cashout --squad <pubkey> [--match <replay>] [--run <id>]`;
   const [cmd, ...rest] = process.argv.slice(2).filter((a) => a !== '--');
   const { values } = parseArgs({
     args: rest,
@@ -449,6 +564,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       );
     } else if (cmd === 'watch' && values.squad) {
       await watch(new PublicKey(values.squad), ref);
+    } else if (cmd === 'cashout' && values.squad) {
+      const r = await cashoutSquad(ref, new PublicKey(values.squad), { user, log: console.log });
+      console.log(
+        `cashed out ${r.legs.length} picks for $${r.quotedUsdc.toFixed(2)} in one tx (${r.txBytes} bytes), received $${r.receivedUsdc.toFixed(2)}: ${r.signature}`,
+      );
+      r.legs.forEach((l) =>
+        console.log(
+          `  pick ${l.leg + 1}: #${l.marketId} ${l.side.toUpperCase()} ${l.shares.toFixed(3)} sh -> $${l.usdc.toFixed(2)}`,
+        ),
+      );
     } else if (cmd === 'claim' && values.squad) {
       const r = await claimSquad(new PublicKey(values.squad), { user });
       console.log(`claimed $${r.payout.toFixed(2)}: ${r.signature}`);
