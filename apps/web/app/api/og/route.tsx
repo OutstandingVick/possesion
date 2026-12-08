@@ -87,6 +87,7 @@ export async function GET(req: Request) {
     'clean-sheet': 'CLEAN SHEET',
     'super-sub': 'SUPER SUB',
     'giant-killer': 'GIANT KILLER',
+    'walked-away': 'WALKED AWAY',
   };
   const up = pnl >= 0;
   const slots = SLOTS[legs.length] ?? [];
