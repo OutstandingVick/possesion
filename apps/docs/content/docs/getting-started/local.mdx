@@ -1,0 +1,105 @@
+---
+title: Run locally
+description: Prerequisites, devnet setup and the one-command demo.
+---
+
+## Prerequisites
+
+| Tool | Version used | Notes |
+| --- | --- | --- |
+| Node.js | 22+ | the house bot image uses `node:22-slim` |
+| pnpm | 12.6.0 | pinned in `package.json` (`packageManager`) |
+| Rust | 1.94 | only to build the program |
+| Agave / Solana CLI | 4.3.0 | unpacked in `.tools/solana-release/bin` (gitignored); devnet only accepts **sBPFv3** programs and 3.x CLIs can't parse them |
+| Anchor CLI | 0.32.1 | IDL generation (`anchor idl build`) |
+
+A devnet wallet with a little SOL is enough for everything else. The public devnet faucet is often closed: set
+`FUNDER_KEYPAIR` in `.env` to top up from your own devnet wallet, or use https://faucet.solana.com.
+
+## One-command demo
+
+```bash
+pnpm install
+cp .env.example .env      # RPC_URL, keys, mint (pnpm setup fills most of it)
+pnpm setup                # keys, pUSDC mint, house vault (idempotent)
+pnpm demo                 # house bot (demo mode) + web app on http://localhost:3000
+```
+
+`pnpm setup` runs four idempotent steps:
+
+1. `setup:devnet` creates or reuses `.keys/{oracle,house,test-user}.json` (gitignored), writes their pubkeys to `.env` and funds them.
+2. `setup:usdc` creates the pUSDC mint (6 decimals, authority = house), mints 100,000 to the house and 1,000 to the test user.
+3. `setup:house` calls `initialize_house(oracle)` and `fund_vault` with 50,000 pUSDC.
+4. `setup:migrate` runs `migrate_house_config` so older house accounts gain the `quote_signer` field.
+
+Check everything with `pnpm check:env`, and the bot with `curl localhost:8788/health`.
+
+## Running the pieces separately
+
+```bash
+pnpm dev          # web app on http://localhost:3000
+pnpm oracle       # oracle service (WebSocket on :8787)
+pnpm housebot     # house bot (HTTP :8788, WebSocket :8789)
+pnpm docs         # this site on http://localhost:3100
+```
+
+## Building and deploying the program
+
+```bash
+pnpm program:build                                          # cargo build-sbf --arch v3 + IDL, synced to packages/shared
+SOLANA_BIN=.tools/solana-release/bin/solana pnpm program:deploy
+```
+
+## Useful extras
+
+| Command | What it does |
+| --- | --- |
+| `pnpm top-up` | Refill the vault (`--sol 0.5` also moves SOL to the house key) |
+| `pnpm demo:lan` | Serve the demo to phones on your Wi-Fi (prints `http://<laptop-ip>:3000`) |
+| `pnpm check:multiplayer` | Two players join, both lock slips, restart is blocked |
+| `pnpm record:demo` | Playwright run of a whole match on a 390×844 phone viewport |
+| `pnpm squad buy` / `cashout` | CLI slip client (see [Transactions](/docs/reference/transactions)) |
+
+## Environment variables
+
+Every variable in `.env.example`:
+
+| Variable | Example / default | Notes |
+| --- | --- | --- |
+| `RPC_URL` | `https://api.devnet.solana.com` | Primary RPC (OrbitFlare devnet endpoint recommended); failures retry with backoff, then use the fallback |
+| `RPC_FALLBACK_URL` | `https://api.devnet.solana.com` |  |
+| `ORACLE_SECRET_KEY` | `(secret)` |  |
+| `HOUSE_SECRET_KEY` | `(secret)` |  |
+| `QUOTER_SECRET_KEY` | `(secret)` | Base58 secret keys (or JSON arrays). Hosted: set these as secrets instead of shipping .keys/ |
+| `USDC_MINT` | — |  |
+| `PROGRAM_ID` | `6Ji6N6pzAPfRTRKTFhzFLZpjkz2f7JHwtDnJPTEz95zS` |  |
+| `NEXT_PUBLIC_RPC_URL` | `https://api.devnet.solana.com` |  |
+| `FUNDER_KEYPAIR` | — | Optional: your devnet wallet, used to top up .keys/ when the devnet faucet is closed (e.g. ~/.config/solana/id.json) |
+| `UPGRADE_AUTHORITY_KEYPAIR` | — | Program upgrade authority; only it may call initialize_house (default ~/.config/solana/id.json) |
+| `ORACLE_WS_PORT` | `8787` | Local WebSocket the oracle broadcasts confirmed events on |
+| `HOUSE_HTTP_PORT` | `8788` | House bot (LMSR market maker) Local only; hosted platforms set PORT (leave HOUSE_HTTP_PORT unset there) |
+| `HOUSE_WS_PORT` | `8789` |  |
+| `HOUSE_LMSR_B` | `200` |  |
+| `HOUSE_SPREAD` | `0.02` |  |
+| `HOUSE_DB` | `data/possession.db` | House bot squad database (SQLite) |
+| `DATA_DIR` | `data` | Where possession.db, alts.json and demo-run.json live (hosted: the mounted volume, e.g. /data) |
+| `ALLOWED_ORIGINS` | — | Browser origins allowed to call the house bot (comma-separated, wildcards ok). Empty = any. |
+| `BIND_HOST` | `127.0.0.1` | Interface the oracle / house bot listen on (0.0.0.0 to reach them from a phone on your LAN) |
+| `DEMO_SPEED` | `25` | Demo mode (pnpm demo): director speed / pre-kickoff window, faucet limits |
+| `DEMO_PREKICKOFF_SEC` | `30` |  |
+| `TREASURY_MIN_SOL` | `0.3` | Treasury guard: below these, /demo/fund answers "demo is refilling" (run pnpm top-up) |
+| `TREASURY_MIN_VAULT` | `5000` |  |
+| `DEMO_FUND_PER_IP` | `10` |  |
+| `DEMO_FUND_DAILY_CAP` | `150` |  |
+| `DEMO_JOIN_CUTOFF` | `30` | Late joiners can build squads until this minute |
+| `DEMO_ADMIN_TOKEN` | — | Operator-only forced restart (x-admin-token header); visitors can't restart a shared match |
+| `API_POSTS_PER_MIN` | `300` | POST requests per IP per minute |
+| `DEMO_FUND_RESERVE_SOL` | `0.1` |  |
+| `NEXT_PUBLIC_HOUSE_BOT_URL` | `http://127.0.0.1:8788` | Web app (apps/web) endpoints |
+| `NEXT_PUBLIC_HOUSE_WS_URL` | `ws://127.0.0.1:8789` |  |
+| `NEXT_PUBLIC_NGN_PER_USD` | `1600` | Hosted: NEXT_PUBLIC_HOUSE_BOT_URL=https://&lt;service&gt;.up.railway.app  NEXT_PUBLIC_HOUSE_WS_URL=wss://&lt;service&gt;.up.railway.app/ws |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |  |
+| `NEXT_PUBLIC_DOCS_URL` | `http://localhost:3100` | Docs site (apps/docs): the web footer links here |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | The docs header's "Try the demo" link (defaults to the hosted app) |
+
+Hosted deploys (the web app on Vercel, the house bot on Fly or Railway) are described in `docs/deploy.md`.
