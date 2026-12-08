@@ -14,6 +14,7 @@ import { fromUnits, type Side } from '@possession/shared';
 import {
   buildV0Tx,
   buySquadIx,
+  cashoutSquadIx,
   claimSquadIx,
   quoteArg,
   quoteVerifyIx,
@@ -175,5 +176,28 @@ export class TxBuilder {
       markets: s.legs.map((l) => l.market),
     });
     return await this.finish(owner, [ix]);
+  }
+
+  /** Cash out every open pick of a slip: one signed CashoutQuote, one v0 tx. */
+  async cashoutSquad(body: { owner?: string; squad?: string }) {
+    const owner = parseOwner(body.owner);
+    const squad = parseOwner(body.squad);
+    const { bot, chain } = this.rt();
+    const { fields, signed, breakdown, matchState } = await bot.signCashout({
+      owner: owner.toBase58(),
+      squad: squad.toBase58(),
+    });
+    const ix = await cashoutSquadIx(chain.program, fields, {
+      ...this.accounts(owner),
+      matchState,
+    });
+    return {
+      ...(await this.finish(owner, [squadVerifyIx(signed), ix])),
+      squad: squad.toBase58(),
+      totalUsdc: fromUnits(fields.totalUsdc),
+      matchLastSeq: fields.matchLastSeq,
+      expiresAt: Number(fields.expiresAt),
+      legs: breakdown,
+    };
   }
 }
