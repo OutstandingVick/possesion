@@ -1,0 +1,32 @@
+---
+title: Live pricing
+description: Why your slip's value moves on every goal, card and minute.
+---
+
+Prices move for two reasons: **events** change the count, and **time** runs out.
+
+## Every event re-prices
+
+When the oracle writes an event on-chain (say a goal), the house bot sees the new `MatchState.last_seq` and
+re-anchors every market to its new fair value. "Total goals ≥ 3" jumps when the second goal goes in, because the
+match now needs one more instead of two.
+
+Any quote signed before that event is now **stale**: quotes carry `match_last_seq`, and the program rejects a
+quote whose `match_last_seq` differs from the chain's. That is why the app sometimes says *"The match moved, so
+the price changed"* and asks you to confirm a new total.
+
+## Every minute re-prices
+
+Even with no events, the oracle sends a `tick` every match minute (no transaction). The house bot re-anchors
+every open market at the new minute. A YES on "3+ goals" with one goal so far loses value as the clock runs down;
+the matching NO gains.
+
+## Where the price comes from
+
+1. A **Poisson model** turns the current count and the minutes left into a fair probability.
+2. An **LMSR market maker** is anchored to that probability and quotes the cost of your exact trade, plus a 2% spread.
+
+Try it below. It runs the house bot's own pricing code. The formulas are on the
+[Market maker](/docs/architecture/market-maker) page.
+
+<Playground />
