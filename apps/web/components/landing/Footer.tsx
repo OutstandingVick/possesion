@@ -1,9 +1,8 @@
 import { IconBrandGithub, IconCube, IconTrophy } from '@tabler/icons-react';
 import Link from 'next/link';
+import { DOCS_URL } from '@/lib/docs';
 import { Mark } from '../Mark';
 
-/** Docs site (apps/docs). Override per deploy with NEXT_PUBLIC_DOCS_URL. */
-const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL ?? 'http://localhost:3100';
 
 const COLS: { title: string; links: { label: string; href: string; ext?: boolean }[] }[] = [
   {

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTryDemo } from '../Landing';
+import { DOCS_URL } from '@/lib/docs';
 import { Mark } from '../Mark';
 
 const LINKS = [
@@ -11,6 +12,7 @@ const LINKS = [
   { href: '#feature-pick', label: 'Gameplay' },
   { href: '#options', label: 'Slip' },
   { href: '/leaderboard', label: 'Board' },
+  { href: DOCS_URL, label: 'Docs' },
 ];
 
 export function Header() {
@@ -39,6 +41,14 @@ export function Header() {
           <span className="hidden min-[380px]:inline">Possession</span>
         </a>
         <div className="flex items-center gap-2">
+          <a
+            href={DOCS_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="pill min-h-[42px] px-4 text-sm text-white/85 hover:text-brand-lime max-[360px]:hidden"
+          >
+            Docs
+          </a>
           <button type="button" onClick={tryDemo} disabled={!!busy} className="pill pill-fill min-h-[42px] px-5 text-sm">
             {busy === 'demo' ? 'Loading…' : 'Kick off'}
           </button>
@@ -82,7 +92,11 @@ export function Header() {
                       {body}
                     </Link>
                   ) : (
-                    <a href={l.href} className={cls}>
+                    <a
+                      href={l.href}
+                      className={cls}
+                      {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    >
                       {body}
                     </a>
                   )}
