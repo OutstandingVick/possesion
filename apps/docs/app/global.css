@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* Possession brand: near-black, purple, lime. Mirrors apps/web/app/globals.css. */
+@theme {
+  --color-brand-black: #08070b;
+  --color-brand-purple: #6331d8;
+  --color-brand-purple-deep: #3b1b8f;
+  --color-brand-purple-soft: #a68cf5;
+  --color-brand-lime: #f2ff49;
+  --color-up: #3dffa0;
+  --color-down: #ff5470;
+  --font-display: var(--font-brand-display), system-ui, sans-serif;
+  --font-sans: var(--font-brand-text), system-ui, sans-serif;
+  --font-logo: var(--font-brand-logo), system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.dark {
+  --color-fd-background: #08070b;
+  --color-fd-foreground: #ece9f5;
+  --color-fd-muted: #15121d;
+  --color-fd-muted-foreground: #b3abc9;
+  --color-fd-popover: #120f1a;
+  --color-fd-popover-foreground: #ece9f5;
+  --color-fd-card: #100d17;
+  --color-fd-card-foreground: #f4f2fa;
+  --color-fd-border: rgb(166 140 245 / 0.16);
+  --color-fd-primary: #f2ff49;
+  --color-fd-primary-foreground: #08070b;
+  --color-fd-secondary: #17132100;
+  --color-fd-secondary-foreground: #ece9f5;
+  --color-fd-accent: rgb(99 49 216 / 0.22);
+  --color-fd-accent-foreground: #f4f2fa;
+  --color-fd-ring: #a68cf5;
+  --color-fd-info: #a68cf5;
+  --color-fd-success: #3dffa0;
+  --color-fd-error: #ff5470;
+  --color-fd-warning: #f2ff49;
+}
+
+:root:not(.dark) {
+  --color-fd-primary: #3b1b8f;
+  --color-fd-ring: #6331d8;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Uppercase expanded headings, like the app. */
+.prose :where(h1, h2, h3):not(:where(.not-prose *)),
+#nd-page h1 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+.prose :where(h4):not(:where(.not-prose *)) {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.brand-logo {
+  font-family: var(--font-logo);
+  letter-spacing: 0.02em;
+}
+
+/* Landing hero only: faint dotted pixel grid with a purple/lime glow. */
+.hero-grid {
+  background-image:
+    radial-gradient(60% 50% at 50% 0%, rgb(99 49 216 / 0.45), transparent 70%),
+    radial-gradient(30% 25% at 80% 30%, rgb(242 255 73 / 0.1), transparent 70%),
+    radial-gradient(rgb(166 140 245 / 0.18) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    14px 14px;
+}
+
+.glow-lime {
+  box-shadow: 0 0 28px rgb(242 255 73 / 0.35);
+}
+
+.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
