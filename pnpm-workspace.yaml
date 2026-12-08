@@ -9,3 +9,7 @@ allowBuilds:
   bufferutil: false
   esbuild: true
   utf-8-validate: false
+minimumReleaseAgeExclude:
+  - '@fumadocs/base-ui@16.20.1'
+  - fumadocs-core@16.20.1
+  - fumadocs-mdx@16.0.1

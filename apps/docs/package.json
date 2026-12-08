@@ -1,0 +1,45 @@
+{
+  "name": "@possession/docs",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev -p 3100",
+    "start": "next start -p 3100",
+    "types:check": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "gen:program": "node scripts/gen-program-ref.mjs",
+    "prebuild": "node scripts/gen-program-ref.mjs",
+    "check:examples": "tsc -p examples/tsconfig.json"
+  },
+  "dependencies": {
+    "@possession/house-bot": "workspace:*",
+    "cn": "^0.5.2",
+    "fumadocs-core": "16.20.1",
+    "fumadocs-mdx": "16.0.1",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.1",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.87.0",
+    "mermaid": "^12.4.1",
+    "next": "16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@possession/shared": "workspace:*",
+    "@solana/web3.js": "^1.99.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.5.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
