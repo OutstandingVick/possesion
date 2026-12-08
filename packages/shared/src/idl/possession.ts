@@ -330,6 +330,151 @@ export type Possession = {
       ]
     },
     {
+      "name": "cashoutSquad",
+      "docs": [
+        "Settle a squad once all unsold legs are resolved. remaining_accounts: every leg's Market.",
+        "Sell every open pick of a slip in one transaction against a single CashoutQuote.",
+        "remaining_accounts: one writable Market per quoted leg, in quote order."
+      ],
+      "discriminator": [
+        49,
+        121,
+        172,
+        49,
+        111,
+        27,
+        164,
+        77
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "squad"
+          ]
+        },
+        {
+          "name": "houseConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "matchState",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "matchState"
+              }
+            ]
+          },
+          "relations": [
+            "squad"
+          ]
+        },
+        {
+          "name": "squad",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  113,
+                  117,
+                  97,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "matchState"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "squad.squad_id",
+                "account": "squad"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint",
+          "relations": [
+            "houseConfig"
+          ]
+        },
+        {
+          "name": "ownerTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "quote",
+          "type": {
+            "defined": {
+              "name": "cashoutQuote"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "claim",
       "docs": [
         "Pay out winning shares after resolution."
@@ -440,9 +585,6 @@ export type Possession = {
     },
     {
       "name": "claimSquad",
-      "docs": [
-        "Settle a squad once all unsold legs are resolved. remaining_accounts: every leg's Market."
-      ],
       "discriminator": [
         17,
         3,
@@ -1728,6 +1870,19 @@ export type Possession = {
       ]
     },
     {
+      "name": "squadCashedOut",
+      "discriminator": [
+        188,
+        240,
+        146,
+        212,
+        131,
+        71,
+        134,
+        115
+      ]
+    },
+    {
       "name": "squadCreated",
       "discriminator": [
         168,
@@ -1979,9 +2134,113 @@ export type Possession = {
       "code": 6044,
       "name": "squadSettled",
       "msg": "Squad is already settled"
+    },
+    {
+      "code": 6045,
+      "name": "nothingToCashOut",
+      "msg": "Nothing to cash out: every remaining pick is sold or resolved"
+    },
+    {
+      "code": 6046,
+      "name": "quoteSquadMismatch",
+      "msg": "Cash-out quote is for a different slip"
+    },
+    {
+      "code": 6047,
+      "name": "duplicateCashoutLeg",
+      "msg": "Cash-out quote lists the same pick twice"
     }
   ],
   "types": [
+    {
+      "name": "cashoutQuote",
+      "docs": [
+        "Whole-slip cash out priced off-chain and signed once by HouseConfig.quote_signer. The signed",
+        "bytes are its Borsh encoding (96 + 49 * legs bytes); must match `encodeCashoutQuote` in",
+        "packages/shared."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "squad",
+            "type": "pubkey"
+          },
+          {
+            "name": "legs",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "cashoutQuoteLeg"
+                }
+              }
+            }
+          },
+          {
+            "name": "totalUsdc",
+            "docs": [
+              "Sum of legs' usdc_amount."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "matchLastSeq",
+            "type": "u32"
+          },
+          {
+            "name": "expiresAt",
+            "docs": [
+              "Unix seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "Bound into the signature. Replay fails because every quoted leg is marked sold."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cashoutQuoteLeg",
+      "docs": [
+        "One leg of a CashoutQuote: sells the full `shares` of squad leg `leg_index`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "legIndex",
+            "type": "u8"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "Shares, 6 decimals. Must equal the leg's full share count."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "usdcAmount",
+            "docs": [
+              "pUSDC paid for this leg, 6 decimals."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
     {
       "name": "claimed",
       "type": {
@@ -2671,6 +2930,30 @@ export type Possession = {
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "squadCashedOut",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "squad",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "legsSold",
+            "type": "u8"
+          },
+          {
+            "name": "totalUsdc",
+            "type": "u64"
           }
         ]
       }

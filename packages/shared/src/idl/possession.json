@@ -324,6 +324,151 @@
       ]
     },
     {
+      "name": "cashout_squad",
+      "docs": [
+        "Settle a squad once all unsold legs are resolved. remaining_accounts: every leg's Market.",
+        "Sell every open pick of a slip in one transaction against a single CashoutQuote.",
+        "remaining_accounts: one writable Market per quoted leg, in quote order."
+      ],
+      "discriminator": [
+        49,
+        121,
+        172,
+        49,
+        111,
+        27,
+        164,
+        77
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "squad"
+          ]
+        },
+        {
+          "name": "house_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  111,
+                  117,
+                  115,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "match_state",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state.match_id",
+                "account": "MatchState"
+              }
+            ]
+          },
+          "relations": [
+            "squad"
+          ]
+        },
+        {
+          "name": "squad",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  113,
+                  117,
+                  97,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "match_state"
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "squad.squad_id",
+                "account": "Squad"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint",
+          "relations": [
+            "house_config"
+          ]
+        },
+        {
+          "name": "owner_token_account",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "quote",
+          "type": {
+            "defined": {
+              "name": "CashoutQuote"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "claim",
       "docs": [
         "Pay out winning shares after resolution."
@@ -434,9 +579,6 @@
     },
     {
       "name": "claim_squad",
-      "docs": [
-        "Settle a squad once all unsold legs are resolved. remaining_accounts: every leg's Market."
-      ],
       "discriminator": [
         17,
         3,
@@ -1722,6 +1864,19 @@
       ]
     },
     {
+      "name": "SquadCashedOut",
+      "discriminator": [
+        188,
+        240,
+        146,
+        212,
+        131,
+        71,
+        134,
+        115
+      ]
+    },
+    {
       "name": "SquadCreated",
       "discriminator": [
         168,
@@ -1973,9 +2128,113 @@
       "code": 6044,
       "name": "SquadSettled",
       "msg": "Squad is already settled"
+    },
+    {
+      "code": 6045,
+      "name": "NothingToCashOut",
+      "msg": "Nothing to cash out: every remaining pick is sold or resolved"
+    },
+    {
+      "code": 6046,
+      "name": "QuoteSquadMismatch",
+      "msg": "Cash-out quote is for a different slip"
+    },
+    {
+      "code": 6047,
+      "name": "DuplicateCashoutLeg",
+      "msg": "Cash-out quote lists the same pick twice"
     }
   ],
   "types": [
+    {
+      "name": "CashoutQuote",
+      "docs": [
+        "Whole-slip cash out priced off-chain and signed once by HouseConfig.quote_signer. The signed",
+        "bytes are its Borsh encoding (96 + 49 * legs bytes); must match `encodeCashoutQuote` in",
+        "packages/shared."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "squad",
+            "type": "pubkey"
+          },
+          {
+            "name": "legs",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "CashoutQuoteLeg"
+                }
+              }
+            }
+          },
+          {
+            "name": "total_usdc",
+            "docs": [
+              "Sum of legs' usdc_amount."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "match_last_seq",
+            "type": "u32"
+          },
+          {
+            "name": "expires_at",
+            "docs": [
+              "Unix seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "Bound into the signature. Replay fails because every quoted leg is marked sold."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CashoutQuoteLeg",
+      "docs": [
+        "One leg of a CashoutQuote: sells the full `shares` of squad leg `leg_index`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "leg_index",
+            "type": "u8"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "docs": [
+              "Shares, 6 decimals. Must equal the leg's full share count."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "usdc_amount",
+            "docs": [
+              "pUSDC paid for this leg, 6 decimals."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
     {
       "name": "Claimed",
       "type": {
@@ -2665,6 +2924,30 @@
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SquadCashedOut",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "squad",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "legs_sold",
+            "type": "u8"
+          },
+          {
+            "name": "total_usdc",
+            "type": "u64"
           }
         ]
       }
