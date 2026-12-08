@@ -34,7 +34,7 @@ const COLS: { title: string; links: { label: string; href: string; ext?: boolean
   {
     title: 'Project',
     links: [
-      { label: 'Docs', href: DOCS_URL, ext: true },
+      { label: 'Docs', href: DOCS_URL },
       { label: 'GitHub', href: 'https://github.com/OutstandingVick/possesion', ext: true },
       {
         label: 'Report an issue',
