@@ -1,0 +1,57 @@
+---
+title: Security & testing
+description: What the program verifies on-chain, the test suites, and the known limitations.
+---
+
+## Verified on-chain
+
+| Area | Guarantee | Where |
+| --- | --- | --- |
+| Match events | Ed25519 signature by the match's oracle key over the exact 39-byte message; `seq = last_seq + 1`; minute ≤ 130 and never backwards; match must be Live | `ingest_event`, `ed25519.rs` |
+| Status | only the oracle; only `Scheduled → Live → FullTime` | `set_status` |
+| Prices | Ed25519 signature by `HouseConfig.quote_signer` over the exact Borsh quote; one signature per precompile instruction | `buy`, `sell`, `buy_squad`, `sell_leg`, `cashout_squad` |
+| Freshness | `expires_at` not passed (15 s TTL); `match_last_seq` equals the chain's `last_seq` | every quoted instruction |
+| Replay protection | a slip PDA is `init` (a replayed `SquadQuote` fails because the slip exists); sold legs are flagged; settled slips can't be claimed again | `buy_squad`, `sell_leg`, `claim_squad` |
+| Ownership | quote owner = signer; slip owner = signer | every user instruction |
+| House risk | per-market `liability ≤ max_liability` after every fill | `buy`, `sell`, `buy_squad`, `sell_leg`, `cashout_squad` |
+| Resolution | YES only when the on-chain count reaches the threshold; NO only at full time; permissionless | `resolve_market` |
+| Admin | `initialize_house` only by the program upgrade authority; config changes only by the house authority | `initialize_house`, `set_quote_signer`, `migrate_house_config` |
+
+The full error list (48 codes) is in the [program reference](/docs/reference/program#errors).
+
+## Test suites
+
+| Suite | Count | Command |
+| --- | --- | --- |
+| Shared encoders (byte-for-byte vs Rust), RPC retry | 13 | `pnpm test` |
+| Oracle | 11 | `pnpm test` |
+| House bot (LMSR, cash out, valuation, store, director, CORS) | 38 | `pnpm test` |
+| Web (commentary, badges) | 6 | `pnpm test` |
+| Program on localnet (rules, oracle run, markets, slips, cash out) | 53 | `pnpm test:program` |
+| Rust encoder fixtures | 5 | `cargo test -p possession --lib` |
+
+`pnpm test:program` starts `.tools/solana-release/bin/solana-test-validator` with the program as upgradeable (test
+upgrade authority in `.tools/test/`), runs `scripts/tests/*.test.ts`, then stops it.
+
+End-to-end checks against devnet:
+
+```bash
+pnpm e2e:devnet          # fresh run, markets, oracle at 20x, trades, resolve, claim
+pnpm e2e:squads          # two slips, a leg sold after the 8th-minute card, resolve, claim_squad
+pnpm check:multiplayer   # two browser players share a match; restart is blocked
+pnpm record:demo         # Playwright run of a whole match on a 390×844 viewport
+```
+
+## Known limitations
+
+- **Single oracle signer.** One key signs every event. A compromised or dishonest oracle can sign a false event,
+  and there is no dispute window.
+- **Single market maker.** The house bot is the only source of quotes. It can quote wide or stop quoting; the
+  program only guarantees that a quote you accept is honoured.
+- **House-funded vault.** Payouts come from one vault. Liability caps bound each market, but the vault itself can
+  run low; the demo pauses the faucet first.
+- **Upgradeable program.** The deploy key can change the rules. A production deploy would hand this to a multisig
+  or freeze it.
+- **Replays, not live data.** The demo plays a past match (`LiveApiSource` is an interface only).
+- **Devnet and play money.** pUSDC is a test token minted by the house.
+- **Burner wallets.** Demo keys live in browser `localStorage`.

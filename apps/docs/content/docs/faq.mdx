@@ -1,0 +1,46 @@
+---
+title: FAQ
+description: Common questions about Possession.
+---
+
+<Accordions type="single">
+<Accordion title="Is this gambling?">
+Possession is a **prediction market** demo on Solana devnet with **play money**: pUSDC is a test token with no
+value, handed out by a faucet. Nothing can be bought or withdrawn for real money. Positions are tradable shares in
+outcomes, priced continuously, not fixed-odds bets. Running it with real money would need licensing and
+compliance work in every market it launched in, which this project has not done.
+</Accordion>
+<Accordion title="Who takes the other side of my trade?">
+The **house**. The house bot is an automated market maker (LMSR anchored to a Poisson fair value). Every buy is a
+sale from the house's book, every sell is a purchase back, and winnings are paid from the house vault. The program
+caps how much the house can lose on any market (`max_liability`). See [Market maker](/docs/architecture/market-maker).
+</Accordion>
+<Accordion title="Why Solana?">
+- **Sub-second, sub-cent transactions.** Live prices have to settle in the same beat as the event.
+- **One transaction for a whole slip.** v0 transactions with address lookup tables fit five legs, the quote check
+  and the token transfer in one signature (1,143 bytes for a 5-leg buy).
+- **Ed25519 verification on-chain.** The precompile lets the program check the oracle's signature on every event
+  and the house's on every quote, so relayers and the app are untrusted.
+- **Wallets people already have.** Phantom, Solflare, Backpack, and Mobile Wallet Adapter on Android.
+</Accordion>
+<Accordion title="Why a replay match?">
+Live football data needs a licensed feed, and a demo has to work on demand. The oracle replays a real match
+(Liverpool v Manchester United) from JSON at 25× speed, with every event signed and written on-chain exactly as a
+live feed would be. A licensed feed can plug in behind the same `EventSource` interface (`LiveApiSource`).
+</Accordion>
+<Accordion title="What happens if a goal goes in while I'm buying or selling?">
+Your quote is tied to the match state it was priced at (`match_last_seq`). If an event lands first, the program
+rejects the transaction as stale and nothing changes. The app fetches a fresh price and asks you to confirm again.
+</Accordion>
+<Accordion title="Can the house refuse to pay?">
+No. Payouts are made by the program from the vault according to on-chain market results; the house doesn't sign
+claims. What it can do is stop quoting, which stops new trades, not claims.
+</Accordion>
+<Accordion title="Can I lose more than my stake?">
+No. You only ever pay the quoted amount for shares. The worst case is every leg losing, which is your stake.
+</Accordion>
+<Accordion title="Why is it called a squad on-chain?">
+The original name for a slip was "squad". The user-facing name changed; on-chain accounts and instructions kept
+`Squad`, `buy_squad` and `cashout_squad` so deployed accounts and the IDL stay compatible.
+</Accordion>
+</Accordions>
