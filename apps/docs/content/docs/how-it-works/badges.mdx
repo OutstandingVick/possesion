@@ -1,0 +1,42 @@
+---
+title: Badges & leaderboard
+description: Bragging rights for the share card, and the live high-score table.
+---
+
+## Badges
+
+Badges are computed in the app from your slip's legs (`apps/web/lib/badges.ts`) and appear on the result screen
+and the share card.
+
+| Badge | Rule |
+| --- | --- |
+| 🎩 **Hat-trick** | 3 or more winning legs |
+| 🧤 **Clean Sheet** | no lost or open legs left |
+| 🔁 **Super Sub** | a leg sold for more than it cost |
+| 🗡️ **Giant Killer** | won a leg bought at under 25% (cost per share \< 0.25) |
+| 🚶 **Walked Away** | cashed out the whole slip and every leg ended sold, for more than it cost |
+
+## Leaderboard
+
+`GET /leaderboard` ranks every slip in the current run by live P&L % (highest first), with stake and value:
+
+```json
+{
+  "match": "LIV-MUN-2026-11-22",
+  "run": "demo-mxeuq4oo",
+  "squads": [
+    {
+      "rank": 1,
+      "squad": "AdZHDBw82Ug73sn3FWkX6VeafU3NsTgQMpxyuDSuct7t",
+      "owner": "ELy8TUrNASWrgDYYz4fqoyEN815GTv2RqAiYPDzt2qjT",
+      "squadId": 1,
+      "status": "active",
+      "totalStake": 49.98,
+      "value": 81.857,
+      "pnlPct": 63.78
+    }
+  ]
+}
+```
+
+The **Board** tab in the app shows it, and the landing page's high-score screen reads the same endpoint.
