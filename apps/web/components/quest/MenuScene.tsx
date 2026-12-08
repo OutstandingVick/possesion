@@ -11,8 +11,8 @@ const COLS = 3;
 export function MenuScreen({ active, onPick }: { active: number; onPick?: (i: number) => void }) {
   return (
     <div className="scanlines @container absolute inset-0 flex flex-col bg-[#0d0820] p-[6%]">
-      <div className="flex items-baseline justify-between">
-        <span className="brand-text text-[4.5cqi] font-bold text-white/60">Welcome, player</span>
+      <div className="flex items-baseline justify-between gap-[3cqi]">
+        <span className="brand-text text-[4.5cqi] font-bold text-white/60">Welcome, player</span>{' '}
         <span className="brand-text text-[4.5cqi] font-bold text-brand-lime">CREDIT 01</span>
       </div>
       <p className="brand-display mt-[3%] text-[8cqi] text-white">Main menu</p>
