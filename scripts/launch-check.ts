@@ -68,6 +68,7 @@ async function main() {
     isMobile: true,
     hasTouch: true,
   });
+  ctx.setDefaultTimeout(45_000);
   const page = await ctx.newPage();
   page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
   page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
@@ -105,8 +106,9 @@ async function main() {
     await page.waitForURL('**/build');
     await page.getByText(/Moment #/).first().waitFor({ timeout: 30_000 });
     for (let i = 0; i < 5; i++) {
-      await page.getByRole('button', { name: i % 2 ? 'Fade' : 'Back', exact: true }).nth(i).click();
-      await page.waitForTimeout(400);
+      // A swipe deck: the top card is always the next moment.
+      await page.getByRole('button', { name: i % 2 ? 'Fade' : 'Back', exact: true }).first().click();
+      await page.waitForTimeout(700);
     }
     return (await page.getByText(/\/5 picks/).first().innerText()).trim();
   });
