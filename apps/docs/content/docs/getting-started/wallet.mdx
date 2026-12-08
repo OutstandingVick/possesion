@@ -1,0 +1,30 @@
+---
+title: Use a real wallet
+description: Play with Phantom, Solflare or Backpack on Solana devnet.
+---
+
+Instead of a burner, you can connect a browser or mobile wallet. The app lazy-loads the Solana wallet adapter with
+**Phantom**, **Solflare** and **Backpack**, plus **Mobile Wallet Adapter** for Android devices such as the Seeker.
+
+<Steps>
+<Step>
+### Switch your wallet to devnet
+- **Phantom:** Settings → Developer Settings → Testnet Mode → Solana Devnet.
+- **Solflare:** Settings → General → Network → Devnet.
+- **Backpack:** Settings → Solana → RPC Connection → Devnet.
+</Step>
+<Step>
+### Connect
+On the landing page tap **Connect wallet** and choose your wallet. Once connected you go straight to the Pitch.
+</Step>
+<Step>
+### Fund it
+Tap **Kick off**: the faucet sends the connected address 100 pUSDC and a little SOL, same as a burner (within the
+faucet limits above).
+</Step>
+</Steps>
+
+Every buy, sell, cash out and claim is an **unsigned v0 transaction** built by the house bot (`POST /tx/*`). Your
+wallet signs it and the app sends it to the RPC. The house bot never holds your key.
+
+<Callout>pUSDC is a test token minted for this demo (mint `BfUoDtsavTBagM7nquw7wkjAS8XbNHz7nKjRvS7LNGnK` on the hosted run). It has no value.</Callout>
